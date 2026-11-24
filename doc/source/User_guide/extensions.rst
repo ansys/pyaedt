@@ -142,6 +142,13 @@ They are small automated workflows with a simple GUI.
 
             Layout design toolkit.
 
+   .. grid-item-card:: Stack-up merger
+            :link: pyaedt_extensions_doc/hfss3dlayout/stackup_merger
+            :link-type: doc
+            :margin: 2 2 0 0
+
+            Merge two control-file stack-ups into one.
+
 HFSS extensions
 ~~~~~~~~~~~~~~~
 

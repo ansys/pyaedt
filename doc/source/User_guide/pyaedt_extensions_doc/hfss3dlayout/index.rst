@@ -44,3 +44,10 @@ HFSS 3D Layout extensions
             :margin: 2 2 0 0
 
             Export layout to 3D.
+
+   .. grid-item-card:: Stack-up merger
+            :link: stackup_merger
+            :link-type: doc
+            :margin: 2 2 0 0
+
+            Merge two control-file stack-ups into one.
