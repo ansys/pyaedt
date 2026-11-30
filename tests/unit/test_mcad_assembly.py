@@ -27,11 +27,14 @@
 from __future__ import annotations
 
 from pathlib import Path
+from unittest.mock import MagicMock
+from unittest.mock import patch
 
 from ansys.aedt.core.modeler.advanced_cad.mcad_assembly import Arrange
 from ansys.aedt.core.modeler.advanced_cad.mcad_assembly import CoordinateSystem
 from ansys.aedt.core.modeler.advanced_cad.mcad_assembly import ECADComponent
 from ansys.aedt.core.modeler.advanced_cad.mcad_assembly import MCADAssembly
+from ansys.aedt.core.modeler.advanced_cad.mcad_assembly import MCADAssemblyService
 from ansys.aedt.core.modeler.advanced_cad.mcad_assembly import MCADComponent
 
 
@@ -390,3 +393,49 @@ class TestECADComponent:
         self.component.add_sub_mcad_component_from_library(reference_designators="U1")
 
         assert "U1" in self.component._mcad_component_from_library
+
+
+def _mock_edb_component(part_name):
+    pin1 = MagicMock(position=[0.0, 0.0])
+    pin2 = MagicMock(position=[0.001, 0.0])
+    obj = MagicMock(placement_layer="TOP")
+    obj.pins = {"1": pin1, "2": pin2}
+    obj.component_definition.part_name = part_name
+    return obj
+
+
+@patch("ansys.aedt.core.modeler.advanced_cad.mcad_assembly.logger")
+@patch("ansys.aedt.core.modeler.advanced_cad.mcad_assembly.Edb")
+@patch("ansys.aedt.core.modeler.advanced_cad.mcad_assembly.read_toml")
+def test_explicit_sub_component_overrides_library(mock_read_toml, mock_edb, mock_logger, tmp_path):
+    """Test that an explicitly defined subcomponent takes precedence over the library entry."""
+    mock_read_toml.return_value = {
+        "PART_U1": {"model_path": "lib_u1.a3dcomp", "pin_1_loc": [0, 0, 0]},
+        "PART_U2": {"model_path": "lib_u2.a3dcomp", "pin_1_loc": [0, 0, 0]},
+    }
+    edb = mock_edb.return_value
+    edb.components.instances = {"U1": _mock_edb_component("PART_U1"), "U2": _mock_edb_component("PART_U2")}
+    edb.stackup.signal_layers = {"TOP": MagicMock(thickness=3.5e-5), "BOTTOM": MagicMock(thickness=3.5e-5)}
+    edb.stackup.layers = {"TOP": MagicMock(lower_elevation=0.0, upper_elevation=3.5e-5)}
+
+    assembly = MCADAssembly()
+    assembly.add_ecad_component_model(name="Board", path="board.aedb")
+    assembly.add_mcad_component_model(name="Custom_U1", path="custom_u1.a3dcomp")
+    pcb = assembly.add_sub_ecad_component(name="pcb", model="Board")
+    pcb.add_sub_mcad_component_from_library(library_path=str(tmp_path / "lib"), reference_designators=["U1", "U2"])
+    explicit = pcb.add_sub_mcad_component(name="U1", model="Custom_U1")
+    explicit.add_arrange_move(vector=("1mm", "0mm", "0mm"))
+
+    service = MCADAssemblyService(config=assembly, project_dir=tmp_path, model_dir=tmp_path, app=None)
+    service.pre_process_config()
+
+    subs = service.config.ecad_sub_components["pcb"].mcad_sub_components
+    assert subs["U1"].model == "Custom_U1"
+    assert not subs["U1"].use_pin_mapping
+    assert len(subs["U1"].arranges) == 1
+    assert "PART_U1" not in service._runtime_mcad_models
+    assert subs["U2"].model == "PART_U2"
+    assert subs["U2"].use_pin_mapping
+    assert "PART_U2" in service._runtime_mcad_models
+    mock_logger.warning.assert_called_once()
+    assert "U1" in mock_logger.warning.call_args[0][0]
