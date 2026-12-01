@@ -1,5 +1,10 @@
 name: 'Wait for main Cache Update'
 description: 'Waits for the main cache update workflow to complete before proceeding with tests'
+inputs:
+  timeout-minutes:
+    description: 'Maximum time, in minutes, to wait for the cache update workflow to complete'
+    required: false
+    default: '10'
 
 runs:
   using: 'composite'
@@ -17,7 +22,8 @@ runs:
           exit 0
         fi
 
-        max_attempts=60
+        poll_interval=30
+        max_attempts=$(( (TIMEOUT_MINUTES * 60 + poll_interval - 1) / poll_interval ))
         attempt=0
 
         while [ $attempt -lt $max_attempts ]; do
@@ -70,8 +76,8 @@ runs:
 
           # Workflow is still queued or in_progress
           attempt=$((attempt + 1))
-          echo "::notice::Attempt $attempt/$max_attempts: Cache update workflow is $RUN_STATUS, waiting 10s..."
-          sleep 10
+          echo "::notice::Attempt $attempt/$max_attempts: Cache update workflow is $RUN_STATUS, waiting ${poll_interval}s..."
+          sleep $poll_interval
         done
 
         echo "::error::Timeout waiting for cache update workflow to complete. Cannot proceed without verified cache."
@@ -80,3 +86,4 @@ runs:
         GITHUB_REPOSITORY: ${{ github.repository }}
         BASE_SHA: ${{ github.event.pull_request.base.sha }}
         GH_TOKEN: ${{ github.token }}
+        TIMEOUT_MINUTES: ${{ inputs.timeout-minutes }}

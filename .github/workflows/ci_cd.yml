@@ -11,7 +11,8 @@ on:
 env:
   ANSYSLMD_LICENSE_FILE: ${{ format('1055@{0}', secrets.LICENSE_SERVER) }}
   MAIN_PYTHON_VERSION: '3.15'
-  TESTS_VERSION: '3.13'
+  # NOTE: Exact patch version required, testmon re-runs all tests if it differs from the cache
+  TESTS_VERSION: '3.13.17'
   PACKAGE_NAME: 'PyAEDT'
   DOCUMENTATION_CNAME: 'aedt.docs.pyansys.com'
   PYAEDT_DOC_BUILD_CHEATSHEET: False
@@ -383,13 +384,35 @@ jobs:
           path: junit/test-results.xml
         if: ${{ always() }}
 
+  # Wait for the base commit testmon cache on a GitHub-hosted runner instead of on self-hosted runners
+  wait-testmon-cache:
+    name: Wait for main testmon cache update
+    needs: [integration-tests, analyze-changes]
+    if: github.event.pull_request.draft == false && needs.analyze-changes.outputs.skip_tests != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    permissions:
+      actions: read     # Required to query the status of the testmon cache update workflow
+      contents: read    # Required to checkout the repository and use the local action
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - name: Wait for main cache update
+        if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-testmon') }}
+        uses: $/.github/actions/check-cache
+        with:
+          timeout-minutes: 180
+
 # =================================================================================================
 # vvvvvvvvvvvvvvvvvvvvvvvvvvvvvv    RUNNING ON SELF-HOSTED RUNNER    vvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
 # =================================================================================================
 
   system-tests-solvers-windows:
     name: Test solvers (windows)
-    needs: [integration-tests, analyze-changes]
+    needs: [integration-tests, analyze-changes, wait-testmon-cache]
     if: github.event.pull_request.draft == false && needs.analyze-changes.outputs.skip_tests != 'true'
     runs-on: [ self-hosted, Windows, pyaedt ]
     steps:
@@ -403,10 +426,6 @@ jobs:
         uses: $/.github/actions/setup-test-environment
         with:
           python-version: ${{ env.TESTS_VERSION }}
-
-      - name: Wait for master cache update
-        if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-testmon') }}
-        uses: $/.github/actions/check-cache
 
       - name: Restore testmondata cache
         uses: $/.github/actions/testmon-cache
@@ -437,7 +456,7 @@ jobs:
 
   system-tests-solvers-linux:
     name: Test solvers (linux)
-    needs: [integration-tests, analyze-changes]
+    needs: [integration-tests, analyze-changes, wait-testmon-cache]
     if: github.event.pull_request.draft == false && needs.analyze-changes.outputs.skip_tests != 'true'
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
@@ -453,10 +472,6 @@ jobs:
         uses: $/.github/actions/setup-test-environment
         with:
           python-version: ${{ env.TESTS_VERSION }}
-
-      - name: Wait for master cache update
-        if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-testmon') }}
-        uses: $/.github/actions/check-cache
 
       - name: Restore testmondata cache
         uses: $/.github/actions/testmon-cache
@@ -485,7 +500,7 @@ jobs:
 
   system-tests-general-windows:
     name: Test general (windows)
-    needs: [integration-tests, analyze-changes]
+    needs: [integration-tests, analyze-changes, wait-testmon-cache]
     if: github.event.pull_request.draft == false && needs.analyze-changes.outputs.skip_tests != 'true'
     runs-on: [ self-hosted, Windows, pyaedt ]
     steps:
@@ -499,10 +514,6 @@ jobs:
         with:
           python-version: ${{ env.TESTS_VERSION }}
           setup-headless-display: true
-
-      - name: Wait for master cache update
-        if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-testmon') }}
-        uses: $/.github/actions/check-cache
 
       - name: Restore testmondata cache
         uses: $/.github/actions/testmon-cache
@@ -534,7 +545,7 @@ jobs:
   system-tests-general-linux:
     name: Test general (linux)
     if: github.event.pull_request.draft == false && needs.analyze-changes.outputs.skip_tests != 'true'
-    needs: [integration-tests, analyze-changes]
+    needs: [integration-tests, analyze-changes, wait-testmon-cache]
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
       ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
@@ -550,10 +561,6 @@ jobs:
         with:
           python-version: ${{ env.TESTS_VERSION }}
           setup-headless-display: true
-
-      - name: Wait for master cache update
-        if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-testmon') }}
-        uses: $/.github/actions/check-cache
 
       - name: Restore testmondata cache
         uses: $/.github/actions/testmon-cache
@@ -581,7 +588,7 @@ jobs:
 
   system-tests-visualization-windows:
     name: Test visualization (windows)
-    needs: [integration-tests, analyze-changes]
+    needs: [integration-tests, analyze-changes, wait-testmon-cache]
     if: github.event.pull_request.draft == false && needs.analyze-changes.outputs.skip_tests != 'true'
     runs-on: [ self-hosted, Windows, pyaedt ]
     env:
@@ -597,10 +604,6 @@ jobs:
         with:
           python-version: ${{ env.TESTS_VERSION }}
           setup-headless-display: true
-
-      - name: Wait for master cache update
-        if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-testmon') }}
-        uses: $/.github/actions/check-cache
 
       - name: Restore testmondata cache
         uses: $/.github/actions/testmon-cache
@@ -632,7 +635,7 @@ jobs:
   system-tests-visualization-linux:
     name: Test visualization (linux)
     if: github.event.pull_request.draft == false && needs.analyze-changes.outputs.skip_tests != 'true'
-    needs: [integration-tests, analyze-changes]
+    needs: [integration-tests, analyze-changes, wait-testmon-cache]
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
       ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
@@ -649,10 +652,6 @@ jobs:
         with:
           python-version: ${{ env.TESTS_VERSION }}
           setup-headless-display: true
-
-      - name: Wait for master cache update
-        if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-testmon') }}
-        uses: $/.github/actions/check-cache
 
       - name: Restore testmondata cache
         uses: $/.github/actions/testmon-cache
@@ -680,7 +679,7 @@ jobs:
 
   system-tests-icepak-windows:
     name: Test icepak (windows)
-    needs: [integration-tests, analyze-changes]
+    needs: [integration-tests, analyze-changes, wait-testmon-cache]
     if: github.event.pull_request.draft == false && needs.analyze-changes.outputs.skip_tests != 'true'
     runs-on: [ self-hosted, Windows, pyaedt ]
     steps:
@@ -693,10 +692,6 @@ jobs:
         uses: $/.github/actions/setup-test-environment
         with:
           python-version: ${{ env.TESTS_VERSION }}
-
-      - name: Wait for master cache update
-        if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-testmon') }}
-        uses: $/.github/actions/check-cache
 
       - name: Restore testmondata cache
         uses: $/.github/actions/testmon-cache
@@ -727,7 +722,7 @@ jobs:
 
   system-tests-icepak-linux:
     name: Test icepak (linux)
-    needs: [integration-tests, analyze-changes]
+    needs: [integration-tests, analyze-changes, wait-testmon-cache]
     if: github.event.pull_request.draft == false && needs.analyze-changes.outputs.skip_tests != 'true'
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
@@ -743,10 +738,6 @@ jobs:
         uses: $/.github/actions/setup-test-environment
         with:
           python-version: ${{ env.TESTS_VERSION }}
-
-      - name: Wait for master cache update
-        if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-testmon') }}
-        uses: $/.github/actions/check-cache
 
       - name: Restore testmondata cache
         uses: $/.github/actions/testmon-cache
@@ -775,7 +766,7 @@ jobs:
 
   system-tests-layout-windows:
     name: Test layout (windows)
-    needs: [integration-tests, analyze-changes]
+    needs: [integration-tests, analyze-changes, wait-testmon-cache]
     if: github.event.pull_request.draft == false && needs.analyze-changes.outputs.skip_tests != 'true'
     runs-on: [ self-hosted, Windows, pyaedt ]
     steps:
@@ -788,10 +779,6 @@ jobs:
         uses: $/.github/actions/setup-test-environment
         with:
           python-version: ${{ env.TESTS_VERSION }}
-
-      - name: Wait for master cache update
-        if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-testmon') }}
-        uses: $/.github/actions/check-cache
 
       - name: Restore testmondata cache
         uses: $/.github/actions/testmon-cache
@@ -822,7 +809,7 @@ jobs:
 
   system-tests-layout-linux:
     name: Test layout (linux)
-    needs: [integration-tests, analyze-changes]
+    needs: [integration-tests, analyze-changes, wait-testmon-cache]
     if: github.event.pull_request.draft == false && needs.analyze-changes.outputs.skip_tests != 'true'
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
@@ -838,10 +825,6 @@ jobs:
         uses: $/.github/actions/setup-test-environment
         with:
           python-version: ${{ env.TESTS_VERSION }}
-
-      - name: Wait for master cache update
-        if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-testmon') }}
-        uses: $/.github/actions/check-cache
 
       - name: Restore testmondata cache
         uses: $/.github/actions/testmon-cache
@@ -1021,6 +1004,7 @@ jobs:
   package:
     name: Package library
     needs: [analyze-changes,
+            wait-testmon-cache,
             system-tests-solvers-windows,
             system-tests-solvers-linux,
             system-tests-general-windows,
@@ -1067,6 +1051,7 @@ jobs:
             smoke-tests-rocky,
             unit-tests,
             integration-tests,
+            wait-testmon-cache,
             system-tests-solvers-windows,
             system-tests-solvers-linux,
             system-tests-general-windows,
