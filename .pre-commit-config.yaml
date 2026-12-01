@@ -18,7 +18,7 @@ repos:
 
 # NOTE: Whenever this version is updated, please align the version in the lock file.
 - repo: https://github.com/astral-sh/ruff-pre-commit
-  rev: ef6cf06c079dd6b299dfc720b0f14400c9d168e1  # frozen: v0.17.5
+  rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10  # frozen: v0.17.6
   hooks:
     - id: ruff-check
       name: Ruff linting check
@@ -42,19 +42,19 @@ repos:
 
 # Validate GitHub workflow files
 - repo: https://github.com/python-jsonschema/check-jsonschema
-  rev: a76b92851fc9eede9f9bc4073eb55202f34eb0df  # frozen: 0.39.0
+  rev: d1da4c0f8c655437c971dd11256394e34b4dbedd  # frozen: 0.40.0
   hooks:
     - id: check-github-workflows
 
 - repo: https://github.com/adamchainz/blacken-docs
-  rev: fda77690955e9b63c6687d8806bafd56a526e45f  # frozen: 1.20.0
+  rev: 747ea8f09d32450954f378aa0ab083216822c379  # frozen: 1.21.0
   hooks:
     - id: blacken-docs
       name: Blacken documentation
       additional_dependencies: [black==26.5.1]
 
 - repo: https://github.com/ansys/pre-commit-hooks
-  rev: dbcd0a4ad0060f78ac3c7d53d342f510edc48eab  # frozen: v0.8.1
+  rev: 5040e1fffc2867225e12b55a15e11d207663f1a6  # frozen: v0.8.4
   hooks:
     - id: add-license-headers
       exclude: |
@@ -75,12 +75,12 @@ repos:
       name: Check pre-commit configuration
 
 - repo: https://github.com/gitleaks/gitleaks
-  rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e # frozen: v8.30.1
+  rev: 2ca41cc1372d1e939a6a879f18cdc19fc1cac1ce  # frozen: v8.30.0
   hooks:
     - id: gitleaks
 
 - repo: https://github.com/woodruffw/zizmor-pre-commit
-  rev: 06a39750ec31860bb44f2acf67182c40016cd1e7  # frozen: v1.32.0
+  rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8  # frozen: v1.33.1
   hooks:
     - id: zizmor
       name: Static GitHub workflow check with Zizmor
@@ -105,7 +105,7 @@ repos:
 
 # NOTE: Whenever this version is updated, please align the version in the lock file.
 - repo: https://github.com/astral-sh/ty-pre-commit
-  rev: d598b95ef3cba3cf3a31c40620c3481ae978e4eb  # frozen: v0.0.104
+  rev: fd00f93b7c358efd655079ccb094c0dc2afef32b  # frozen: v1.0.0
   hooks:
     - id: ty
       name: Type check with Ty
