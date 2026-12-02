@@ -293,25 +293,16 @@ class MonostaticRCSExporter(PyAedtBase):
                 if not data or data.number_of_variations != 1:  # pragma: no cover
                     raise AEDTRuntimeError("Data can not be obtained.")
 
-                x, re = data.get_expression_data(
-                    expression=self.expression, formula="real", sweeps=list(data.intrinsics.keys())
-                )
-                x, im = data.get_expression_data(
-                    expression=self.expression, formula="imag", sweeps=list(data.intrinsics.keys())
-                )
-                df = pd.DataFrame(x, columns=list(data.intrinsics.keys()))
+                keys = list(data.intrinsics.keys())
+                x, re = data.get_expression_data(expression=self.expression, formula="real", sweeps=keys)
+                x, im = data.get_expression_data(expression=self.expression, formula="imag", sweeps=keys)
+                df = pd.DataFrame(x, columns=keys)
                 df[self.expression] = re + 1j * im
-                df.set_index(list(data.intrinsics.keys()), inplace=True)
-                df.index.names = list(data.intrinsics.keys())
+                df = df.set_index(list(data.intrinsics.keys()))
                 df = unit_converter(
                     df, unit_system="Length", input_units=data.units_data[self.expression], output_units="meter"
                 )
-                df.rename(
-                    columns={
-                        self.expression: self.column_name,
-                    },
-                    inplace=True,
-                )
+                df = df.rename(columns={self.expression: self.column_name})
                 try:
                     df.to_hdf(self.data_file, key="df", mode="w", format="table")
                 except ImportError as e:  # pragma: no cover
