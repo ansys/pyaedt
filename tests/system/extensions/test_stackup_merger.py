@@ -24,12 +24,12 @@
 
 import pytest
 
-from ansys.aedt.core.extensions.hfss3dlayout.stackup_merger import MergeError
-from ansys.aedt.core.extensions.hfss3dlayout.stackup_merger import Stackup
-from ansys.aedt.core.extensions.hfss3dlayout.stackup_merger import StackupMergerExtensionData
-from ansys.aedt.core.extensions.hfss3dlayout.stackup_merger import find_anstranslator
-from ansys.aedt.core.extensions.hfss3dlayout.stackup_merger import load_stackup
-from ansys.aedt.core.extensions.hfss3dlayout.stackup_merger import main
+from ansys.aedt.core.extensions.common.stackup_merger import MergeError
+from ansys.aedt.core.extensions.common.stackup_merger import Stackup
+from ansys.aedt.core.extensions.common.stackup_merger import StackupMergerExtensionData
+from ansys.aedt.core.extensions.common.stackup_merger import find_anstranslator
+from ansys.aedt.core.extensions.common.stackup_merger import load_stackup
+from ansys.aedt.core.extensions.common.stackup_merger import main
 from tests import TESTS_EXTENSIONS_PATH
 from tests import TESTS_GENERAL_PATH
 

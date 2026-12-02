@@ -66,10 +66,3 @@ name = "Post Layout Design Toolkit"
 script = "post_layout_design.py"
 template = "run_pyaedt_toolkit_script"
 url = "https://aedt.docs.pyansys.com/version/stable/User_guide/pyaedt_extensions_doc/hfss3dlayout/layout_design_toolkit.html"
-
-[StackupMerger]
-icon = "images/large/stackup_merger.png"
-name = "Stack-up Merger"
-script = "stackup_merger.py"
-template = "run_pyaedt_toolkit_script"
-url = "https://aedt.docs.pyansys.com/version/stable/User_guide/pyaedt_extensions_doc/hfss3dlayout/stackup_merger.html"

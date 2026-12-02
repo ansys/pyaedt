@@ -57,3 +57,10 @@ Project extensions
             :margin: 2 2 0 0
 
             Collect, plot and manage result traces.
+
+   .. grid-item-card:: Stack-up merger
+            :link: stackup_merger
+            :link-type: doc
+            :margin: 2 2 0 0
+
+            Merge two control-file stack-ups into one.

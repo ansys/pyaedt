@@ -29,19 +29,19 @@ from unittest.mock import patch
 
 import pytest
 
-from ansys.aedt.core.extensions.hfss3dlayout import stackup_merger as sm
-from ansys.aedt.core.extensions.hfss3dlayout.stackup_merger import EXTENSION_TITLE
-from ansys.aedt.core.extensions.hfss3dlayout.stackup_merger import FILL_TXT
-from ansys.aedt.core.extensions.hfss3dlayout.stackup_merger import PLACEMENT_TXT
-from ansys.aedt.core.extensions.hfss3dlayout.stackup_merger import EncryptedTechError
-from ansys.aedt.core.extensions.hfss3dlayout.stackup_merger import MergeError
-from ansys.aedt.core.extensions.hfss3dlayout.stackup_merger import MergeOptions
-from ansys.aedt.core.extensions.hfss3dlayout.stackup_merger import Stackup
-from ansys.aedt.core.extensions.hfss3dlayout.stackup_merger import StackupMergerExtension
-from ansys.aedt.core.extensions.hfss3dlayout.stackup_merger import StackupMergerExtensionData
-from ansys.aedt.core.extensions.hfss3dlayout.stackup_merger import build_options
-from ansys.aedt.core.extensions.hfss3dlayout.stackup_merger import find_layer
-from ansys.aedt.core.extensions.hfss3dlayout.stackup_merger import merge_stackups
+from ansys.aedt.core.extensions.common import stackup_merger as sm
+from ansys.aedt.core.extensions.common.stackup_merger import EXTENSION_TITLE
+from ansys.aedt.core.extensions.common.stackup_merger import FILL_TXT
+from ansys.aedt.core.extensions.common.stackup_merger import PLACEMENT_TXT
+from ansys.aedt.core.extensions.common.stackup_merger import EncryptedTechError
+from ansys.aedt.core.extensions.common.stackup_merger import MergeError
+from ansys.aedt.core.extensions.common.stackup_merger import MergeOptions
+from ansys.aedt.core.extensions.common.stackup_merger import Stackup
+from ansys.aedt.core.extensions.common.stackup_merger import StackupMergerExtension
+from ansys.aedt.core.extensions.common.stackup_merger import StackupMergerExtensionData
+from ansys.aedt.core.extensions.common.stackup_merger import build_options
+from ansys.aedt.core.extensions.common.stackup_merger import find_layer
+from ansys.aedt.core.extensions.common.stackup_merger import merge_stackups
 
 CU = '<Material Name="cu"><Conductivity><Double>58000000</Double></Conductivity></Material>'
 
