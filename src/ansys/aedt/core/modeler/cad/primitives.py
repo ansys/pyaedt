@@ -5889,8 +5889,6 @@ class GeometryModeler(Modeler, PyAedtBase):
             else:
                 if "Region" in allObjects:
                     allObjects.remove("Region")
-            # Scanning the history of every non-model object is slow, so only
-            # do it when the sub-regions actually have to be excluded.
             if self._app.settings.aedt_version > "2023.2":
                 sub_regions = [o for o in self.non_model_objects if self[o].history().command == "CreateSubRegion"]
                 for o in sub_regions:
