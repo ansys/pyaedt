@@ -79,7 +79,7 @@ jobs:
 
       - name: Build wheelhouse and perform smoke test
         id: build-wheelhouse-rocky
-        uses: ansys/actions/build-wheelhouse@f5e1481b9c128197a30d1dc1dfc52b8cd6865555 # v11.1.5
+        uses: ansys/actions/build-wheelhouse@06390ed64756cfc992121a6d6626a811e352c0e9 # v11.2.1
         with:
           attest-provenance: ${{ inputs.attest-provenance }}
           checkout: false
