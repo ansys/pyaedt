@@ -2986,8 +2986,7 @@ class Patch(CommonObject, PyAedtBase):
             The default is ``0``.
         r : float, optional
             Radius of the probe's inner conductor in model units. The outer conductor of the
-            coaxial feed has a radius of ``2.45 * r``. The default is ``0.01``. With millimeter
-            model units, this is a 0.01 mm radius, which is much thinner than a typical coaxial feed.
+            coaxial feed has a radius of ``2.45 * r``. The default is ``0.01``.
         name : str, optional
             Name of the probe. The default is ``"Probe"``.
 
