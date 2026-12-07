@@ -123,3 +123,12 @@ def test_export_3d_model_excludes_sub_regions(export_modeler) -> None:
     assert gm.export_3d_model(file_name="model", file_path="/tmp")
 
     assert _export_selections(oeditor) == "box"
+
+
+def test_export_3d_model_skips_sub_region_scan_with_assignment(export_modeler) -> None:
+    gm, oeditor, non_model_objects = export_modeler
+
+    assert gm.export_3d_model(file_name="model", file_path="/tmp", assignment_to_export=["box"])
+
+    assert _export_selections(oeditor) == "box"
+    non_model_objects.assert_not_called()
