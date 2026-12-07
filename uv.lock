@@ -3687,7 +3687,7 @@ wheels = [
 
 [[package]]
 name = "pyedb"
-version = "0.88.0"
+version = "0.89.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "ansys-edb-core" },
@@ -3698,9 +3698,9 @@ dependencies = [
     { name = "pydantic" },
     { name = "toml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/8a/95/83a0d150a12186ba9aeb6722384674c8d97b56879454769ff64b77c39620/pyedb-0.88.0.tar.gz", hash = "sha256:51985be03a017cf73e90dcd8eaf650ebe5d6f57edfad6da38ad6e6d6c1189b2b", size = 898860, upload-time = "2026-11-23T11:43:24.07Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/2b/af/bc704f7701ee3d5eeb81fa81af400b717a712a3bd0e449a564eccd76b506/pyedb-0.89.0.tar.gz", hash = "sha256:aa67e8c10b31e8c4e6da2904a4a4b6153a613a8767da316c7936bb4a8b7ed6df", size = 902756, upload-time = "2026-12-04T09:33:25.605Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4f/19/ad6a04d42eeaeb51d28a95e25fd09caab329c122839eaba669a37c6300d0/pyedb-0.88.0-py3-none-any.whl", hash = "sha256:8c5c57520bad0ecab279bc9ba9f637ee2545ddc06791fda358c9e9adac9d2313", size = 1213591, upload-time = "2026-11-23T11:43:22.268Z" },
+    { url = "https://files.pythonhosted.org/packages/7c/ca/fd06e00a469398e3580b36167ccfd7e0a9e0f63b43f6625c6a886a3c5c08/pyedb-0.89.0-py3-none-any.whl", hash = "sha256:9fe4d67d257e343b82ab9fda56054611447fa66303d5f55151093cd72fbb5dd6", size = 1218392, upload-time = "2026-12-04T09:33:24.01Z" },
 ]
 
 [[package]]
