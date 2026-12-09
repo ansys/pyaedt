@@ -2806,8 +2806,8 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
     def edit_x_axis_scaling(
         self,
         linear_scaling: bool = True,
-        min_scale: str = None,
-        max_scale: str = None,
+        min_scale: str | float | None = None,
+        max_scale: str | float | None = None,
         minor_tick_divs: int = 5,
         min_spacing: str = None,
         units: str = None,
@@ -2819,9 +2819,9 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
         linear_scaling : bool, optional
             Whether to use the linear scale. The default is ``True``.
             When ``False``, the log scale is used.
-        min_scale : str, optional
+        min_scale : str or float, optional
             Minimum scale value with units. The default is ``None``.
-        max_scale : str, optional
+        max_scale : str or float, optional
             Maximum scale value with units. The default is ``None``.
         minor_tick_divs : int, optional
             Minor tick division. The default is ``5``.
@@ -2851,10 +2851,10 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
             props = ["NAME:ChangedProps", ["NAME:Axis Scaling", "Value:=", "Linear"]]
         else:
             props = ["NAME:ChangedProps", ["NAME:Axis Scaling", "Value:=", "Log"]]
-        if min_scale:
-            props.append(["NAME:Min", "Value:=", min_scale])
-        if max_scale:
-            props.append(["NAME:Max", "Value:=", max_scale])
+        if min_scale is not None:
+            props.append(["NAME:Min", "Value:=", str(min_scale)])
+        if max_scale is not None:
+            props.append(["NAME:Max", "Value:=", str(max_scale)])
         if minor_tick_divs and linear_scaling:
             props.append(["NAME:Minor Tick Divs", "Value:=", str(minor_tick_divs)])
         if min_spacing:
@@ -3054,8 +3054,8 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
         self,
         name: str = "Y1",
         linear_scaling: bool = True,
-        min_scale: str = None,
-        max_scale: str = None,
+        min_scale: str | float | None = None,
+        max_scale: str | float | None = None,
         minor_tick_divs: int = 5,
         min_spacing: str = None,
         units: str = None,
@@ -3069,9 +3069,9 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
         linear_scaling : bool, optional
             Whether to use the linear scale. The default is ``True``.
             When ``False``, the log scale is used.
-        min_scale : str, optional
+        min_scale : str or float, optional
             Minimum scale value with units. The default is ``None``.
-        max_scale : str, optional
+        max_scale : str or float, optional
             Maximum scale value with units. The default is ``None``.
         minor_tick_divs : int, optional
             Minor tick division. The default is ``5``.
@@ -3099,10 +3099,10 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
             props = ["NAME:ChangedProps", ["NAME:Axis Scaling", "Value:=", "Linear"]]
         else:
             props = ["NAME:ChangedProps", ["NAME:Axis Scaling", "Value:=", "Log"]]
-        if min_scale:
-            props.append(["NAME:Min", "Value:=", min_scale])
-        if max_scale:
-            props.append(["NAME:Max", "Value:=", max_scale])
+        if min_scale is not None:
+            props.append(["NAME:Min", "Value:=", str(min_scale)])
+        if max_scale is not None:
+            props.append(["NAME:Max", "Value:=", str(max_scale)])
         if minor_tick_divs and linear_scaling:
             props.append(["NAME:Minor Tick Divs", "Value:=", str(minor_tick_divs)])
         if min_spacing:
