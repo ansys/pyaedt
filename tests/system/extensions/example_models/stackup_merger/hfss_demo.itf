@@ -1,0 +1,51 @@
+TECHNOLOGY = HFSS_DEMO
+
+DIELECTRIC IMD1 {
+    THICKNESS=2
+    ER=3.9
+}
+
+CONDUCTOR M1 {
+    THICKNESS=1
+    WMIN=1
+    SMIN=1
+    RPSQ=0.02
+}
+
+DIELECTRIC IMD2 {
+    THICKNESS=3
+    ER=3.9
+}
+
+CONDUCTOR M2 {
+    THICKNESS=1
+    WMIN=1
+    SMIN=1
+    RPSQ=0.02
+}
+
+DIELECTRIC IMD3 {
+    THICKNESS=3
+    ER=3.9
+}
+
+CONDUCTOR M3 {
+    THICKNESS=2
+    WMIN=2
+    SMIN=2
+    RPSQ=0.01
+}
+
+VIA VIA1 {
+    FROM=M2
+    TO=M1
+    AREA=1
+    RPV=0.01
+}
+
+VIA VIA2 {
+    FROM=M3
+    TO=M2
+    AREA=1
+    RPV=0.01
+}
