@@ -2281,7 +2281,7 @@ class ReportPlotter(PyAedtBase):
             return False
         else:
             tr = tr[0]
-        if "Bit Error Rate" in tr.name:
+        if "Bit Error Rate" in tr.name or "Symbol Error Rate" in tr.name:
             return self.plot_eye_diagram(snapshot_path=snapshot_path, show=show, is_contour=True)
         projection = "polar" if polar else "rectilinear"
 
