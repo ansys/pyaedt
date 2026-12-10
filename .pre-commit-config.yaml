@@ -105,7 +105,7 @@ repos:
 
 # NOTE: Whenever this version is updated, please align the version in the lock file.
 - repo: https://github.com/astral-sh/ty-pre-commit
-  rev: 53d9c26363b275be71a9342a87d55c0d1825cc06  # frozen: v0.0.107
+  rev: fd00f93b7c358efd655079ccb094c0dc2afef32b  # frozen: v1.0.0
   hooks:
     - id: ty
       name: Type check with Ty
