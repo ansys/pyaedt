@@ -37,11 +37,11 @@ Dependency groups vs optional dependencies
 PyAEDT uses two mechanisms for managing dependencies:
 
 - **Optional dependencies** (``[project.optional-dependencies]``): Used for runtime features
-  that users can optionally install (e.g., ``dotnet``, ``graphics``, ``jupyter``, ``all``).
+  that users can optionally install (for example, ``dotnet``, ``graphics``, ``jupyter``, ``all``).
   These are installed with ``pip install pyaedt[graphics]`` or ``uv sync --extra graphics``.
 
 - **Dependency groups** (``[dependency-groups]``): Used for development-only dependencies
-  (e.g., ``dev``, ``doc``, ``tests``). These are NOT included in the package distribution
+  (for example, ``dev``, ``doc``, ``tests``). These are NOT included in the package distribution
   and are only used during development. They are installed with ``pip install --group dev``
   or ``uv sync --group dev``.
 
@@ -441,7 +441,7 @@ PyCharm IDE
    :alt: PyCharm test runner (placeholder)
 
 3. Run with coverage in PyCharm:
-   - Right-click a test file or configuration and choose "Run 'pytest in' with Coverage".
+   - Right-click a test file or configuration and choose "Run 'pytest in' with Coverage."
    - PyCharm shows a coverage summary and highlights covered and uncovered lines in the editor.
 
 4. Run with pytest-cov from a terminal in PyCharm (alternative):

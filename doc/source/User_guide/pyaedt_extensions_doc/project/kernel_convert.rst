@@ -50,11 +50,11 @@ an AEDT file, or a folder containing a variety of files of both types
    conversion to be successful for all files.
 
 Last but not least, for every file in the folder, a new file is generated in the path provided, that contains the
-design converted to the latest version, and its name indicating the initial file version (for example test_aedt_2025.2)
+design converted to the latest version, and its name indicating the initial file version (for example ``test_aedt_2025.2``)
 Furthermore, for every conversion, a CSV file is created, with a name pointing to the converted design name,
 containing any violations that occurred during the conversion, and that need **manual** fixing by the user.
 
-The following image show, the initial test_aedt and test_a3dcomp files, the corresponding CSV files and
+The following image show the initial ``test_aedt`` and ``test_a3dcomp`` files, the corresponding CSV files, and
 the generated 2025R1 version (with the Parasolid Kernel) files.
 
 .. image:: ../../../_static/extensions/converted_files.png
