@@ -17,7 +17,7 @@ The following image shows the extension GUI:
 Features
 --------
 
-- Configure input parameters including source sphere radius, polarization, start and stop frequency, and dipole type.
+- Configure input parameters including source sphere radius, polarization, start frequency, stop frequency, and dipole type.
 - Automatic HFSS setup.
 - Switch between light and dark themes in the GUI.
 

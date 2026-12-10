@@ -168,6 +168,7 @@ configure_layout
 convert_to_circuit
 create_coil
 create_power_map
+choke_designer
 desktop_sessions
 emi_heat_map
 emit_modeler
@@ -187,6 +188,7 @@ parametrize_edb
 path_to_aedtlib
 point_cloud_generator
 push_excitation
+result_calculator
 security_consideration
 source_path
 test_aedt

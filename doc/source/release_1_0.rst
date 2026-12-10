@@ -186,17 +186,17 @@ and `Install .NET <https://learn.microsoft.com/en-us/dotnet/core/install/linux-u
 
 .. note::
     Starting with Ubuntu 22.04, ``.NET`` is available in the official Ubuntu repository.
-    If you want to use the Microsoft package to install `.NET`, you can use the following
+    If you want to use the Microsoft package to install ``.NET``, you can use the following
     approach to *"demote"* the Ubuntu packages so that the Microsoft packages take precedence.
 
-    1. Ensure the removal of any existing `.NET` installation. In Ubuntu, this can be done with
+    1. Ensure the removal of any existing ``.NET`` installation. In Ubuntu, this can be done with
     the following command:
 
     .. code::
 
         sudo apt remove dotnet* aspnetcore* netstandard*
 
-    2. Create a preference file in `/etc/apt/preferences.d`, for example `microsoft-dotnet.pref`,
+    2. Create a preference file in ``/etc/apt/preferences.d``, for example ``microsoft-dotnet.pref``,
     with the following content:
 
     .. code::
