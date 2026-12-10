@@ -293,7 +293,7 @@ exec("for i in range(3):\n    print(i)")
 
 Rules:
 
-- Use `exec()` for **any** block that contains indented code (loops, `if`, `with`, function or class definitions).
+- Use `exec()` for **any** block that contains indented code (loops, `if`, `with`, function, or class definitions).
 - Single-statement lines (imports, assignments, function calls) do **not** need `exec()`.
 - Escape all inner double-quotes as `\"` if the outer delimiter is `"`, or use concatenated string literals as shown above.
 - Keep `exec()` calls as short as possible; if the block grows beyond ~10 lines prefer saving a temp script and using `run` instead.
@@ -403,7 +403,7 @@ If `status` is `"error"`, report the `error` message to the user and stop. Do no
 - When multiple instances are found, present the full list with port, version, and PID before asking.
 - When a generated script must be executed automatically, determine the target port first and then run `run --port ...`.
 - Generated scripts intended to reuse an existing AEDT instance should use `new_desktop=False`.
-- Unless the user explicitly asks for another destination, create and use a task-specific temporary folder for exports, generated scripts, screenshots, configuration files, and other intermediate files.
+- Unless the user explicitly asks for another destination, create a task-specific temporary folder and use it for exports, generated scripts, screenshots, configuration files, and other intermediate files.
 
 ## Performance tips
 
