@@ -33,6 +33,7 @@ from pathlib import Path
 import re
 import types
 from typing import TYPE_CHECKING
+import weakref
 
 from ansys.aedt.core.aedt_logger import pyaedt_logger
 from ansys.aedt.core.generic.general_methods import _retry_ntimes
@@ -183,6 +184,8 @@ class AedtObjWrapper:
         return self.__hash__()
 
     def __del__(self):
+        if self.__dict__.get("released"):
+            return
         self.dllapi.AedtAPI.ReleaseAedtObject(self.objectID)
 
 
@@ -323,6 +326,8 @@ class AEDT:
         AedtAPI.ReleaseAedtObject.argtypes = (c_int,)
         AedtAPI.ReleaseAedtObject.restype = None
         self.AedtAPI = AedtAPI
+        # Weak references to the handles created by this client, indexed by object ID.
+        self._handles: dict[int, weakref.ref] = getattr(self, "_handles", {})
         self.SetPyObjCalbacks()
         self.aedt = None
         self.non_graphical = False
@@ -407,17 +412,19 @@ class AEDT:
     def CreateAedtObj(self, objectID, bIsPropSvr, listFuncs):
         # print("Create " + str(objectID))
         if bIsPropSvr:
-            return AedtPropServer(
+            obj = AedtPropServer(
                 objectID,
                 listFuncs,
                 self,
             )
-
-        return AedtObjWrapper(
-            objectID,
-            listFuncs,
-            self,
-        )
+        else:
+            obj = AedtObjWrapper(
+                objectID,
+                listFuncs,
+                self,
+            )
+        self._handles[objectID] = weakref.ref(obj)
+        return obj
 
     def CreateAedtBlockObj(self, list_in):
         count = len(list_in)
@@ -452,5 +459,20 @@ class AEDT:
             return obj.objectID
         return None
 
-    def Release(self) -> None:
-        self.AedtAPI.ReleaseAll()
+    def Release(self, own_handles_only: bool = False) -> None:
+        """Release the AEDT object handles.
+
+        By default, all the handles are released with ``ReleaseAll``. When ``own_handles_only`` is
+        ``True``, only the handles created by this client that are still alive are released, one by one.
+        """
+        if not own_handles_only:
+            self.AedtAPI.ReleaseAll()
+            return
+        for object_id, ref in list(self._handles.items()):
+            obj = ref()
+            if obj is None:
+                # Already released when the wrapper was garbage collected.
+                continue
+            obj.__dict__["released"] = True
+            self.AedtAPI.ReleaseAedtObject(object_id)
+        self._handles.clear()

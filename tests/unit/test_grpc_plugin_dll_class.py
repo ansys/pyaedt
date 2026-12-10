@@ -28,6 +28,7 @@ from unittest.mock import patch
 import pytest
 
 from ansys.aedt.core.internal.errors import GrpcApiError
+from ansys.aedt.core.internal.grpc_plugin_dll_class import AEDT
 from ansys.aedt.core.internal.grpc_plugin_dll_class import AedtObjWrapper
 from ansys.aedt.core.internal.grpc_plugin_dll_class import AedtPropServer
 
@@ -92,3 +93,49 @@ def test_aedt_property_server_falls_back_to_properties(dll_api):
         assert prop_server.Property_Name == "value of Property Name"
         with pytest.raises(GrpcApiError, match="MissingProperty"):
             prop_server.MissingProperty
+
+
+@pytest.fixture
+def aedt_client():
+    client = AEDT.__new__(AEDT)
+    client.AedtAPI = MagicMock()
+    client._handles = {}
+    return client
+
+
+def test_release_all_handles_by_default(aedt_client):
+    first = aedt_client.CreateAedtObj(1, False, [])
+
+    aedt_client.Release()
+
+    aedt_client.AedtAPI.ReleaseAll.assert_called_once_with()
+    aedt_client.AedtAPI.ReleaseAedtObject.assert_not_called()
+    first.__dict__["released"] = True  # Avoid releasing the mock handle when the wrapper is collected.
+
+
+def test_release_own_handles_only(aedt_client):
+    first = aedt_client.CreateAedtObj(1, False, [])
+    second = aedt_client.CreateAedtObj(2, True, [])
+    dead = aedt_client.CreateAedtObj(3, False, [])
+    dead.__dict__["released"] = True
+    del dead
+
+    aedt_client.Release(own_handles_only=True)
+
+    aedt_client.AedtAPI.ReleaseAll.assert_not_called()
+    released_ids = sorted(call.args[0] for call in aedt_client.AedtAPI.ReleaseAedtObject.call_args_list)
+    assert released_ids == [1, 2]
+    assert aedt_client._handles == {}
+
+    # Wrappers released by Release() are not released again when they are collected.
+    aedt_client.AedtAPI.ReleaseAedtObject.reset_mock()
+    del first, second
+    aedt_client.AedtAPI.ReleaseAedtObject.assert_not_called()
+
+
+def test_wrapper_releases_itself_when_collected(dll_api):
+    wrapper = AedtObjWrapper(1, [], dll_api)
+
+    del wrapper
+
+    dll_api.AedtAPI.ReleaseAedtObject.assert_called_once_with(1)

@@ -2098,7 +2098,7 @@ class Desktop(PyAedtBase):
                 if k == pid:
                     if settings.use_multi_desktop:
                         d.grpc_plugin.recreate_application(True)
-                    d.grpc_plugin.Release()
+                    d.grpc_plugin.Release(own_handles_only=settings.release_own_handles_only)
                     return True
         elif not inside_desktop_ironpython_console:  # pragma: no cover
             try:
