@@ -90,6 +90,8 @@ general:
   lazy_load: true
   # Enable or disable the lazy load dedicated to objects associated to the modeler
   objects_lazy_load: true
+  # Enable or disable making the project and design active when an application is created
+  activate_on_init: true
   # AEDT installation path
   aedt_install_dir: null
   # AEDT version in the form ``"2023.x"``
@@ -110,6 +112,8 @@ general:
   number_of_grpc_api_retries: 6
   # Enable or disable the release of AEDT on exception
   release_on_exception: true
+  # Enable or disable restoring the AEDT window (``RestoreWindow``) when the desktop is initialized
+  restore_window_on_init: true
   # Time interval between the retries by the ``_retry_n_times`` inner method
   retry_n_times_time_interval: 0.1
   # Enable or disable the use of the gRPC API or legacy COM object

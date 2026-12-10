@@ -2844,7 +2844,8 @@ class Desktop(PyAedtBase):
         # run it after the settings.non_graphical is set
         self.pyaedt_version = __version__
         self.aedt_version_id = self.odesktop.GetVersion()[0:6]
-        self.odesktop.RestoreWindow()
+        if settings.restore_window_on_init:
+            self.odesktop.RestoreWindow()
         self.aedt_install_dir = self.odesktop.GetExeDir()
 
     def __check_version(self, specified_version, student_version):

@@ -213,6 +213,15 @@ def test_settings_attributes() -> None:
         _ = getattr(default_settings, "aedt_environment_variables")[attr]
 
 
+def test_settings_restore_window_on_init_default() -> None:
+    """Test that the window is restored on desktop initialization by default."""
+    default_settings = Settings()
+
+    assert default_settings.restore_window_on_init is True
+    default_settings.restore_window_on_init = False
+    assert default_settings.restore_window_on_init is False
+
+
 def test_settings_check_allowed_properties() -> None:
     """Test that every non python setting is an allowed settings."""
     import inspect

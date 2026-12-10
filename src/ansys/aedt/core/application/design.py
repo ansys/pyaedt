@@ -167,6 +167,12 @@ class Design(AedtObjects, PyAedtBase):
 
     """
 
+    _skip_activation: bool = False
+    """Whether the project and design setters avoid ``SetActiveProject`` and ``SetActiveDesign``.
+
+    It is only ``True`` while the application is initialized with ``settings.activate_on_init`` disabled.
+    """
+
     def __repr__(self) -> str:
         return f"Project: {self.project_name}\nDesign: {self.design_name}\nPath: {self.project_path}"
 
@@ -261,8 +267,13 @@ class Design(AedtObjects, PyAedtBase):
         if self.__t:
             self.__t.join()
             self.__t = None
-        self.oproject: str = project_name
-        self.odesign: str = design_name
+        # Resolve the project and design without changing the AEDT active ones if requested.
+        self._skip_activation = not settings.activate_on_init
+        try:
+            self.oproject: str = project_name
+            self.odesign: str = design_name
+        finally:
+            self._skip_activation = False
 
         self._logger.oproject = self.oproject
         self._logger.odesign = self.odesign
@@ -1484,7 +1495,7 @@ class Design(AedtObjects, PyAedtBase):
         else:
             activedes, warning_msg = self._find_design()
             if activedes:
-                self._odesign = self.desktop_class.active_design(self.oproject, activedes, self.design_type)
+                self._odesign = self._get_design_object(activedes)
                 self.design_solutions._odesign = self.odesign
 
             else:
@@ -1497,7 +1508,8 @@ class Design(AedtObjects, PyAedtBase):
             self.solution_type == "HFSS3DLayout" or self.solution_type == "HFSS 3D Layout Design"
         ):
             self.set_oo_property_value(self.odesign, "Design Settings", "Design Mode/IC", self._ic_mode)
-            self.desktop_class.active_design(self.oproject, des_name)
+            if not self._skip_activation:
+                self.desktop_class.active_design(self.oproject, des_name)
         self._design_name = None
 
     @property
@@ -1535,7 +1547,7 @@ class Design(AedtObjects, PyAedtBase):
             prj_list = self.desktop_class.project_list
             project_suffix = Path(proj_name).suffix
             if prj_list and proj_name in list(prj_list):
-                self._oproject = self.desktop_class.active_project(proj_name)
+                self._oproject = self._get_project_object(proj_name)
                 self._add_handler()
                 self.logger.info("Project %s set to active.", proj_name)
             elif Path(proj_name).exists() or (
@@ -1564,7 +1576,7 @@ class Design(AedtObjects, PyAedtBase):
                         project = proj_name[:-5] + ".aedt"
                     if Path(project).exists() and self.check_if_project_is_loaded(project):
                         pname = self.check_if_project_is_loaded(project)
-                        self._oproject = self.desktop_class.active_project(pname)
+                        self._oproject = self._get_project_object(pname)
                         self._add_handler()
                         self.logger.info("Project %s set to active.", pname)
                     elif Path(project).exists():
@@ -1584,7 +1596,7 @@ class Design(AedtObjects, PyAedtBase):
                         )
                 elif self.check_if_project_is_loaded(proj_name, suffix=project_suffix):
                     pname = self.check_if_project_is_loaded(proj_name, suffix=project_suffix)
-                    self._oproject = self.desktop_class.active_project(pname)
+                    self._oproject = self._get_project_object(pname)
                     self._add_handler()
                     self.logger.info("Project %s set to active.", pname)
                 else:
@@ -1615,6 +1627,32 @@ class Design(AedtObjects, PyAedtBase):
             self.logger.info("Project %s has been created.", self._oproject.GetName())
         self._project_name = None
         self._project_path = None
+
+    def _get_project_object(self, name: str) -> _OProject | None:
+        """Get a loaded project object, making it active in AEDT unless activation is skipped.
+
+        Activation is skipped only while the application is initialized with
+        ``settings.activate_on_init`` set to ``False``.
+        """
+        if not self._skip_activation:
+            return self.desktop_class.active_project(name)
+        project = next((p for p in self.odesktop.GetProjects() if p.GetName() == name), None)
+        if project is None:
+            self.logger.error(f"Project {name} is not loaded.")
+        return project
+
+    def _get_design_object(self, name: str) -> object | None:
+        """Get a design object of the current project, making it active in AEDT unless activation is skipped.
+
+        Activation is skipped only while the application is initialized with
+        ``settings.activate_on_init`` set to ``False``.
+        """
+        if not self._skip_activation:
+            return self.desktop_class.active_design(self.oproject, name, self.design_type)
+        try:
+            return self.oproject.GetDesign(name)
+        except Exception:
+            return None
 
     def _add_handler(self) -> None:
         if (
@@ -4982,7 +5020,7 @@ class Design(AedtObjects, PyAedtBase):
     @pyaedt_function_handler()
     def _assert_consistent_design_type(self, des_name):
         if des_name in self.design_list:
-            self._odesign = self.desktop_class.active_design(self.oproject, des_name, self.design_type)
+            self._odesign = self._get_design_object(des_name)
             dtype = self._odesign.GetDesignType()
             if dtype not in ["RMxprt", "ModelCreation"]:
                 if dtype != self._design_type:
@@ -4993,7 +5031,7 @@ class Design(AedtObjects, PyAedtBase):
             return True
         elif ":" in des_name:
             try:
-                self._odesign = self.desktop_class.active_design(self.oproject, des_name, self.design_type)
+                self._odesign = self._get_design_object(des_name)
                 return True
             except Exception:
                 return des_name
