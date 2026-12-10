@@ -297,10 +297,10 @@ def test_history_setitem_calls_update_property() -> None:
 
 
 def test_udc_setitem_calls_update_native() -> None:
-    from ansys.aedt.core.modeler.cad.components_3d import UserDefinedComponentProps
+    from ansys.aedt.core.modeler.cad.components_3d import ComponentProps
 
     udc = DummyUserDefinedComponent()
-    props = UserDefinedComponentProps(udc, {"NativeComponentDefinitionName": "chip"})
+    props = ComponentProps(udc, {"NativeComponentDefinitionName": "chip"})
 
     props["NativeComponentDefinitionName"] = "chip2"
 
