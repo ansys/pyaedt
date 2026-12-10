@@ -230,8 +230,8 @@ Finally, in the Python console, run the following commands:
 
     add_pyaedt_to_aedt("path_to_aedtlib")
 
-- Replace "your_aedt_version" with the version of AEDT you are using (for example "2026.1").
-- Replace "path_to_aedtlib" with the full path of your PersonalLib or syslib as specified in AEDT.
+- Replace ``your_aedt_version`` with the version of AEDT you are using (for example, ``2026.1``).
+- Replace ``path_to_aedtlib`` with the full path of your PersonalLib or syslib as specified in AEDT.
 - If you use your PersonalLib, the PyAEDT icons are installed at user level in the AEDT ribbon.
 - If you use the syslib, the PyAEDT icons are installed at application level in the AEDT ribbon.
 - You can skip the installation of the version manager by specifying the extra argument skip_version_manager=True:
@@ -311,8 +311,8 @@ Finally, in the Python console, run the following commands:
     from ansys.aedt.core.extensions.installer.pyaedt_installer import add_pyaedt_to_aedt
     add_pyaedt_to_aedt(r"path_to_aedtlib")
 
-- Replace "your_aedt_version" with the version of AEDT you are using (for example "2026.1").
-- Replace "path_to_aedtlib" with the full path of your PersonalLib or syslib as specified in AEDT, depending if you want to install the PyAEDT icons at user level or application level.
+- Replace ``your_aedt_version`` with the version of AEDT you are using (for example, ``2026.1``).
+- Replace ``path_to_aedtlib`` with the full path of your PersonalLib or syslib as specified in AEDT, depending if you want to install the PyAEDT icons at user level or application level.
 - You can skip the installation of the version manager by specifying the extra argument skip_version_manager=True:
 
   .. code::
@@ -383,7 +383,7 @@ Example (Linux):
 After installation
 ~~~~~~~~~~~~~~~~~~
 Once PyAEDT is installed in your virtual environment, you can run the
-`add_pyaedt_to_aedt` helper to register the toolkits in AEDT (if applicable):
+``add_pyaedt_to_aedt`` helper to register the toolkits in AEDT (if applicable):
 
 .. code:: python
 
@@ -397,7 +397,7 @@ Note
   supports installation from offline wheelhouses.
 - If you manage a centralized installation or custom virtual environments, you
   may choose to skip installing the Version Manager when linking PyAEDT into
-  AEDT (see `add_pyaedt_to_aedt` options).
+  AEDT (see ``add_pyaedt_to_aedt`` options).
 
 
 Install PyAEDT in Conda virtual environment

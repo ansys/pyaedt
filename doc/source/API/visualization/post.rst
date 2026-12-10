@@ -215,7 +215,7 @@ instead of assembling the operation strings by hand.
 HFSS
 ~~~~
 
-For HFSS solutions, there are two additionally features: virtual ray tracing and farfield exporter.
+For HFSS solutions, there are two additionally features: virtual ray tracing and far-field exporter.
 
 To define and control virtual ray tracing (VRT) you can use:
 
