@@ -389,6 +389,15 @@ def test_eye_probe_expression_non_ami_ibis(probe_names_app) -> None:
     exprs = rep_contour.expressions
     assert exprs[0] == f"EyeAfterProbe({probe_expr.lower()})<Bit Error Rate>"
 
+    # AMIConturEyeDiagram: Symbol Error Rate contour
+    rep_contour_ser = probe_names_app.post.reports_by_category.statistical_eye_contour(
+        setup=setup_name, expressions=[probe_expr], error_rate="symbol"
+    )
+    assert rep_contour_ser.error_rate == "symbol"
+    assert rep_contour_ser.expressions[0] == f"EyeAfterProbe({probe_expr.lower()})<Symbol Error Rate>"
+    rep_contour_ser.quantity_type = 0
+    assert rep_contour_ser.expressions[0] == f"InitialEye({probe_expr.lower()})<Symbol Error Rate>"
+
     # AMIConturEyeDiagram: verify amisource expression formatting
     rep_contour_src = probe_names_app.post.reports_by_category.statistical_eye_contour(
         setup=setup_name, expressions=[source_expr]

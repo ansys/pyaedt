@@ -702,7 +702,9 @@ class PostProcessorCommon(PyAedtBase):
 
                 report_type = obj.GetPropValue("Report Type")
                 obj_child_names = self._app.get_oo_name(obj)
-                if report_type == "Standard" and any("Bit Error Rate" in i for i in obj_child_names):
+                if report_type == "Standard" and any(
+                    quantity in i for i in obj_child_names for quantity in report_eye.ERROR_RATE_QUANTITIES.values()
+                ):
                     report_type = "AMI Contour"
                 report = TEMPLATES_BY_NAME.get(report_type, TEMPLATES_BY_NAME["Standard"])
                 solution = None
@@ -3034,7 +3036,7 @@ class Reports(PyAedtBase):
 
     @pyaedt_function_handler()
     def statistical_eye_contour(
-        self, expressions: str | list = None, setup: str | None = None, quantity_type: int = 3
+        self, expressions: str | list = None, setup: str | None = None, quantity_type: int = 3, error_rate: str = "bit"
     ) -> AMIConturEyeDiagram | bool:
         """Create a standard statistical AMI contour plot.
 
@@ -3055,6 +3057,10 @@ class Reports(PyAedtBase):
             - ``1`` for Wave after Source
             - ``2`` for Wave after Channel
             - ``3`` for Wave after Probe.
+        error_rate : str, optional
+            Error rate plotted by the contour. The default is ``"bit"``. Options are ``"bit"``
+            for the Bit Error Rate and ``"symbol"`` for the Symbol Error Rate, which is needed
+            for PAM3 signals.
 
         Returns
         -------
@@ -3085,6 +3091,7 @@ class Reports(PyAedtBase):
         report_cat = "Standard"
         rep = report_eye.AMIConturEyeDiagram(self._post_app, report_cat, setup)
         rep.quantity_type = quantity_type
+        rep.error_rate = error_rate
         rep.expressions = self._retrieve_default_expressions(expressions, rep, setup)
 
         return rep

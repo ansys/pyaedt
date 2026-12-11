@@ -1992,6 +1992,7 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
 
     @pyaedt_function_handler()
     def _export_context(self, output_dict):
+        from ansys.aedt.core.visualization.report.eye import AMIConturEyeDiagram
         from ansys.aedt.core.visualization.report.eye import AMIEyeDiagram
         from ansys.aedt.core.visualization.report.eye import EyeDiagram
         from ansys.aedt.core.visualization.report.field import AntennaParameters
@@ -2053,6 +2054,9 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
                 output_dict["context"]["thinning"] = self.thinning
                 output_dict["context"]["dy_dx_tolerance"] = self.dy_dx_tolerance
                 output_dict["context"]["thinning_points"] = self.thinning_points
+        elif isinstance(self, AMIConturEyeDiagram):
+            output_dict["quantity_type"] = self.quantity_type
+            output_dict["error_rate"] = self.error_rate
 
     @pyaedt_function_handler()
     def _export_expressions(self, output_dict):

@@ -80,7 +80,7 @@ repos:
     - id: gitleaks
 
 - repo: https://github.com/woodruffw/zizmor-pre-commit
-  rev: 06a39750ec31860bb44f2acf67182c40016cd1e7  # frozen: v1.32.0
+  rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8  # frozen: v1.33.1
   hooks:
     - id: zizmor
       name: Static GitHub workflow check with Zizmor
@@ -105,7 +105,7 @@ repos:
 
 # NOTE: Whenever this version is updated, please align the version in the lock file.
 - repo: https://github.com/astral-sh/ty-pre-commit
-  rev: 53d9c26363b275be71a9342a87d55c0d1825cc06  # frozen: v0.0.107
+  rev: 4f95673fcf4d78d223a13c134eb6b1a4415ff877  # frozen: v1.1.0
   hooks:
     - id: ty
       name: Type check with Ty

@@ -39,6 +39,20 @@ from ansys.aedt.core.generic.file_utils import generate_unique_name
 from ansys.aedt.core.generic.general_methods import pyaedt_function_handler
 from ansys.aedt.core.visualization.report.common import CommonReport
 
+ERROR_RATE_QUANTITIES = {"bit": "<Bit Error Rate>", "symbol": "<Symbol Error Rate>"}
+"""Quantity suffix of the AMI contour expressions for each error rate."""
+
+# ``NUMLEVELS`` entry of the contour ``SimValueContext`` that makes AEDT expose each error rate.
+_ERROR_RATE_NUMLEVELS = {"bit": "1", "symbol": "2"}
+
+
+def _expression_error_rate(expression: str) -> str | None:
+    """Return the error rate (``"bit"`` or ``"symbol"``) an expression already plots, if any."""
+    for error_rate, quantity in ERROR_RATE_QUANTITIES.items():
+        if quantity in expression:
+            return error_rate
+    return None
+
 
 class AMIConturEyeDiagram(CommonReport):
     """Provides for managing eye contour diagram reports in AMI analysis.
@@ -63,6 +77,7 @@ class AMIConturEyeDiagram(CommonReport):
         self._legacy_props["context"]["primary_sweep"] = "__UnitInterval"
         self._legacy_props["context"]["secondary_sweep"] = "__Amplitude"
         self.quantity_type = 0
+        self.error_rate = "bit"
         self.min_latch_overlay = "0"
         self.noise_floor = "1e-16"
         self.enable_jitter_distribution = False
@@ -72,6 +87,53 @@ class AMIConturEyeDiagram(CommonReport):
         self.rx_dcd = "0"
         self.rx_gaussian_noise = "0"
         self.rx_uniform_noise = "0"
+
+    @property
+    def error_rate(self) -> str:
+        """Error rate plotted by the contour.
+
+        Options are ``"bit"`` for the Bit Error Rate and ``"symbol"`` for the Symbol Error Rate.
+        The Symbol Error Rate is the meaningful quantity for multi-level signaling such as PAM3,
+        for which AEDT does not compute a Bit Error Rate contour.
+
+        Returns
+        -------
+        str
+            Error rate.
+
+        Examples
+        --------
+        >>> from ansys.aedt.core.visualization.report.eye import AMIConturEyeDiagram
+        >>> obj = AMIConturEyeDiagram.__new__(AMIConturEyeDiagram)
+        >>> obj._is_created = False
+        >>> obj._legacy_props = {"error_rate": "symbol"}
+        >>> obj.error_rate
+        'symbol'
+
+        """
+        if getattr(self, "_is_created", False):
+            for expression in self.expressions:
+                error_rate = _expression_error_rate(expression)
+                if error_rate:
+                    self._legacy_props["error_rate"] = error_rate
+                    break
+        return self._legacy_props.get("error_rate", "bit")
+
+    @error_rate.setter
+    def error_rate(self, value: str) -> None:
+        value = str(value).lower()
+        if value not in ERROR_RATE_QUANTITIES:
+            raise ValueError(f"Error rate must be one of {', '.join(ERROR_RATE_QUANTITIES)}.")
+        self._legacy_props["error_rate"] = value
+
+    @property
+    def _error_rate_levels(self) -> str:
+        """``NUMLEVELS`` context value matching the error rate of the expressions."""
+        for expression in self.expressions:
+            error_rate = _expression_error_rate(expression)
+            if error_rate:
+                return _ERROR_RATE_NUMLEVELS[error_rate]
+        return _ERROR_RATE_NUMLEVELS[self.error_rate]
 
     @property
     def expressions(self) -> list:
@@ -97,32 +159,35 @@ class AMIConturEyeDiagram(CommonReport):
         if self._legacy_props.get("expressions", None) is None:
             return []
         expr_head = "Eye"
+        quantity = ERROR_RATE_QUANTITIES[self._legacy_props.get("error_rate", "bit")]
         new_exprs = []
         for expr_dict in self._legacy_props["expressions"]:
             expr = expr_dict["name"] if isinstance(expr_dict, dict) else expr_dict
             if "amiprobe" in expr.lower() or "amisource" in expr.lower():
-                if "Bit Error Rate" not in expr:
+                if _expression_error_rate(expr):
+                    new_exprs.append(expr)
+                else:
                     qtype = int(self.quantity_type)
                     if qtype == 0:
-                        new_exprs.append(f"Initial{expr_head}(" + expr.lower() + ")<Bit Error Rate>")
+                        new_exprs.append(f"Initial{expr_head}(" + expr.lower() + f"){quantity}")
                     elif qtype == 1:
-                        new_exprs.append(f"{expr_head}AfterSource(" + expr.lower() + ")<Bit Error Rate>")
+                        new_exprs.append(f"{expr_head}AfterSource(" + expr.lower() + f"){quantity}")
                     elif qtype == 2:
-                        new_exprs.append(f"{expr_head}AfterChannel(" + expr.lower() + ")<Bit Error Rate>")
+                        new_exprs.append(f"{expr_head}AfterChannel(" + expr.lower() + f"){quantity}")
                     elif qtype == 3:
-                        new_exprs.append(f"{expr_head}AfterProbe(" + expr.lower() + ")<Bit Error Rate>")
+                        new_exprs.append(f"{expr_head}AfterProbe(" + expr.lower() + f"){quantity}")
             elif "aeyeprobe" in expr.lower():
-                new_exprs.append(f"{expr}<Bit Error Rate>")
+                new_exprs.append(f"{expr}{quantity}")
             elif ".int_ami" not in expr:
                 qtype = int(self.quantity_type)
                 if qtype == 0:
-                    new_exprs.append(f"Initial{expr_head}(" + expr + ".int_ami_tx)<Bit Error Rate>")
+                    new_exprs.append(f"Initial{expr_head}(" + expr + f".int_ami_tx){quantity}")
                 elif qtype == 1:
-                    new_exprs.append(f"{expr_head}AfterSource(" + expr + ".int_ami_tx)<Bit Error Rate>")
+                    new_exprs.append(f"{expr_head}AfterSource(" + expr + f".int_ami_tx){quantity}")
                 elif qtype == 2:
-                    new_exprs.append(f"{expr_head}AfterChannel(" + expr + ".int_ami_rx)<Bit Error Rate>")
+                    new_exprs.append(f"{expr_head}AfterChannel(" + expr + f".int_ami_rx){quantity}")
                 elif qtype == 3:
-                    new_exprs.append(f"{expr_head}AfterProbe(" + expr + ".int_ami_rx)<Bit Error Rate>")
+                    new_exprs.append(f"{expr_head}AfterProbe(" + expr + f".int_ami_rx){quantity}")
             else:
                 new_exprs.append(expr)
         return new_exprs
@@ -200,7 +265,7 @@ class AMIConturEyeDiagram(CommonReport):
             str(self.min_latch_overlay),
             "NUMLEVELS",
             False,
-            "1",
+            self._error_rate_levels,
             "ORJ",
             False,
             "1",
@@ -256,7 +321,7 @@ class AMIConturEyeDiagram(CommonReport):
                 str(self.noise_floor),
                 "NUMLEVELS",
                 False,
-                "1",
+                self._error_rate_levels,
                 "ORJ",
                 False,
                 "1",

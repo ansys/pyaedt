@@ -41,7 +41,7 @@ They are small automated workflows with a simple GUI.
             :link-type: doc
             :margin: 2 2 0 0
 
-            Collect, plot and manage result traces.
+            Collect, plot, and manage result traces.
 
 Shared extensions
 ~~~~~~~~~~~~~~~~~
@@ -276,7 +276,7 @@ They are small automated workflows with a simple GUI.
             :link-type: doc
             :margin: 2 2 0 0
 
-            Export fields loss distribution to a generic format (CSV, TAB or NPY).
+            Export fields loss distribution to a generic format (CSV, TAB, or NPY).
 
    .. grid-item-card:: Coil Design
             :link: pyaedt_extensions_doc/maxwell/create_coil
