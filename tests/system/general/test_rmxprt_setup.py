@@ -73,7 +73,7 @@ def test_setup_rmxprt_init(rmxprt_setup_app, design_name) -> None:
     assert len(rmxprt_setup_app.setups) == 1
     setup = rmxprt_setup_app.setups[0]
     assert isinstance(setup, SetupRmxprt)
-    assert str(setup) == setup.name
+    assert str(setup) == f"{setup.name} : Performance"
     assert repr(setup) == setup.name
     assert setup.solver_type == rmxprt_setup_app.solution_type
 
