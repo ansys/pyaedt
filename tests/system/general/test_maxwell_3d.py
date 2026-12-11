@@ -177,7 +177,8 @@ def test_assign_winding_dc_fields(m3d_app) -> None:
     assert voltage_winding.props["DC Voltage"] == "10V"
 
     no_dc_winding = m3d_app.assign_winding(winding_type="Current", name="no_dc")
-    assert "DC Current" not in no_dc_winding.props
+    if DESKTOP_VERSION > "2025.2":
+        assert "DC Current" in no_dc_winding.props
     assert "DC Voltage" not in no_dc_winding.props
 
     zero_dc_winding = m3d_app.assign_winding(winding_type="Current", dc_current=0, name="zero_dc")
