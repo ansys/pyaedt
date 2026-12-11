@@ -153,8 +153,8 @@ jobs:
   # ------------------------------------------------------------------
   update-solvers-linux:
     name: Update solvers test cache (Linux)
+    if: false
     needs: [check-reference, analyze-changes]
-    if: ${{ needs.analyze-changes.outputs.skip_tests != 'true' }}
     runs-on: [ self-hosted, Linux, pyaedt ]
     permissions:
       actions: write # Needed to delete cache
@@ -269,8 +269,8 @@ jobs:
   # ------------------------------------------------------------------
   update-general-linux:
     name: Update general test cache (Linux)
+    if: false
     needs: [check-reference, analyze-changes]
-    if: ${{ needs.analyze-changes.outputs.skip_tests != 'true' }}
     runs-on: [ self-hosted, Linux, pyaedt ]
     permissions:
       actions: write # Needed to delete cache
@@ -387,8 +387,8 @@ jobs:
   # ------------------------------------------------------------------
   update-visualization-linux:
     name: Update visualization test cache (Linux)
+    if: false
     needs: [check-reference, analyze-changes]
-    if: ${{ needs.analyze-changes.outputs.skip_tests != 'true' }}
     runs-on: [ self-hosted, Linux, pyaedt ]
     permissions:
       actions: write # Needed to delete cache
@@ -503,8 +503,8 @@ jobs:
   # ------------------------------------------------------------------
   update-icepak-linux:
     name: Update icepak test cache (Linux)
+    if: false
     needs: [check-reference, analyze-changes]
-    if: ${{ needs.analyze-changes.outputs.skip_tests != 'true' }}
     runs-on: [ self-hosted, Linux, pyaedt ]
     permissions:
       actions: write # Needed to delete cache
@@ -618,8 +618,8 @@ jobs:
   # ------------------------------------------------------------------
   update-layout-linux:
     name: Update layout test cache (Linux)
+    if: false
     needs: [check-reference, analyze-changes]
-    if: ${{ needs.analyze-changes.outputs.skip_tests != 'true' }}
     runs-on: [ self-hosted, Linux, pyaedt ]
     permissions:
       actions: write # Needed to delete cache

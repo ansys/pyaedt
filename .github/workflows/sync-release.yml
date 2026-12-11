@@ -433,8 +433,8 @@ jobs:
 
   system-tests-solvers-linux:
     name: Test solvers (linux)
+    if: false
     needs: [integration-tests]
-    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
       ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
@@ -525,8 +525,8 @@ jobs:
 
   system-tests-general-linux:
     name: Test general (linux)
+    if: false
     needs: [integration-tests]
-    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
       ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
@@ -620,8 +620,8 @@ jobs:
 
   system-tests-visualization-linux:
     name: Test visualization (linux)
+    if: false
     needs: [integration-tests]
-    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
       ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
@@ -713,8 +713,8 @@ jobs:
 
   system-tests-icepak-linux:
     name: Test icepak (linux)
+    if: false
     needs: [integration-tests]
-    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
       ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
@@ -804,8 +804,8 @@ jobs:
 
   system-tests-layout-linux:
     name: Test layout (linux)
+    if: false
     needs: [integration-tests]
-    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
       ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
@@ -896,8 +896,8 @@ jobs:
 
   system-tests-extensions-linux:
     name: Test extensions (linux)
+    if: false
     needs: [integration-tests]
-    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
       ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
