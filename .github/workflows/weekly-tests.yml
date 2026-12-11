@@ -150,7 +150,7 @@ jobs:
       actions: write # Needed to delete cache
       contents: write # Needed to save cache
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project
@@ -245,7 +245,7 @@ jobs:
       actions: write # Needed to delete cache
       contents: write # Needed to save cache
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project
@@ -342,7 +342,7 @@ jobs:
       actions: write # Needed to delete cache
       contents: write # Needed to save cache
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
       MPLBACKEND: 'Agg'
     steps:
@@ -437,7 +437,7 @@ jobs:
       actions: write # Needed to delete cache
       contents: write # Needed to save cache
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project
@@ -531,7 +531,7 @@ jobs:
       actions: write # Needed to delete cache
       contents: write # Needed to save cache
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project
@@ -606,7 +606,7 @@ jobs:
     permissions:
       contents: write # Needed to save cache
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project
