@@ -872,13 +872,23 @@ def check_touchstone_files(input_dir: str = "", passivity: bool = True, causalit
     snp_files = find_touchstone_files(input_dir)
     if not snp_files:
         return out
-    aedt_install_folder = list(aedt_versions.installed_versions.values())[0]
+    installed_folders = list(aedt_versions.installed_versions.values())
     for file_name, path in snp_files.items():
         out[file_name] = []
-        if os.name == "nt":
-            genequiv_path = Path(aedt_install_folder) / "genequiv.exe"
-        else:
-            genequiv_path = Path(aedt_install_folder) / "genequiv"
+        genequiv_binary = "genequiv.exe" if os.name == "nt" else "genequiv"
+        genequiv_path = None
+        for folder in installed_folders:
+            candidate = Path(folder) / genequiv_binary
+            if candidate.exists():
+                genequiv_path = candidate
+                break
+
+        if genequiv_path is None:
+            raise FileNotFoundError(
+                f"Unable to locate '{genequiv_binary}' in installed AEDT paths: "
+                f"{', '.join(installed_folders) if installed_folders else '<none>'}"
+            )
+
         cmd = [str(genequiv_path)]
         if passivity:
             cmd.append("-checkpassivity")
