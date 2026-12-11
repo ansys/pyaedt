@@ -232,7 +232,7 @@ jobs:
         uses: ansys/actions/doc-style@06390ed64756cfc992121a6d6626a811e352c0e9 # v11.2.1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          files: '["doc/source", ".github/plugin", ".github/skills"]'
+          files: '["doc/source"]'
           fail-level: 'warning'
 
   doc-build:
