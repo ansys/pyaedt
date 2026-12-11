@@ -229,7 +229,7 @@ def get_design_app(port: int, project_name: str | None = None, design_name: str 
 # ---------------------------------------------------------------------------
 
 DEFAULT_TEST_CONFIG = {
-    "desktopVersion": "2026.1",
+    "desktopVersion": "2027.1",
     "NonGraphical": True,
     "NewThread": True,
     "skip_circuits": False,
