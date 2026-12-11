@@ -1539,7 +1539,7 @@ class Design(AedtObjects, PyAedtBase):
 
         """
         if settings.use_multi_desktop:  # pragma: no cover
-            self._desktop_class.grpc_plugin.recreate_application(True)
+            self.desktop_class.grpc_plugin.recreate_application(True)
             if self._design_name:
                 self._odesign: _ODesign = self.oproject.SetActiveDesign(self._design_name)
         return cast(_ODesign, self._odesign)
