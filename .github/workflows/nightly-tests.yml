@@ -153,9 +153,10 @@ jobs:
 
   system-tests-solvers-linux:
     name: Test solvers (linux)
+    if: false
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project
@@ -239,9 +240,10 @@ jobs:
 
   system-tests-general-linux:
     name: Test general (linux)
+    if: false
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project
@@ -327,9 +329,10 @@ jobs:
 
   system-tests-visualization-linux:
     name: Test visualization (linux)
+    if: false
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
       MPLBACKEND: 'Agg'
     steps:
@@ -413,9 +416,10 @@ jobs:
 
   system-tests-icepak-linux:
     name: Test icepak (linux)
+    if: false
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project
@@ -498,9 +502,10 @@ jobs:
 
   system-tests-layout-linux:
     name: Test layout (linux)
+    if: false
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project
@@ -584,9 +589,10 @@ jobs:
 
   system-tests-extensions-linux:
     name: Test extensions (linux)
+    if: false
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project

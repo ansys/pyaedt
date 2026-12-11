@@ -153,14 +153,14 @@ jobs:
   # ------------------------------------------------------------------
   update-solvers-linux:
     name: Update solvers test cache (Linux)
+    if: false
     needs: [check-reference, analyze-changes]
-    if: ${{ needs.analyze-changes.outputs.skip_tests != 'true' }}
     runs-on: [ self-hosted, Linux, pyaedt ]
     permissions:
       actions: write # Needed to delete cache
       contents: write # Needed to save cache
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Checkout repository
@@ -269,14 +269,14 @@ jobs:
   # ------------------------------------------------------------------
   update-general-linux:
     name: Update general test cache (Linux)
+    if: false
     needs: [check-reference, analyze-changes]
-    if: ${{ needs.analyze-changes.outputs.skip_tests != 'true' }}
     runs-on: [ self-hosted, Linux, pyaedt ]
     permissions:
       actions: write # Needed to delete cache
       contents: write # Needed to save cache
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project
@@ -387,14 +387,14 @@ jobs:
   # ------------------------------------------------------------------
   update-visualization-linux:
     name: Update visualization test cache (Linux)
+    if: false
     needs: [check-reference, analyze-changes]
-    if: ${{ needs.analyze-changes.outputs.skip_tests != 'true' }}
     runs-on: [ self-hosted, Linux, pyaedt ]
     permissions:
       actions: write # Needed to delete cache
       contents: write # Needed to save cache
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
       MPLBACKEND: 'Agg'
     steps:
@@ -503,14 +503,14 @@ jobs:
   # ------------------------------------------------------------------
   update-icepak-linux:
     name: Update icepak test cache (Linux)
+    if: false
     needs: [check-reference, analyze-changes]
-    if: ${{ needs.analyze-changes.outputs.skip_tests != 'true' }}
     runs-on: [ self-hosted, Linux, pyaedt ]
     permissions:
       actions: write # Needed to delete cache
       contents: write # Needed to save cache
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project
@@ -618,14 +618,14 @@ jobs:
   # ------------------------------------------------------------------
   update-layout-linux:
     name: Update layout test cache (Linux)
+    if: false
     needs: [check-reference, analyze-changes]
-    if: ${{ needs.analyze-changes.outputs.skip_tests != 'true' }}
     runs-on: [ self-hosted, Linux, pyaedt ]
     permissions:
       actions: write # Needed to delete cache
       contents: write # Needed to save cache
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project

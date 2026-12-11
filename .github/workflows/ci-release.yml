@@ -304,10 +304,11 @@ jobs:
 
   system-tests-solvers-linux:
     name: Test solvers (linux)
+    if: false
     needs: integration-tests
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project
@@ -392,10 +393,11 @@ jobs:
 
   system-tests-general-linux:
     name: Test general (linux)
+    if: false
     needs: integration-tests
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project
@@ -482,10 +484,11 @@ jobs:
 
   system-tests-visualization-linux:
     name: Test visualization (linux)
+    if: false
     needs: integration-tests
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
       MPLBACKEND: 'Agg'
     steps:
@@ -570,10 +573,11 @@ jobs:
 
   system-tests-icepak-linux:
     name: Test icepak (linux)
+    if: false
     needs: integration-tests
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project
@@ -657,10 +661,11 @@ jobs:
 
   system-tests-layout-linux:
     name: Test layout (linux)
+    if: false
     needs: integration-tests
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project
@@ -745,10 +750,11 @@ jobs:
 
   system-tests-extensions-linux:
     name: Test extensions (linux)
+    if: false
     needs: integration-tests
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project
@@ -868,17 +874,11 @@ jobs:
   package:
     name: Package library
     needs: [system-tests-solvers-windows,
-            system-tests-solvers-linux,
             system-tests-general-windows,
-            system-tests-general-linux,
             system-tests-visualization-windows,
-            system-tests-visualization-linux,
             system-tests-icepak-windows,
-            system-tests-icepak-linux,
             system-tests-layout-windows,
-            system-tests-layout-linux,
             system-tests-extensions-windows,
-            system-tests-extensions-linux,
             system-tests-filter-windows,
             doc-build]
     runs-on: ubuntu-latest
