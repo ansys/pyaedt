@@ -1581,13 +1581,7 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
         The secondary sweep is the second independent variable of reports with two sweeps, such as
         3D polar plots and contour plots. Set it with the ``secondary_sweep_variable`` argument of
         ``create_report()``. Reports with a single sweep, such as a rectangular plot of S-parameters
-            Secondary sweep.
-
-        Examples
-        --------
-        against frequency, have no secondary sweep and return ``None``.
-        Create a 3D polar plot of the far-field gain at 30 GHz, on a design with an infinite sphere
-        named ``"3D"``. ``Phi`` and ``Theta`` are both swept over all their values.
+        Secondary sweep.
 
         >>> from ansys.aedt.core import Hfss
         >>> hfss = Hfss()
