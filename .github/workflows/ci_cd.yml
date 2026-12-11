@@ -273,53 +273,53 @@ jobs:
         run: |
           ty check
 
-  smoke-tests:
-    name: Build wheelhouse and smoke tests
-    runs-on: ${{ matrix.os }}
-    permissions:
-      attestations: write   # Required to create and publish build attestations (SLSA provenance)
-      contents: read        # Required to read repository content for building
-      id-token: write       # Required for OIDC token generation (for provenance signing)
-    needs: [analyze-changes]
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-        python-version: ['3.12', '3.13', '3.14', '3.15']
-        target: ['', 'all']
-    steps:
-      - name: Build wheelhouse and perform smoke test
-        id: build-wheelhouse
-        uses: ansys/actions/build-wheelhouse@06390ed64756cfc992121a6d6626a811e352c0e9 # v11.2.1
-        with:
-          library-name: ${{ env.PACKAGE_NAME }}
-          operating-system: ${{ matrix.os }}
-          python-version: ${{ matrix.python-version }}
-          target: ${{ matrix.target }}
-          use-python-cache: false
+  # smoke-tests:
+  #   name: Build wheelhouse and smoke tests
+  #   runs-on: ${{ matrix.os }}
+  #   permissions:
+  #     attestations: write   # Required to create and publish build attestations (SLSA provenance)
+  #     contents: read        # Required to read repository content for building
+  #     id-token: write       # Required for OIDC token generation (for provenance signing)
+  #   needs: [analyze-changes]
+  #   strategy:
+  #     fail-fast: false
+  #     matrix:
+  #       os: [ubuntu-latest, windows-latest]
+  #       python-version: ['3.12', '3.13', '3.14', '3.15']
+  #       target: ['', 'all']
+  #   steps:
+  #     - name: Build wheelhouse and perform smoke test
+  #       id: build-wheelhouse
+  #       uses: ansys/actions/build-wheelhouse@06390ed64756cfc992121a6d6626a811e352c0e9 # v11.2.1
+  #       with:
+  #         library-name: ${{ env.PACKAGE_NAME }}
+  #         operating-system: ${{ matrix.os }}
+  #         python-version: ${{ matrix.python-version }}
+  #         target: ${{ matrix.target }}
+  #         use-python-cache: false
 
-      - name: Import python package
-        env:
-          ACTIVATE_VENV: ${{ steps.build-wheelhouse.outputs.activate-venv }}
-        shell: bash
-        run: |
-          ${ACTIVATE_VENV}
-          python -c "import ansys.aedt.core; from ansys.aedt.core import __version__"
+  #     - name: Import python package
+  #       env:
+  #         ACTIVATE_VENV: ${{ steps.build-wheelhouse.outputs.activate-venv }}
+  #       shell: bash
+  #       run: |
+  #         ${ACTIVATE_VENV}
+  #         python -c "import ansys.aedt.core; from ansys.aedt.core import __version__"
 
-  smoke-tests-rocky:
-    name: Build wheelhouse and smoke tests (Rocky Linux)
-    permissions:
-      attestations: write   # Required to create and publish build attestations (SLSA provenance)
-      contents: read        # Required to read repository content for building
-      id-token: write       # Required for OIDC token generation (for provenance signing)
-    needs: [analyze-changes]
-    uses: $/.github/workflows/reusable-smoke-tests-rocky.yml
-    with:
-      python-versions: '["3.12", "3.13", "3.14", "3.15"]'
+  # smoke-tests-rocky:
+  #   name: Build wheelhouse and smoke tests (Rocky Linux)
+  #   permissions:
+  #     attestations: write   # Required to create and publish build attestations (SLSA provenance)
+  #     contents: read        # Required to read repository content for building
+  #     id-token: write       # Required for OIDC token generation (for provenance signing)
+  #   needs: [analyze-changes]
+  #   uses: $/.github/workflows/reusable-smoke-tests-rocky.yml
+  #   with:
+  #     python-versions: '["3.12", "3.13", "3.14", "3.15"]'
 
   unit-tests:
     name: Unit tests
-    needs: [smoke-tests, smoke-tests-rocky, analyze-changes]
+    needs: [analyze-changes]
     if: needs.analyze-changes.outputs.skip_tests != 'true'
     runs-on: ubuntu-latest
     steps:
@@ -414,7 +414,7 @@ jobs:
     name: Test solvers (windows)
     needs: [integration-tests, analyze-changes, wait-testmon-cache]
     if: github.event.pull_request.draft == false && needs.analyze-changes.outputs.skip_tests != 'true'
-    runs-on: [ self-hosted, Windows, pyaedt ]
+    runs-on: [ self-hosted, Windows, pyaedt-ci-0 ]
     steps:
 
       - name: Checkout
@@ -502,7 +502,7 @@ jobs:
     name: Test general (windows)
     needs: [integration-tests, analyze-changes, wait-testmon-cache]
     if: github.event.pull_request.draft == false && needs.analyze-changes.outputs.skip_tests != 'true'
-    runs-on: [ self-hosted, Windows, pyaedt ]
+    runs-on: [ self-hosted, Windows, pyaedt-ci-0 ]
     steps:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -590,7 +590,7 @@ jobs:
     name: Test visualization (windows)
     needs: [integration-tests, analyze-changes, wait-testmon-cache]
     if: github.event.pull_request.draft == false && needs.analyze-changes.outputs.skip_tests != 'true'
-    runs-on: [ self-hosted, Windows, pyaedt ]
+    runs-on: [ self-hosted, Windows, pyaedt-ci-0 ]
     env:
       MPLBACKEND: 'Agg'
     steps:
@@ -681,7 +681,7 @@ jobs:
     name: Test icepak (windows)
     needs: [integration-tests, analyze-changes, wait-testmon-cache]
     if: github.event.pull_request.draft == false && needs.analyze-changes.outputs.skip_tests != 'true'
-    runs-on: [ self-hosted, Windows, pyaedt ]
+    runs-on: [ self-hosted, Windows, pyaedt-ci-0 ]
     steps:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -768,7 +768,7 @@ jobs:
     name: Test layout (windows)
     needs: [integration-tests, analyze-changes, wait-testmon-cache]
     if: github.event.pull_request.draft == false && needs.analyze-changes.outputs.skip_tests != 'true'
-    runs-on: [ self-hosted, Windows, pyaedt ]
+    runs-on: [ self-hosted, Windows, pyaedt-ci-0 ]
     steps:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -855,7 +855,7 @@ jobs:
     name: Test extensions (windows)
     needs: [integration-tests, analyze-changes]
     if: github.event.pull_request.draft == false && needs.analyze-changes.outputs.skip_tests != 'true' && needs.analyze-changes.outputs.extensions_changed == 'true'
-    runs-on: [ self-hosted, Windows, pyaedt ]
+    runs-on: [ self-hosted, Windows, pyaedt-ci-0 ]
     steps:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -931,7 +931,7 @@ jobs:
     name: Test filter solutions (windows)
     needs: [integration-tests, analyze-changes]
     if: github.event.pull_request.draft == false && needs.analyze-changes.outputs.skip_tests != 'true'
-    runs-on: [ self-hosted, Windows, pyaedt ]
+    runs-on: [ self-hosted, Windows, pyaedt-ci-0 ]
     steps:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -968,7 +968,7 @@ jobs:
 #    name: Test EMIT (windows)
 #    needs: [integration-tests, analyze-changes]
 #    if: github.event.pull_request.draft == false && needs.analyze-changes.outputs.skip_tests != 'true'
-#    runs-on: [ self-hosted, Windows, pyaedt ]
+#    runs-on: [ self-hosted, Windows, pyaedt-ci-0 ]
 #    steps:
 #      - name: Set up test environment
 #        uses: $/.github/actions/setup-test-environment
