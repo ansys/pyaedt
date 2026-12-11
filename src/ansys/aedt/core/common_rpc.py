@@ -186,12 +186,35 @@ def pyaedt_service_manager(
         if version not in installed_versions:
             begin_msg = "Student version" if student_version else "Version"
             raise RuntimeError(f"{begin_msg} {aedt_version} is not installed on this machine.")
+        candidate_versions = [version]
     else:
         if student_version:
-            version = next((key for key in installed_versions if key.endswith("SV")))
-        version = next(iter(installed_versions.keys()))
+            candidate_versions = [key for key in installed_versions if key.endswith("SV")]
+            if not candidate_versions:
+                raise RuntimeError("No installed student version of AEDT found on this machine.")
+        else:
+            candidate_versions = list(installed_versions.keys())
 
-    ansysem_path = installed_versions[version]
+    ansysem_path = None
+    for candidate_version in candidate_versions:
+        candidate_path = installed_versions[candidate_version]
+        if Path(candidate_path).exists():
+            ansysem_path = candidate_path
+            break
+        logger.warning(
+            "Skipping AEDT version %s because its installation path does not exist: %s",
+            candidate_version,
+            candidate_path,
+        )
+
+    if ansysem_path is None:
+        if aedt_version:
+            raise RuntimeError(
+                f"Requested AEDT version {aedt_version} is configured at a non-existing path: "
+                f"{installed_versions[candidate_versions[0]]}"
+            )
+        raise RuntimeError("No valid AEDT installation path was found in ANSYSEM_ROOT/AWP_ROOT environment variables.")
+
     logger.info(f"AEDT located at {ansysem_path} will be used.")
     os.environ["PYAEDT_SERVER_AEDT_PATH"] = ansysem_path
     os.environ["PYAEDT_SERVER_AEDT_NG"] = "True"
@@ -363,6 +386,12 @@ def create_session(
         if not client_port:
             client_port = client.root.check_port()
         port = client.root.start_service(host, client_port, secure=secure, listen_all=listen_all)
+        if port is False:
+            raise AEDTRuntimeError(
+                "Failed to start remote worker from service manager. "
+                "Verify that PYAEDT_SERVER_AEDT_PATH points to an existing AEDT installation and "
+                "that ANSYSEM_ROOT/AWP_ROOT environment variables are valid on the runner."
+            )
         time.sleep(1)
 
         cl = connect(host, port)
