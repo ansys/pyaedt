@@ -28,7 +28,6 @@ from unittest.mock import patch
 import numpy as np
 import pytest
 
-from ansys.aedt.core.emit_core.emit_constants import TxRxMode
 from ansys.aedt.core.emit_core.results.interaction_domain import InteractionDomain
 from ansys.aedt.core.extensions.emit.emi_heat_map import EMIHeatmapExtension
 from ansys.aedt.core.extensions.emit.emi_heat_map import EMIHeatmapExtensionData
