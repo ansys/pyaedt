@@ -820,7 +820,7 @@ def test_assign_block_from_sherlock_file(ipk_app) -> None:
     total_power = ipk_app.assign_block_from_sherlock_file(csv_file)
 
     assert total_power == pytest.approx(2.0)
-    blocks = {boundary.name: boundary for boundary in ipk_app.boundaries if boundary.type == "Block"}
+    blocks = {boundary.name: boundary for boundary in ipk_app.boundaries if boundary.type in ["Block", "Solid Block"]}
     assert set(blocks) == {"COMP_U1", "U2"}
     assert blocks["COMP_U1"].props["Objects"] == ["COMP_U1"]
     assert blocks["COMP_U1"].props["Total Power"] == "1.5W"
