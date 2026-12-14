@@ -42,19 +42,19 @@ repos:
 
 # Validate GitHub workflow files
 - repo: https://github.com/python-jsonschema/check-jsonschema
-  rev: a76b92851fc9eede9f9bc4073eb55202f34eb0df  # frozen: 0.39.0
+  rev: 5cd68003238a7d47422b94d96a5fa492667cc92c  # frozen: 0.40.0
   hooks:
     - id: check-github-workflows
 
 - repo: https://github.com/adamchainz/blacken-docs
-  rev: fda77690955e9b63c6687d8806bafd56a526e45f  # frozen: 1.20.0
+  rev: a4325452c78e8296e792485f8d447ead5d9f8f09  # frozen: 1.21.0
   hooks:
     - id: blacken-docs
       name: Blacken documentation
       additional_dependencies: [black==26.5.1]
 
 - repo: https://github.com/ansys/pre-commit-hooks
-  rev: 5040e1fffc2867225e12b55a15e11d207663f1a6  # frozen: v0.8.4
+  rev: 096d4a2ef2adf0a1613adad22cea9bcb0c4ec21f  # frozen: v0.8.5
   hooks:
     - id: add-license-headers
       exclude: |
