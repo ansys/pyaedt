@@ -105,16 +105,16 @@ class HfssConstants(metaclass=DynamicMeta):
         "Characteristic": {
             "name": "Characteristic Mode",
             "options": None,
-            "report_type": None,
+            "report_type": "Characteristic Mode Data",
             "default_setup": Setups.HFSSCMA,
-            "default_adaptive": None,
+            "default_adaptive": "LastAdaptive",
         },
         "Characteristic Mode": {
             "name": "Characteristic Mode",
             "options": None,
-            "report_type": None,
+            "report_type": "Characteristic Mode Data",
             "default_setup": Setups.HFSSCMA,
-            "default_adaptive": None,
+            "default_adaptive": "LastAdaptive",
         },
         "SBR+": {
             "name": "SBR+",
