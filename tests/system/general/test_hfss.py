@@ -996,7 +996,11 @@ def test_create_infinite_sphere(aedt_app) -> None:
     air = aedt_app.modeler.create_box([0, 0, 0], [20, 20, 20], name="rad", material="vacuum")
     aedt_app.assign_radiation_boundary_to_objects(air)
 
-    face_list = aedt_app.modeler.create_named_selection("radiation_surface", air.faces[0])
+    if DESKTOP_VERSION > "2025.2":
+        face_list = aedt_app.modeler.create_named_selection("radiation_surface", air.faces[0])
+    else:
+        face_list = aedt_app.modeler.create_face_list(name="radiation_surface", assignment=air.faces[0])
+
     new_cs = aedt_app.modeler.create_coordinate_system(origin=[0, 0, 1])
 
     # Test with "ElOverAz" definition
@@ -1066,9 +1070,11 @@ def test_create_infinite_sphere(aedt_app) -> None:
 
     # Custom radiation surface
     assert bound.custom_radiation_surface == ""
-    assert not bound.properties["Use Custom Radiation Surface"]
+    if DESKTOP_VERSION > "2025.2":
+        assert not bound.properties["Use Custom Radiation Surface"]
     bound.custom_radiation_surface = face_list.name
-    assert bound.properties["Use Custom Radiation Surface"]
+    if DESKTOP_VERSION > "2025.2":
+        assert bound.properties["Use Custom Radiation Surface"]
     assert bound.props["CustomRadiationSurface"] == face_list.name
 
     # Local coordinate system

@@ -671,7 +671,7 @@ class BoundaryObject(BoundaryCommon, BinaryTreeNode, PyAedtBase):
         return True
 
     @pyaedt_function_handler()
-    def update(self, props: dict = None) -> bool:
+    def update(self, props: dict | None = None) -> bool:
         """Update the boundary.
 
         Returns
@@ -689,137 +689,141 @@ class BoundaryObject(BoundaryCommon, BinaryTreeNode, PyAedtBase):
         >>> boundary.update()
         >>> hfss.release_desktop(True, True)
         """
+        if props is None:
+            props = self.props.to_dict()
+        aedt_props = self._get_args(props)
+
         bound_type = self.type
         if bound_type == "Perfect E":
-            self._app.oboundary.EditPerfectE(self.name, self._get_args(props))
+            self._app.oboundary.EditPerfectE(self.name, aedt_props)
         elif bound_type == "Perfect H":
-            self._app.oboundary.EditPerfectH(self.name, self._get_args(props))
+            self._app.oboundary.EditPerfectH(self.name, aedt_props)
         elif bound_type == "Aperture":
-            self._app.oboundary.EditAperture(self.name, self._get_args(props))
+            self._app.oboundary.EditAperture(self.name, aedt_props)
         elif bound_type == "Radiation":
-            self._app.oboundary.EditRadiation(self.name, self._get_args(props))
+            self._app.oboundary.EditRadiation(self.name, aedt_props)
         elif bound_type == "Finite Conductivity":
-            self._app.oboundary.EditFiniteCond(self.name, self._get_args(props))
+            self._app.oboundary.EditFiniteCond(self.name, aedt_props)
         elif bound_type == "Lumped RLC":
-            self._app.oboundary.EditLumpedRLC(self.name, self._get_args(props))
+            self._app.oboundary.EditLumpedRLC(self.name, aedt_props)
         elif bound_type == "Impedance":
-            self._app.oboundary.EditImpedance(self.name, self._get_args(props))
+            self._app.oboundary.EditImpedance(self.name, aedt_props)
         elif bound_type == "Layered Impedance":
-            self._app.oboundary.EditLayeredImp(self.name, self._get_args(props))
+            self._app.oboundary.EditLayeredImp(self.name, aedt_props)
         elif bound_type == "Anisotropic Impedance":
-            self._app.oboundary.EditAssignAnisotropicImpedance(self.name, self._get_args(props))  # pragma: no cover
+            self._app.oboundary.EditAssignAnisotropicImpedance(self.name, aedt_props)  # pragma: no cover
         elif bound_type == "Primary":
-            self._app.oboundary.EditPrimary(self.name, self._get_args(props))
+            self._app.oboundary.EditPrimary(self.name, aedt_props)
         elif bound_type == "Secondary":
-            self._app.oboundary.EditSecondary(self.name, self._get_args(props))
+            self._app.oboundary.EditSecondary(self.name, aedt_props)
         elif bound_type == "Lattice Pair":
-            self._app.oboundary.EditLatticePair(self.name, self._get_args(props))
+            self._app.oboundary.EditLatticePair(self.name, aedt_props)
         elif bound_type == "HalfSpace":
-            self._app.oboundary.EditHalfSpace(self.name, self._get_args(props))
+            self._app.oboundary.EditHalfSpace(self.name, aedt_props)
         elif bound_type == "Multipaction SEE":
-            self._app.oboundary.EditMultipactionSEE(self.name, self._get_args(props))  # pragma: no cover
+            self._app.oboundary.EditMultipactionSEE(self.name, aedt_props)  # pragma: no cover
         elif bound_type == "Fresnel":
-            self._app.oboundary.EditFresnel(self.name, self._get_args(props))  # pragma: no cover
+            self._app.oboundary.EditFresnel(self.name, aedt_props)  # pragma: no cover
         elif bound_type == "Symmetry":
-            self._app.oboundary.EditSymmetry(self.name, self._get_args(props))
+            self._app.oboundary.EditSymmetry(self.name, aedt_props)
         elif bound_type == "Zero Tangential H Field":
-            self._app.oboundary.EditZeroTangentialHField(self.name, self._get_args(props))  # pragma: no cover
+            self._app.oboundary.EditZeroTangentialHField(self.name, aedt_props)  # pragma: no cover
         elif bound_type == "Zero Integrated Tangential H Field":
-            self._app.oboundary.EditIntegratedZeroTangentialHField(self.name, self._get_args(props))  # pragma: no cover
+            self._app.oboundary.EditIntegratedZeroTangentialHField(self.name, aedt_props)  # pragma: no cover
         elif bound_type == "Tangential H Field":
-            self._app.oboundary.EditTangentialHField(self.name, self._get_args(props))  # pragma: no cover
+            self._app.oboundary.EditTangentialHField(self.name, aedt_props)  # pragma: no cover
         elif bound_type == "Insulating":
-            self._app.oboundary.EditInsulating(self.name, self._get_args(props))  # pragma: no cover
+            self._app.oboundary.EditInsulating(self.name, aedt_props)  # pragma: no cover
         elif bound_type == "Independent":
-            self._app.oboundary.EditIndependent(self.name, self._get_args(props))  # pragma: no cover
+            self._app.oboundary.EditIndependent(self.name, aedt_props)  # pragma: no cover
         elif bound_type == "Dependent":
-            self._app.oboundary.EditDependent(self.name, self._get_args(props))  # pragma: no cover
+            self._app.oboundary.EditDependent(self.name, aedt_props)  # pragma: no cover
         elif bound_type == "Band":
-            self._app.omodelsetup.EditMotionSetup(self.name, self._get_args(props))  # pragma: no cover
+            self._app.omodelsetup.EditMotionSetup(self.name, aedt_props)  # pragma: no cover
         elif bound_type == "InfiniteGround":
-            self._app.oboundary.EditInfiniteGround(self.name, self._get_args(props))
+            self._app.oboundary.EditInfiniteGround(self.name, aedt_props)
         elif bound_type == "ThinConductor":
-            self._app.oboundary.EditThinConductor(self.name, self._get_args(props))
+            self._app.oboundary.EditThinConductor(self.name, aedt_props)
         elif bound_type == "Stationary Wall":
-            self._app.oboundary.EditStationaryWallBoundary(self.name, self._get_args(props))  # pragma: no cover
+            self._app.oboundary.EditStationaryWallBoundary(self.name, aedt_props)  # pragma: no cover
         elif bound_type == "Symmetry Wall":
-            self._app.oboundary.EditSymmetryWallBoundary(self.name, self._get_args(props))  # pragma: no cover
+            self._app.oboundary.EditSymmetryWallBoundary(self.name, aedt_props)  # pragma: no cover
         elif bound_type == "Recirculating":
-            self._app.oboundary.EditRecircBoundary(self.name, self._get_args(props))
+            self._app.oboundary.EditRecircBoundary(self.name, aedt_props)
         elif bound_type == "Resistance":
-            self._app.oboundary.EditResistanceBoundary(self.name, self._get_args(props))  # pragma: no cover
+            self._app.oboundary.EditResistanceBoundary(self.name, aedt_props)  # pragma: no cover
         elif bound_type == "Conducting Plate":
-            self._app.oboundary.EditConductingPlateBoundary(self.name, self._get_args(props))  # pragma: no cover
+            self._app.oboundary.EditConductingPlateBoundary(self.name, aedt_props)  # pragma: no cover
         elif bound_type == "Adiabatic Plate":
-            self._app.oboundary.EditAdiabaticPlateBoundary(self.name, self._get_args(props))  # pragma: no cover
+            self._app.oboundary.EditAdiabaticPlateBoundary(self.name, aedt_props)  # pragma: no cover
         elif bound_type == "Network":
-            self._app.oboundary.EditNetworkBoundary(self.name, self._get_args(props))  # pragma: no cover
+            self._app.oboundary.EditNetworkBoundary(self.name, aedt_props)  # pragma: no cover
         elif bound_type == "Grille":
-            self._app.oboundary.EditGrilleBoundary(self.name, self._get_args(props))
+            self._app.oboundary.EditGrilleBoundary(self.name, aedt_props)
         elif bound_type == "Opening":
-            self._app.oboundary.EditOpeningBoundary(self.name, self._get_args(props))
+            self._app.oboundary.EditOpeningBoundary(self.name, aedt_props)
         elif bound_type == "EMLoss":
-            self._app.oboundary.EditEMLoss(self.name, self._get_args(props))  # pragma: no cover
+            self._app.oboundary.EditEMLoss(self.name, aedt_props)  # pragma: no cover
         elif bound_type == "Block":
-            self._app.oboundary.EditBlockBoundary(self.name, self._get_args(props))
+            self._app.oboundary.EditBlockBoundary(self.name, aedt_props)
         elif bound_type == "Blower":
-            self._app.oboundary.EditBlowerBoundary(self.name, self._get_args(props))
+            self._app.oboundary.EditBlowerBoundary(self.name, aedt_props)
         elif bound_type == "SourceIcepak":
-            self._app.oboundary.EditSourceBoundary(self.name, self._get_args(props))
+            self._app.oboundary.EditSourceBoundary(self.name, aedt_props)
         elif bound_type == "HeatFlux":
-            self._app.oboundary.EditHeatFlux(self.name, self._get_args(props))
+            self._app.oboundary.EditHeatFlux(self.name, aedt_props)
         elif bound_type == "HeatGeneration":
-            self._app.oboundary.EditHeatGeneration(self.name, self._get_args(props))
+            self._app.oboundary.EditHeatGeneration(self.name, aedt_props)
         elif bound_type == "Voltage":
-            self._app.oboundary.EditVoltage(self.name, self._get_args(props))
+            self._app.oboundary.EditVoltage(self.name, aedt_props)
         elif bound_type == "VoltageDrop":
-            self._app.oboundary.EditVoltageDrop(self.name, self._get_args(props))
+            self._app.oboundary.EditVoltageDrop(self.name, aedt_props)
         elif bound_type == "Current":
-            self._app.oboundary.EditCurrent(self.name, self._get_args(props))
+            self._app.oboundary.EditCurrent(self.name, aedt_props)
         elif bound_type == "CurrentDensity":
-            self._app.oboundary.AssignCurrentDensity(self._get_args(props))
+            self._app.oboundary.AssignCurrentDensity(aedt_props)
         elif bound_type == "CurrentDensityGroup":
-            self._app.oboundary.AssignCurrentDensityGroup(self._get_args(props)[2], self._get_args(props)[3])
+            self._app.oboundary.AssignCurrentDensityGroup(aedt_props[2], aedt_props[3])
         elif bound_type == "CurrentDensityTerminal":
-            self._app.oboundary.AssignCurrentDensityTerminal(self._get_args(props))
+            self._app.oboundary.AssignCurrentDensityTerminal(aedt_props)
         elif bound_type == "CurrentDensityTerminalGroup":
-            self._app.oboundary.AssignCurrentDensityTerminalGroup(self._get_args(props)[2], self._get_args(props)[3])
+            self._app.oboundary.AssignCurrentDensityTerminalGroup(aedt_props[2], aedt_props[3])
         elif bound_type == "Winding" or bound_type == "Winding Group":
-            self._app.oboundary.EditWindingGroup(self.name, self._get_args(props))  # pragma: no cover
+            self._app.oboundary.EditWindingGroup(self.name, aedt_props)  # pragma: no cover
         elif bound_type == "Vector Potential":
-            self._app.oboundary.EditVectorPotential(self.name, self._get_args(props))  # pragma: no cover
+            self._app.oboundary.EditVectorPotential(self.name, aedt_props)  # pragma: no cover
         elif bound_type == "CoilTerminal" or bound_type == "Coil Terminal":
-            self._app.oboundary.EditCoilTerminal(self.name, self._get_args(props))
+            self._app.oboundary.EditCoilTerminal(self.name, aedt_props)
         elif bound_type == "Coil":
-            self._app.oboundary.EditCoil(self.name, self._get_args(props))
+            self._app.oboundary.EditCoil(self.name, aedt_props)
         elif bound_type == "Source":
-            self._app.oboundary.EditTerminal(self.name, self._get_args(props))  # pragma: no cover
+            self._app.oboundary.EditTerminal(self.name, aedt_props)  # pragma: no cover
         elif bound_type == "Sink":
-            self._app.oboundary.EditTerminal(self.name, self._get_args(props))
+            self._app.oboundary.EditTerminal(self.name, aedt_props)
         elif bound_type == "SignalNet" or bound_type == "GroundNet" or bound_type == "FloatingNet":
-            self._app.oboundary.EditTerminal(self.name, self._get_args(props))
+            self._app.oboundary.EditTerminal(self.name, aedt_props)
         elif bound_type in "Circuit Port":
-            self._app.oboundary.EditCircuitPort(self.name, self._get_args(props))
+            self._app.oboundary.EditCircuitPort(self.name, aedt_props)
         elif bound_type in "Lumped Port":
-            self._app.oboundary.EditLumpedPort(self.name, self._get_args(props))
+            self._app.oboundary.EditLumpedPort(self.name, aedt_props)
         elif bound_type in "Wave Port":
-            self._app.oboundary.EditWavePort(self.name, self._get_args(props))
+            self._app.oboundary.EditWavePort(self.name, aedt_props)
         elif bound_type == "SetSBRTxRxSettings":
-            self._app.oboundary.SetSBRTxRxSettings(self._get_args(props))  # pragma: no cover
+            self._app.oboundary.SetSBRTxRxSettings(aedt_props)  # pragma: no cover
         elif bound_type == "Floquet Port":
-            self._app.oboundary.EditFloquetPort(self.name, self._get_args(props))  # pragma: no cover
+            self._app.oboundary.EditFloquetPort(self.name, aedt_props)  # pragma: no cover
         elif bound_type == "End Connection":
-            self._app.oboundary.EditEndConnection(self.name, self._get_args(props))
+            self._app.oboundary.EditEndConnection(self.name, aedt_props)
         elif bound_type == "Hybrid":
-            self._app.oboundary.EditHybridRegion(self.name, self._get_args(props))
+            self._app.oboundary.EditHybridRegion(self.name, aedt_props)
         elif bound_type == "Terminal":
-            self._app.oboundary.EditTerminal(self.name, self._get_args(props))
+            self._app.oboundary.EditTerminal(self.name, aedt_props)
         elif bound_type == "Plane Incident Wave":
-            self._app.oboundary.EditIncidentWave(self.name, self._get_args(props))
+            self._app.oboundary.EditIncidentWave(self.name, aedt_props)
         elif bound_type in ["Hertzian Dipole Wave", "Hertzian-Dipole Incident Wave"]:
-            self._app.oboundary.EditIncidentWave(self.name, self._get_args(props))
+            self._app.oboundary.EditIncidentWave(self.name, aedt_props)
         elif bound_type == "ResistiveSheet":
-            self._app.oboundary.EditResistiveSheet(self.name, self._get_args(props))
+            self._app.oboundary.EditResistiveSheet(self.name, aedt_props)
         else:
             return False  # pragma: no cover
 
