@@ -36,6 +36,8 @@ from ansys.aedt.core.emit_core.nodes.emit_node import EmitNode
 from ansys.aedt.core.emit_core.results.interaction_domain import InteractionDomain
 from ansys.aedt.core.generic.general_methods import pyaedt_function_handler
 from ansys.aedt.core.internal.checks import min_aedt_version
+from ansys.aedt.core.emit_core.results.traceback import Traceback
+from ansys.aedt.core.emit_core.results.component_connection import ComponentConnection
 
 if TYPE_CHECKING:
     from matplotlib.figure import Figure
@@ -511,20 +513,19 @@ class InteractionInstance:
 
     @min_aedt_version("2027.2")
     @pyaedt_function_handler()
-    def get_traceback(self, emi_type: EmiType, frequency: float = -1, contributor_index: int = 0) -> list[str]:
+    def get_traceback(self, emi_type: EmiType, frequency: float = -1, contributor_index: int = 0) -> Traceback:
         """Get the traceback for the given result type and optional frequency and contributor index
 
         Returns
         -------
-        list
-            List of traceback entries as strings formatted like:
-                {from_component_full_node_name}:{port}->{to_component_full_node_name}:{port}
+        Traceback
+            Traceback object containing all the connections power is flowing through
         """
         # Check if the requested result type is valid
         if emi_type not in (EmiType.POINT, EmiType.NOISE):
             raise ValueError(f"Invalid emi type: {emi_type}. Must be one of: POINT, NOISE.")
         with _catch_aedt_errors(self.emit_project, "Failed to get traceback."):
-            traceback = self.emit_project._emit_com_module.GetTraceback(
+            traceback_list = self.emit_project._emit_com_module.GetTraceback(
                 self.revision.results_index,
                 self.domain.receiver_name,
                 self.domain.receiver_band_name,
@@ -536,4 +537,12 @@ class InteractionInstance:
                 frequency,
                 contributor_index,
             )
-        return traceback
+            traceback = Traceback()
+            for item in traceback_list:
+                connection = ComponentConnection(self.emit_project._emit_com_module, self.revision.results_index)
+                connection.set_components(item.split("->")[0].split(":")[0], 
+                                          item.split("->")[1].split(":")[0], 
+                                          item.split("->")[0].split(":")[1], 
+                                          item.split("->")[1].split(":")[1])
+                traceback.append(connection)
+            return traceback

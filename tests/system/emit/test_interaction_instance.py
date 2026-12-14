@@ -31,6 +31,8 @@ from ansys.aedt.core.emit_core.emit_constants import EmiType
 from ansys.aedt.core.emit_core.emit_constants import ResultType
 from ansys.aedt.core.emit_core.results.interaction_domain import InteractionDomain
 from ansys.aedt.core.emit_core.results.interaction_instance import InteractionInstance
+from ansys.aedt.core.emit_core.results.traceback import Traceback
+from ansys.aedt.core.emit_core.results.component_connection import ComponentConnection
 from tests import TESTS_EMIT_PATH
 from tests.conftest import DESKTOP_VERSION
 
@@ -296,29 +298,45 @@ def test_get_traceback(cell_phone):
     # default EMI
     traceback = worst_instance.get_traceback(EmiType.POINT)
     assert len(traceback) == 2
-    assert traceback[0] == (
-        "NODE-*-RF Systems-*-WiFi - 802.11-2012-*-Radios-*-WiFi - 802.11-2012:Port 1->NODE-*-Scene-*-WiFi:in"
-    )
-    assert traceback[1] == ("NODE-*-Scene-*-GPS:in->NODE-*-RF Systems-*-GPS Receiver-*-Radios-*-GPS Receiver:Port 1")
+    assert traceback.is_multipath() == False
+    assert traceback[0].from_component == "WiFi - 802.11-2012"
+    assert traceback[0].from_port == "Port 1"
+    assert traceback[0].to_component == "WiFi"
+    assert traceback[0].to_port == "in"
+    assert traceback[1].from_component == "GPS"
+    assert traceback[1].from_port == "in"
+    assert traceback[1].to_component == "GPS Receiver"
+    assert traceback[1].to_port == "Port 1"
 
     # specific frequency EMI
     point_list = worst_instance.get_point_emi_max_list()
     traceback = worst_instance.get_traceback(EmiType.POINT, point_list[0][0])
     assert len(traceback) == 2
-    assert traceback[0] == (
-        "NODE-*-RF Systems-*-WiFi - 802.11-2012-*-Radios-*-WiFi - 802.11-2012:Port 1->NODE-*-Scene-*-WiFi:in"
-    )
-    assert traceback[1] == ("NODE-*-Scene-*-GPS:in->NODE-*-RF Systems-*-GPS Receiver-*-Radios-*-GPS Receiver:Port 1")
+    assert traceback[0].from_component == "WiFi - 802.11-2012"
+    assert traceback[0].from_port == "Port 1"
+    assert traceback[0].to_component == "WiFi"
+    assert traceback[0].to_port == "in"
+    assert traceback[1].from_component == "GPS"
+    assert traceback[1].from_port == "in"
+    assert traceback[1].to_component == "GPS Receiver"
+    assert traceback[1].to_port == "Port 1"
 
     # noise
     traceback = worst_instance.get_traceback(EmiType.NOISE, contributor_index=0)
     assert len(traceback) == 1
-    assert traceback[0] == ("NODE-*-Scene-*-GPS:in->NODE-*-RF Systems-*-GPS Receiver-*-Radios-*-GPS Receiver:Port 1")
+    assert traceback[0].from_component == "GPS"
+    assert traceback[0].from_port == "in"
+    assert traceback[0].to_component == "GPS Receiver"
+    assert traceback[0].to_port == "Port 1"
 
     # noise, second contributor
     traceback = worst_instance.get_traceback(EmiType.NOISE, contributor_index=1)
     assert len(traceback) == 2
-    assert traceback[0] == (
-        "NODE-*-RF Systems-*-WiFi - 802.11-2012-*-Radios-*-WiFi - 802.11-2012:Port 1->NODE-*-Scene-*-WiFi:in"
-    )
-    assert traceback[1] == ("NODE-*-Scene-*-GPS:in->NODE-*-RF Systems-*-GPS Receiver-*-Radios-*-GPS Receiver:Port 1")
+    assert traceback[0].from_component == "WiFi - 802.11-2012"
+    assert traceback[0].from_port == "Port 1"
+    assert traceback[0].to_component == "WiFi"
+    assert traceback[0].to_port == "in"
+    assert traceback[1].from_component == "GPS"
+    assert traceback[1].from_port == "in"
+    assert traceback[1].to_component == "GPS Receiver"
+    assert traceback[1].to_port == "Port 1"
