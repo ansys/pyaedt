@@ -135,6 +135,8 @@ Below is the content that can be updated through the YAML file.
         number_of_grpc_api_retries: 6
         # Enable or disable the release of AEDT on exception
         release_on_exception: true
+        # Enable or disable releasing only the AEDT handles created by this client when the desktop is released (gRPC API only)
+        release_own_handles_only: false
         # Enable or disable restoring the AEDT window (``RestoreWindow``) when the desktop is initialized
         restore_window_on_init: true
         # Time interval between the retries by the ``_retry_n_times`` inner method
