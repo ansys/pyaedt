@@ -107,6 +107,7 @@ ALLOWED_GENERAL_SETTINGS = [
     "local_example_folder",
     "number_of_grpc_api_retries",
     "release_on_exception",
+    "release_own_handles_only",
     "restore_window_on_init",
     "retry_n_times_time_interval",
     "use_grpc_api",
@@ -249,6 +250,7 @@ class Settings(PyAedtBase):
         self.__release_on_exception: bool = True
         self.__restore_window_on_init: bool = True
         self.__activate_on_init: bool = True
+        self.__release_own_handles_only: bool = False
         self.__aedt_version: str | None = None
         self.__use_multi_desktop: bool = False
         self.__use_grpc_api: bool | None = None
@@ -1181,6 +1183,29 @@ class Settings(PyAedtBase):
     @activate_on_init.setter
     def activate_on_init(self, value: bool) -> None:
         self.__activate_on_init = value
+
+    @property
+    def release_own_handles_only(self) -> bool:
+        """Flag indicating whether releasing the desktop releases only the handles created by this client.
+
+        When ``False``, the default, releasing the desktop with ``Desktop.release_desktop()`` releases
+        all the AEDT object handles with a single ``ReleaseAll`` call. Set it to ``True`` to release only
+        the handles that this PyAEDT session created, for example when other clients are attached to the
+        same AEDT session and must keep working. This setting applies to the gRPC API only and has no
+        effect when AEDT is closed, as with ``close_on_exit=True``, because closing AEDT ends all the
+        clients.
+
+        Examples
+        --------
+        >>> from ansys.aedt.core.generic.settings import settings
+        >>> settings.release_own_handles_only = True
+
+        """
+        return self.__release_own_handles_only
+
+    @release_own_handles_only.setter
+    def release_own_handles_only(self, value: bool) -> None:
+        self.__release_own_handles_only = value
 
     @property
     def use_multi_desktop(self) -> bool:
