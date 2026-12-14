@@ -535,7 +535,7 @@ class BoundaryObject(BoundaryCommon, BinaryTreeNode, PyAedtBase):
             self._app.oboundary.AssignStationaryWallBoundary(self._get_args())
         elif bound_type == "Symmetry Wall":
             self._app.oboundary.AssignSymmetryWallBoundary(self._get_args())
-        elif bound_type == "Recirculating":
+        elif bound_type in ["Recirculating", "Recirc"]:
             self._app.oboundary.AssignRecircBoundary(self._get_args())
         elif bound_type == "Resistance":
             self._app.oboundary.AssignResistanceBoundary(self._get_args())
@@ -593,11 +593,11 @@ class BoundaryObject(BoundaryCommon, BinaryTreeNode, PyAedtBase):
             self._app.oboundary.AssignCurrentDensityTerminalGroup(self._get_args()[2], self._get_args()[3])
         elif bound_type == "Balloon":
             self._app.oboundary.AssignBalloon(self._get_args())
-        elif bound_type == "Winding" or bound_type == "Winding Group":
+        elif bound_type in ["Winding", "Winding Group"]:
             self._app.oboundary.AssignWindingGroup(self._get_args())
         elif bound_type == "Vector Potential":
             self._app.oboundary.AssignVectorPotential(self._get_args())
-        elif bound_type == "CoilTerminal" or bound_type == "Coil Terminal":
+        elif bound_type in ["CoilTerminal", "Coil Terminal"]:
             self._app.oboundary.AssignCoilTerminal(self._get_args())
         elif bound_type == "Coil":
             self._app.oboundary.AssignCoil(self._get_args())
@@ -748,7 +748,7 @@ class BoundaryObject(BoundaryCommon, BinaryTreeNode, PyAedtBase):
             self._app.oboundary.EditStationaryWallBoundary(self.name, aedt_props)  # pragma: no cover
         elif bound_type == "Symmetry Wall":
             self._app.oboundary.EditSymmetryWallBoundary(self.name, aedt_props)  # pragma: no cover
-        elif bound_type == "Recirculating":
+        elif bound_type in ["Recirculating", "Recirc"]:
             self._app.oboundary.EditRecircBoundary(self.name, aedt_props)
         elif bound_type == "Resistance":
             self._app.oboundary.EditResistanceBoundary(self.name, aedt_props)  # pragma: no cover
