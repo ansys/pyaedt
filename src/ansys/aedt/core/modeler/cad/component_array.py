@@ -86,6 +86,7 @@ class ComponentArray(PyAedtBase):
         self._name = name
 
         self._legacy_props = {}
+        self._component_order = None
 
         self.__child_object = None
 
@@ -254,7 +255,8 @@ class ComponentArray(PyAedtBase):
 
         """
         if self._has_getobject:
-            res = self._parse_array_info_from_props(self.props)
+            res = self._parse_array_info_from_props(self.props, self._component_order)
+            self._component_order = [res["component"][index] for index in sorted(res["component"])]
         elif self._array_info_path and os.path.exists(self._array_info_path):  # pragma: no cover
             # From 2024R1, array information can be loaded from a CSV
             res = self.parse_array_info_from_csv(self._array_info_path)
@@ -265,7 +267,7 @@ class ComponentArray(PyAedtBase):
         return res
 
     @staticmethod
-    def _parse_array_info_from_props(props: dict) -> dict:
+    def _parse_array_info_from_props(props: dict, component_order: list[str] | None = None) -> dict:
         """Parse component array object data into component and cell matrices."""
         rows = int(props["RowDimension"])
         columns = int(props["ColumnDimension"])
@@ -289,9 +291,17 @@ class ComponentArray(PyAedtBase):
                         raise ValueError(f"Component array cell position out of range: [{row + 1},{column + 1}]")
                     yield row, column
 
-        for index, (name, positions) in enumerate(reversed(list(props["Cells"].items())), start=1):
+        parsed_cells = {name: list(cell_positions(positions)) for name, positions in props["Cells"].items()}
+        default_order = list(reversed(list(parsed_cells.keys())))
+        if component_order:
+            ordered_names = [name for name in component_order if name in parsed_cells]
+            ordered_names.extend(name for name in default_order if name not in ordered_names)
+        else:
+            ordered_names = default_order
+
+        for index, name in enumerate(ordered_names, start=1):
             res["component"][index] = name
-            for row, column in cell_positions(positions):
+            for row, column in parsed_cells[name]:
                 res["cells"][row][column] = index
 
         active = props["Active"]
