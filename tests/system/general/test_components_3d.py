@@ -34,6 +34,7 @@ from ansys.aedt.core.modeler.cad.components_3d import LayoutComponent
 from ansys.aedt.core.modeler.cad.components_3d import UserDefinedComponent
 from tests import TESTS_GENERAL_PATH
 from tests.conftest import DESKTOP_VERSION
+from tests.conftest import edb_ignore_logger_warn
 
 COMPONENT_3D_FILE = "new.a3dcomp"
 ENCRYPTED_CYL = "encrypted_cylinder.a3dcomp"
@@ -451,6 +452,7 @@ def test_udm_operations(aedt_app) -> None:
 
 
 @pytest.mark.skipif(DESKTOP_VERSION < "2026.1", reason="Method available in beta from 2026.1")
+@edb_ignore_logger_warn
 def test_insert_layout_component(aedt_app, test_tmp_dir) -> None:
     file_original = TESTS_GENERAL_PATH / "example_models" / TEST_SUBFOLDER / LAYOUT_COMP
     input_file = shutil.copy2(file_original, test_tmp_dir / LAYOUT_COMP)
@@ -600,6 +602,7 @@ def test_insert_layout_component(aedt_app, test_tmp_dir) -> None:
 
 
 @pytest.mark.skipif(DESKTOP_VERSION < "2026.1", reason="Method available in beta from 2026.1")
+@edb_ignore_logger_warn
 def test_layout_component_coordinate(aedt_app, test_tmp_dir) -> None:
     file_original = TESTS_GENERAL_PATH / "example_models" / TEST_SUBFOLDER / LAYOUT_COMP
     input_file = shutil.copy2(file_original, test_tmp_dir / LAYOUT_COMP)
@@ -664,6 +667,7 @@ def test_layout_component_coordinate(aedt_app, test_tmp_dir) -> None:
 
 
 @pytest.mark.skipif(DESKTOP_VERSION < "2026.1", reason="Method available in beta from 2026.1")
+@edb_ignore_logger_warn
 def test_layout_component_operations(aedt_app, test_tmp_dir) -> None:
     file_original = TESTS_GENERAL_PATH / "example_models" / TEST_SUBFOLDER / LAYOUT_COMP
     input_file = shutil.copy2(file_original, test_tmp_dir / LAYOUT_COMP)
