@@ -35,7 +35,7 @@ Using the extension
 
 1. Open the **Automation** tab in the HFSS 3D Layout interface.
 2. Locate and click the **Stack-up Merger** icon under the Extension Manager.
-3. Click **Load Tech...** for the left (to insert) and the right (reference) stack-ups. The dialog has:
+3. Click **Load Tech** for the left (to insert) and the right (reference) stack-ups. The dialog has:
 
    - **Technology File**: control ``.xml``, or a technology file ``.ircx``, ``.itf`` or ``.ict``.
    - **Layer Map**: optional ``.map`` or ``.layermap`` file.
