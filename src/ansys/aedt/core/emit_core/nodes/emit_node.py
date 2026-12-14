@@ -30,6 +30,13 @@ import sys
 from typing import TYPE_CHECKING
 from typing import TypeVar
 
+try:
+    from pywintypes import com_error
+except ImportError:
+    COM_ERRORS = ()
+else:
+    COM_ERRORS = (com_error,)
+
 if TYPE_CHECKING:
     from matplotlib.figure import Figure
 
@@ -133,6 +140,8 @@ class EmitNode:
                     raise Exception(default_error) from e
             else:
                 raise Exception(default_error) from e
+        except COM_ERRORS as exc:
+            raise ValueError(default_error) from exc
 
     @property
     @min_aedt_version("2025.2")
@@ -275,7 +284,11 @@ class EmitNode:
         """
         node_warnings = ""
         with self._catch_aedt_errors(f"Unable to get the warnings for node: {self.name}."):
-            node_warnings = self._get_property("Warnings")
+            try:
+                node_warnings = self._get_property("Warnings")
+            except ValueError:
+                # Warnings is a transient property and not always available.
+                pass
         return node_warnings
 
     @property

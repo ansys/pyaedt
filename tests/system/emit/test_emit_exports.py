@@ -706,6 +706,7 @@ class TestEmitExports:
             fig.savefig(png_path)
             assert os.path.isfile(png_path) and Path(png_path).stat().st_size > 0
 
+    @pytest.mark.skipif(DESKTOP_VERSION < "2027.2", reason="Skipped on versions earlier than 2027 R2.")
     def test_emi_export(self, emit_app):
         """Test export_to_csv and plot on a point emi spectrum."""
         revision = _setup_two_radio_project(emit_app)
@@ -742,6 +743,7 @@ class TestEmitExports:
         assert data is not None
         assert len(data) > 0, "N to 1 EMI CSV export should return non-empty data."
 
+    @pytest.mark.skipif(DESKTOP_VERSION < "2027.2", reason="Skipped on versions earlier than 2027 R2.")
     def test_power_at_port_export(self, emit_app):
         """Test export_to_csv and plot of power output by a tx radio."""
         revision = _setup_two_radio_project(emit_app)
@@ -766,6 +768,7 @@ class TestEmitExports:
             assert os.path.isfile(png_path), "Power at port plot figure was not saved."
             assert Path(png_path).stat().st_size > 0, "Power at port plot file is empty."
 
+    @pytest.mark.skipif(DESKTOP_VERSION < "2027.2", reason="Skipped on versions earlier than 2027 R2.")
     def test_power_at_rx_export(self, emit_app):
         """Test export_to_csv and plot of power at rx."""
         revision = _setup_two_radio_project(emit_app)
