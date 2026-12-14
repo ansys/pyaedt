@@ -243,7 +243,8 @@ class ComponentArray(PyAedtBase):
         The ``component`` dictionary maps component indices to names. The
         ``cells``, ``active``, and ``rotation`` entries are row-by-column
         matrices. Empty cells have an index of ``-1``. When using object data,
-        component indices are assigned in reverse of the ``Cells`` order.
+        component indices are derived from cell positions and kept stable for
+        each array instance across reads.
 
         Examples
         --------
@@ -292,7 +293,11 @@ class ComponentArray(PyAedtBase):
                     yield row, column
 
         parsed_cells = {name: list(cell_positions(positions)) for name, positions in props["Cells"].items()}
-        default_order = list(reversed(list(parsed_cells.keys())))
+        default_order = sorted(
+            parsed_cells.keys(),
+            key=lambda name: min(parsed_cells[name]) if parsed_cells[name] else (rows, columns),
+            reverse=True,
+        )
         if component_order:
             ordered_names = [name for name in component_order if name in parsed_cells]
             ordered_names.extend(name for name in default_order if name not in ordered_names)
