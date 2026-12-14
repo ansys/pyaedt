@@ -54,7 +54,7 @@ repos:
       additional_dependencies: [black==26.5.1]
 
 - repo: https://github.com/ansys/pre-commit-hooks
-  rev: 5040e1fffc2867225e12b55a15e11d207663f1a6  # frozen: v0.8.4
+  rev: 096d4a2ef2adf0a1613adad22cea9bcb0c4ec21f  # frozen: v0.8.5
   hooks:
     - id: add-license-headers
       exclude: |
