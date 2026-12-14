@@ -1567,9 +1567,9 @@ class PostProcessorCommon(PyAedtBase):
         # Variations
         if not variations:
             variations = {}
-        if not variations and domain == "Sweep":
+        if not variations and domain == "Sweep" and self._app.available_variations:
             variations = self._app.available_variations.nominal_variation(dependent_params=False)
-        elif not variations and domain != "Sweep":
+        elif not variations and domain != "Sweep" and self._app.available_variations:
             variations = self._app.available_variations.nominal_variation(dependent_params=False)
         if setup_name in self._app.setup_names:
             for v in self._app.setups[setup_name].default_intrinsics.keys():

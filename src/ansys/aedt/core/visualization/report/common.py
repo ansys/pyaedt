@@ -67,7 +67,6 @@ class LimitLine(BinaryTreeNode, PyAedtBase):
         self._app = post._app
         self._oreport_setup = post.oreportsetup
         self.line_name = trace_name
-        # self._initialize_tree_node()
 
     @pyaedt_function_handler()
     def _initialize_tree_node(self) -> bool:
@@ -341,7 +340,6 @@ class Trace(BinaryTreeNode, PyAedtBase):
         self._symbol_color = None
         self._show_symbol = False
         self._available_props = []
-        # self._initialize_tree_node()
 
     @pyaedt_function_handler()
     def _initialize_tree_node(self) -> bool:
@@ -566,7 +564,6 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
         self._display_families_type = None
         self._display_families_options = {}
         self._traces = []
-        # self._initialize_tree_node()
 
     @property
     def setup(self):
@@ -785,7 +782,6 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
         ['dB(S(1,1))']
 
         """
-        # self._initialize_tree_node()
         if self._is_created:
             return [i.split(" ,")[-1] for i in list(self.properties.values())[4:] if i]
         if self._legacy_props.get("expressions", None) is None:
@@ -1927,11 +1923,12 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
                 sweep_list.append(_units_assignment(k))
             else:
                 sweep_list.append([_units_assignment(k)])
-        nominal_values = self._app.available_variations.nominal_variation(dependent_params=False)
-        for el in list(nominal_values.keys()):
-            if el not in sweeps:
-                sweep_list.append(f"{el}:=")
-                sweep_list.append(["Nominal"])
+        if self._app.available_variations:
+            nominal_values = self._app.available_variations.nominal_variation(dependent_params=False)
+            for el in list(nominal_values.keys()):
+                if el not in sweeps:
+                    sweep_list.append(f"{el}:=")
+                    sweep_list.append(["Nominal"])
         return sweep_list
 
     @pyaedt_function_handler()
@@ -1981,7 +1978,6 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
         )
         self._post.plots.append(self)
         self._is_created = True
-        # self._initialize_tree_node()
         return True
 
     @pyaedt_function_handler()
@@ -3400,7 +3396,6 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
         props = [f"{plot_name}:=", traces_list]
         try:
             self._post.oreportsetup.DeleteTraces(props)
-            # self._initialize_tree_node()
             return True
         except Exception:
             return False
@@ -3448,7 +3443,6 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
                 self._convert_dict_to_report_sel(variations if variations else self.variations),
                 self._trace_info(traces),
             )
-            # self._initialize_tree_node()
             return True
         except Exception:
             return False

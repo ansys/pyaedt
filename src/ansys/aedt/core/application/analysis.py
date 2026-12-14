@@ -416,7 +416,7 @@ class Analysis(Design, PyAedtBase):
         return
 
     @property
-    def available_variations(self) -> AvailableVariations:
+    def available_variations(self) -> AvailableVariations | None:
         """Available variation object.
 
         Returns
@@ -431,6 +431,8 @@ class Analysis(Design, PyAedtBase):
         >>> hfss.available_variations
 
         """
+        if self.design_type == "Circuit Netlist":
+            return None
         if self._available_variations is None:
             self._available_variations = AvailableVariations(self)
         return self._available_variations
