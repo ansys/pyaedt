@@ -73,7 +73,7 @@ def test_setup_hfss_init(hfss_setup_app):
     hfss_setup_app.set_active_design("HFSSCMA")
     assert len(hfss_setup_app.setups) == 1
     assert isinstance(hfss_setup_app.setups[0], SetupHFSS)
-    assert str(hfss_setup_app.setups[0]) == hfss_setup_app.setups[0].name
+    assert str(hfss_setup_app.setups[0]) == f"{hfss_setup_app.setups[0].name} : LastAdaptive"
     assert hfss_setup_app.setups[0].__repr__() == hfss_setup_app.setups[0].name
     assert hfss_setup_app.setups[0].solver_type == SetupKeys.SetupNames[Setups.HFSSCMA]
 
