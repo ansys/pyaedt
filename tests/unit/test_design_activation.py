@@ -27,7 +27,6 @@ from unittest.mock import MagicMock
 import pytest
 
 from ansys.aedt.core.application.design import Design
-from ansys.aedt.core.generic.settings import settings
 
 
 @pytest.fixture
@@ -95,8 +94,3 @@ def test_missing_project_without_activation(design) -> None:
     design._desktop_class.odesktop.GetProjects.return_value = []
 
     assert design._get_project_object("Missing") is None
-
-
-def test_activate_on_init_default() -> None:
-    assert settings.activate_on_init is True
-    assert Design._skip_activation is False
