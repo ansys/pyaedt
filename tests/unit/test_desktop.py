@@ -37,7 +37,6 @@ from ansys.aedt.core.desktop import _get_design_display_name
 from ansys.aedt.core.desktop import _ServerArgs
 from ansys.aedt.core.generic.general_methods import _is_port_occupied
 from ansys.aedt.core.generic.settings import Settings
-from ansys.aedt.core.generic.settings import settings
 from ansys.aedt.core.internal.errors import AEDTRuntimeError
 
 
@@ -409,8 +408,8 @@ def test_context_manager_respects_explicit_user_choice(monkeypatch, user_choice)
 
 @pytest.mark.parametrize("restore_window", [True, False])
 def test_init_desktop_restore_window(restore_window, mock_desktop, monkeypatch) -> None:
-    """Test that RestoreWindow is called on init only when ``restore_window_on_init`` is enabled."""
-    monkeypatch.setattr(settings, "restore_window_on_init", restore_window)
+    """Test that RestoreWindow is called on init unless ``PYAEDT_RESTORE_WINDOW_ON_INIT`` is disabled."""
+    monkeypatch.setenv("PYAEDT_RESTORE_WINDOW_ON_INIT", str(restore_window))
     odesktop = MagicMock()
     odesktop.GetVersion.return_value = "2026.1.0"
     desktop = Desktop()

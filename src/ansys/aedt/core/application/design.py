@@ -71,6 +71,7 @@ from ansys.aedt.core.generic.file_utils import read_tab
 from ansys.aedt.core.generic.file_utils import read_xlsx
 from ansys.aedt.core.generic.file_utils import remove_project_lock
 from ansys.aedt.core.generic.file_utils import write_csv
+from ansys.aedt.core.generic.general_methods import _env_flag
 from ansys.aedt.core.generic.general_methods import is_windows
 from ansys.aedt.core.generic.general_methods import pyaedt_function_handler
 from ansys.aedt.core.generic.general_methods import settings
@@ -170,7 +171,8 @@ class Design(AedtObjects, PyAedtBase):
     _skip_activation: bool = False
     """Whether the project and design setters avoid ``SetActiveProject`` and ``SetActiveDesign``.
 
-    It is only ``True`` while the application is initialized with ``settings.activate_on_init`` disabled.
+    It is only ``True`` while the application is initialized with the ``PYAEDT_ACTIVATE_ON_INIT``
+    environment variable set to ``0``, ``false``, ``no`` or ``off``.
     """
 
     def __repr__(self) -> str:
@@ -268,7 +270,7 @@ class Design(AedtObjects, PyAedtBase):
             self.__t.join()
             self.__t = None
         # Resolve the project and design without changing the AEDT active ones if requested.
-        self._skip_activation = not settings.activate_on_init
+        self._skip_activation = not _env_flag("PYAEDT_ACTIVATE_ON_INIT", True)
         try:
             self.oproject: str = project_name
             self.odesign: str = design_name
@@ -1631,8 +1633,8 @@ class Design(AedtObjects, PyAedtBase):
     def _get_project_object(self, name: str) -> _OProject | None:
         """Get a loaded project object, making it active in AEDT unless activation is skipped.
 
-        Activation is skipped only while the application is initialized with
-        ``settings.activate_on_init`` set to ``False``.
+        Activation is skipped only while the application is initialized with the
+        ``PYAEDT_ACTIVATE_ON_INIT`` environment variable disabled.
         """
         if not self._skip_activation:
             return self.desktop_class.active_project(name)
@@ -1644,8 +1646,8 @@ class Design(AedtObjects, PyAedtBase):
     def _get_design_object(self, name: str) -> object | None:
         """Get a design object of the current project, making it active in AEDT unless activation is skipped.
 
-        Activation is skipped only while the application is initialized with
-        ``settings.activate_on_init`` set to ``False``.
+        Activation is skipped only while the application is initialized with the
+        ``PYAEDT_ACTIVATE_ON_INIT`` environment variable disabled.
         """
         if not self._skip_activation:
             return self.desktop_class.active_design(self.oproject, name, self.design_type)

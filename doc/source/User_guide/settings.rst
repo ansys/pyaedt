@@ -113,8 +113,6 @@ Below is the content that can be updated through the YAML file.
         lazy_load: true
         # Enable or disable the lazy load dedicated to objects associated to the modeler
         objects_lazy_load: true
-        # Enable or disable making the project and design active when an application is created
-        activate_on_init: true
         # AEDT installation path
         aedt_install_dir: null
         # AEDT version in the form ``"2025.x"``
@@ -135,10 +133,6 @@ Below is the content that can be updated through the YAML file.
         number_of_grpc_api_retries: 6
         # Enable or disable the release of AEDT on exception
         release_on_exception: true
-        # Enable or disable releasing only the AEDT handles created by this client when the desktop is released (gRPC API only)
-        release_own_handles_only: false
-        # Enable or disable restoring the AEDT window (``RestoreWindow``) when the desktop is initialized
-        restore_window_on_init: true
         # Time interval between the retries by the ``_retry_n_times`` inner method
         retry_n_times_time_interval: 0.1
         # Enable or disable the use of the gRPC API or legacy COM object
@@ -166,3 +160,23 @@ Below is the content that can be updated through the YAML file.
         # Enable or disable gRPC API for the EDB module.
         # If null, the gRPC API is used if AEDT version is above 2026 R1, otherwise the legacy COM object is used.
         pyedb_use_grpc: null
+
+Behavior controlled by environment variables
+--------------------------------------------
+
+The following behaviors are not part of the `Settings` class or the YAML file. They are controlled
+only by environment variables, which are read each time the behavior is evaluated. Accepted values are
+`1`, `true`, `yes` and `on` to enable, and `0`, `false`, `no` and `off` to disable (case
+insensitive). If a variable is not set or has another value, the default is used.
+
+- `PYAEDT_RESTORE_WINDOW_ON_INIT` (default `true`): when disabled, `Desktop` initialization does not
+  call `RestoreWindow()`, leaving the state of the AEDT window untouched.
+- `PYAEDT_ACTIVATE_ON_INIT` (default `true`): when disabled, creating an application such as
+  `Hfss(project=..., design=...)` connects to existing projects and designs without changing the active
+  project and design in AEDT. Opening a project file, creating a project or inserting a design still makes
+  the new item active, and methods called after the application is created, such as `set_active_design`,
+  are not affected.
+- `PYAEDT_RELEASE_OWN_HANDLES_ONLY` (default `false`): when enabled, `Desktop.release_desktop()`
+  releases only the AEDT object handles created by this PyAEDT session instead of all of them with
+  `ReleaseAll`. This is useful when other clients are attached to the same AEDT session. It applies to the
+  gRPC API only and has no effect when AEDT is closed.

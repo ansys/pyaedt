@@ -2022,6 +2022,33 @@ def _to_boolean(val):
     return str(val).strip().lower() not in false_items
 
 
+def _env_flag(name: str, default: bool) -> bool:
+    """Read a Boolean flag from an environment variable.
+
+    The variable is read at each call. Values ``1``, ``true``, ``yes`` and ``on`` are ``True``,
+    and ``0``, ``false``, ``no`` and ``off`` are ``False``, ignoring case. If the variable is
+    not set or has any other value, ``default`` is returned.
+
+    Parameters
+    ----------
+    name : str
+        Name of the environment variable.
+    default : bool
+        Value returned when the variable is not set or is not valid.
+
+    Returns
+    -------
+    bool
+
+    """
+    value = os.environ.get(name, "").strip().lower()
+    if value in ("1", "true", "yes", "on"):
+        return True
+    if value in ("0", "false", "no", "off"):
+        return False
+    return default
+
+
 @pyaedt_function_handler()
 def install_with_pip(
     package_name: str, package_path: str | None = None, upgrade: bool = False, uninstall: bool = False

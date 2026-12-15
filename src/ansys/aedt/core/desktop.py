@@ -63,6 +63,7 @@ from ansys.aedt.core.aedt_logger import pyaedt_logger
 from ansys.aedt.core.base import PyAedtBase
 from ansys.aedt.core.generic.file_utils import available_license_feature
 from ansys.aedt.core.generic.file_utils import open_file
+from ansys.aedt.core.generic.general_methods import _env_flag
 from ansys.aedt.core.generic.general_methods import _get_target_processes
 from ansys.aedt.core.generic.general_methods import _is_port_occupied
 from ansys.aedt.core.generic.general_methods import _is_version_format_valid
@@ -2098,7 +2099,7 @@ class Desktop(PyAedtBase):
                 if k == pid:
                     if settings.use_multi_desktop:
                         d.grpc_plugin.recreate_application(True)
-                    d.grpc_plugin.Release(own_handles_only=settings.release_own_handles_only)
+                    d.grpc_plugin.Release(own_handles_only=_env_flag("PYAEDT_RELEASE_OWN_HANDLES_ONLY", False))
                     return True
         elif not inside_desktop_ironpython_console:  # pragma: no cover
             try:
@@ -2844,7 +2845,7 @@ class Desktop(PyAedtBase):
         # run it after the settings.non_graphical is set
         self.pyaedt_version = __version__
         self.aedt_version_id = self.odesktop.GetVersion()[0:6]
-        if settings.restore_window_on_init:
+        if _env_flag("PYAEDT_RESTORE_WINDOW_ON_INIT", True):
             self.odesktop.RestoreWindow()
         self.aedt_install_dir = self.odesktop.GetExeDir()
 

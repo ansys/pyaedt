@@ -213,13 +213,34 @@ def test_settings_attributes() -> None:
         _ = getattr(default_settings, "aedt_environment_variables")[attr]
 
 
-def test_settings_restore_window_on_init_default() -> None:
-    """Test that the window is restored on desktop initialization by default."""
-    default_settings = Settings()
+@pytest.mark.parametrize(
+    "value, default, expected",
+    [
+        (None, True, True),
+        (None, False, False),
+        ("1", False, True),
+        ("True", False, True),
+        (" yes ", False, True),
+        ("ON", False, True),
+        ("0", True, False),
+        ("False", True, False),
+        ("no", True, False),
+        ("off", True, False),
+        ("", True, True),
+        ("invalid", False, False),
+        ("invalid", True, True),
+    ],
+)
+def test_env_flag(monkeypatch, value, default, expected) -> None:
+    """Test that Boolean environment variables are parsed with a fallback to the default."""
+    from ansys.aedt.core.generic.general_methods import _env_flag
 
-    assert default_settings.restore_window_on_init is True
-    default_settings.restore_window_on_init = False
-    assert default_settings.restore_window_on_init is False
+    if value is None:
+        monkeypatch.delenv("PYAEDT_TEST_FLAG", raising=False)
+    else:
+        monkeypatch.setenv("PYAEDT_TEST_FLAG", value)
+
+    assert _env_flag("PYAEDT_TEST_FLAG", default) is expected
 
 
 def test_settings_check_allowed_properties() -> None:
