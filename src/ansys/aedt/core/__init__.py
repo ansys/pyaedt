@@ -77,7 +77,7 @@ deprecation_warning()
 
 pyaedt_path = os.path.dirname(__file__)
 """Path to pyaedt path."""
-__version__ = "1.8.0.271.0"
+__version__ = "1.8.1.271.1"
 version = __version__
 """Value for version."""
 
