@@ -133,6 +133,12 @@ general:
   # Enable or disable gRPC API for the EDB module.
   # If null, the gRPC API is used if AEDT version is above 2026 R1, otherwise the legacy COM object is used.
   pyedb_use_grpc: null
+  # Enable or disable making the project and design active when an application is created
+  activate_on_init: true
+  # Enable or disable releasing only the AEDT handles created by this client when the desktop is released
+  release_own_handles_only: false
+  # Enable or disable restoring the AEDT window (``RestoreWindow``) when the desktop is initialized
+  restore_window_on_init: true
 
 grpc:
   # Enable or disable secure mode for gRPC connections
