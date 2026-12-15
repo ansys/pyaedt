@@ -489,6 +489,13 @@ class InteractionInstance:
         """Get the contributor labels for the given result type and optional frequency
         sorted in order of greatest contribution
 
+        Parameters
+        ----------
+        emi_type: EmiType
+            The type of EMI (POINT or NOISE).
+        frequency: float
+            Optional frequency for POINT EMI (defaults to frequency of highest EMI).
+
         Returns
         -------
         list
@@ -514,7 +521,16 @@ class InteractionInstance:
     @min_aedt_version("2027.2")
     @pyaedt_function_handler()
     def get_traceback(self, emi_type: EmiType, frequency: float = -1, contributor_index: int = 0) -> Traceback:
-        """Get the traceback for the given result type and optional frequency and contributor index
+        """Get the traceback for the given emi type and optional frequency and contributor index
+
+        Parameters
+        ----------
+        emi_type: EmiType
+            The type of EMI (POINT or NOISE).
+        frequency: float
+            Optional frequency for POINT EMI (defaults to frequency of highest EMI).
+        contributor_index: int
+            Optional index of the contributor (defaults to 0, aka the largest).
 
         Returns
         -------

@@ -243,6 +243,7 @@ def test_get_point_emi_max_list(cell_phone):
     interaction = sim.run(domain)
 
     worst_instance = interaction.get_worst_instance(ResultType.EMI)
+    sim.purge(domain) # should no longer need
     list = worst_instance.get_point_emi_max_list()
 
     assert len(list) == 86
@@ -260,6 +261,7 @@ def test_get_contributor_labels(cell_phone):
     interaction = sim.run(domain)
 
     worst_instance = interaction.get_worst_instance(EmiType.POINT)
+    sim.purge(domain) # should no longer need
 
     # default EMI
     contributor_list = worst_instance.get_contributor_labels(EmiType.POINT)
@@ -294,6 +296,7 @@ def test_get_traceback(cell_phone):
     interaction = sim.run(domain)
 
     worst_instance = interaction.get_worst_instance(EmiType.POINT)
+    sim.purge(domain) # should no longer need
 
     # default EMI
     traceback = worst_instance.get_traceback(EmiType.POINT)
