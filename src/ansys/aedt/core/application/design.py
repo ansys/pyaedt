@@ -173,16 +173,6 @@ class Design(AedtObjects, PyAedtBase):
 
     """
 
-    _skip_activation: bool = False
-    """Whether the project and design setters avoid ``SetActiveProject`` and ``SetActiveDesign``.
-
-    It is only ``True`` while the application is initialized with ``settings.activate_on_init`` disabled.
-
-    """
-
-    def __repr__(self) -> str:
-        return f"Project: {self.project_name}\nDesign: {self.design_name}\nPath: {self.project_path}"
-
     def __init__(
         self,
         design_type: str,
@@ -203,6 +193,7 @@ class Design(AedtObjects, PyAedtBase):
         self._design_name: str = None
         self._project_name: str = None
         self._project_path: str = None
+        self._skip_activation = False
         self.__t: threading.Thread = None
         if isinstance(project_name, Path):
             project_name = str(project_name)
@@ -275,7 +266,7 @@ class Design(AedtObjects, PyAedtBase):
             self.__t.join()
             self.__t = None
 
-        # Resolve the project and design without changing the AEDT active ones if requested.
+        # Resolve the project and design without changing the AEDT active ones if set by the settings.
         self._skip_activation = not settings.activate_on_init
         try:
             self.oproject: str = project_name
@@ -297,6 +288,9 @@ class Design(AedtObjects, PyAedtBase):
 
         if self._design_type not in ["Maxwell Circuit", "Circuit Netlist"]:
             self.design_settings = DesignSettings(self)
+
+    def __repr__(self) -> str:
+        return f"Project: {self.project_name}\nDesign: {self.design_name}\nPath: {self.project_path}"
 
     @property
     def _pyaedt_details(self) -> dict[str, str]:
