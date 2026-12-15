@@ -409,8 +409,7 @@ def test_context_manager_respects_explicit_user_choice(monkeypatch, user_choice)
 @pytest.mark.parametrize("restore_window", [True, False])
 def test_init_desktop_restore_window(restore_window, mock_desktop, monkeypatch) -> None:
     """Test that RestoreWindow is called on init only when ``restore_window_on_init`` is enabled."""
-    settings = Settings()
-    monkeypatch.setattr(settings, "restore_window_on_init", restore_window)
+    monkeypatch.setattr("ansys.aedt.core.desktop.settings.restore_window_on_init", restore_window, raising=False)
     odesktop = MagicMock()
     odesktop.GetVersion.return_value = "2026.1.0"
     desktop = Desktop()
