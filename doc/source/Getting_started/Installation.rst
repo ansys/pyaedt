@@ -230,8 +230,8 @@ Finally, in the Python console, run the following commands:
 
     add_pyaedt_to_aedt("path_to_aedtlib")
 
-- Replace "your_aedt_version" with the version of AEDT you are using (for example "2026.1").
-- Replace "path_to_aedtlib" with the full path of your PersonalLib or syslib as specified in AEDT.
+- Replace ``your_aedt_version`` with the version of AEDT you are using (for example, ``2026.1``).
+- Replace ``path_to_aedtlib`` with the full path of your PersonalLib or syslib as specified in AEDT.
 - If you use your PersonalLib, the PyAEDT icons are installed at user level in the AEDT ribbon.
 - If you use the syslib, the PyAEDT icons are installed at application level in the AEDT ribbon.
 - You can skip the installation of the version manager by specifying the extra argument skip_version_manager=True:
@@ -248,7 +248,7 @@ Finally, in the Python console, run the following commands:
 Linux support
 ~~~~~~~~~~~~~
 
-PyAEDT works with CPython 3.12 through 3.14 on Linux in AEDT 2024 R2 and later.
+PyAEDT works with CPython 3.12 through 3.15 on Linux in AEDT 2024 R2 and later.
 However, you must set up the following environment variables before launching Python.
 Replace the version number and path with your actual AEDT installation:
 
@@ -285,7 +285,7 @@ Install offline from a wheelhouse
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Using a wheelhouse can be helpful if you work for a company that restricts access to external networks.
 
-Wheelhouses for CPython 3.12, 3.13 and 3.14 are available in the releases for both Windows and Linux.
+Wheelhouses for CPython 3.12, 3.13, 3.14 and 3.15 are available in the releases for both Windows and Linux.
 From the `Releases <https://github.com/ansys/pyaedt/releases>`_
 page in the PyAEDT repository, you can find the wheelhouses for a particular release in its
 assets and download the wheelhouse specific to your setup.
@@ -311,8 +311,8 @@ Finally, in the Python console, run the following commands:
     from ansys.aedt.core.extensions.installer.pyaedt_installer import add_pyaedt_to_aedt
     add_pyaedt_to_aedt(r"path_to_aedtlib")
 
-- Replace "your_aedt_version" with the version of AEDT you are using (for example "2026.1").
-- Replace "path_to_aedtlib" with the full path of your PersonalLib or syslib as specified in AEDT, depending if you want to install the PyAEDT icons at user level or application level.
+- Replace ``your_aedt_version`` with the version of AEDT you are using (for example, ``2026.1``).
+- Replace ``path_to_aedtlib`` with the full path of your PersonalLib or syslib as specified in AEDT, depending if you want to install the PyAEDT icons at user level or application level.
 - You can skip the installation of the version manager by specifying the extra argument skip_version_manager=True:
 
   .. code::
@@ -383,7 +383,7 @@ Example (Linux):
 After installation
 ~~~~~~~~~~~~~~~~~~
 Once PyAEDT is installed in your virtual environment, you can run the
-`add_pyaedt_to_aedt` helper to register the toolkits in AEDT (if applicable):
+``add_pyaedt_to_aedt`` helper to register the toolkits in AEDT (if applicable):
 
 .. code:: python
 
@@ -397,7 +397,7 @@ Note
   supports installation from offline wheelhouses.
 - If you manage a centralized installation or custom virtual environments, you
   may choose to skip installing the Version Manager when linking PyAEDT into
-  AEDT (see `add_pyaedt_to_aedt` options).
+  AEDT (see ``add_pyaedt_to_aedt`` options).
 
 
 Install PyAEDT in Conda virtual environment

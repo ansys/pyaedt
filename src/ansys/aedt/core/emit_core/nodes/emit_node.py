@@ -25,9 +25,17 @@
 from __future__ import annotations
 
 import ast
+from contextlib import contextmanager
 import sys
 from typing import TYPE_CHECKING
 from typing import TypeVar
+
+try:
+    from pywintypes import com_error
+except ImportError:
+    COM_ERRORS = ()
+else:
+    COM_ERRORS = (com_error,)
 
 if TYPE_CHECKING:
     from matplotlib.figure import Figure
@@ -50,6 +58,7 @@ from ansys.aedt.core.generic.general_methods import pyaedt_function_handler
 from ansys.aedt.core.internal.checks import deprecated_doc
 from ansys.aedt.core.internal.checks import min_aedt_version
 from ansys.aedt.core.internal.checks import requires_graphical_dependency
+from ansys.aedt.core.internal.errors import GrpcApiError
 
 # Type variable to be used in methods that might receive a subclass of EmitNode
 T = TypeVar("T", bound="EmitNode")
@@ -103,6 +112,37 @@ class EmitNode:
             key, _, val = prop.partition("=")
             result[key] = val
         return result
+
+    @min_aedt_version("2027.1")
+    @contextmanager
+    def _catch_aedt_errors(self, default_error: str) -> None:
+        """Catches grpc exceptions and raises a RuntimeError with the last error message from AEDT if found.
+
+        Parameters
+        ----------
+        default_error : str
+            The default error message to raise if none is found in aedt message manager.
+        """
+        try:
+            yield
+        except GrpcApiError as e:
+            try:
+                errors = self._emit_obj.logger.aedt_messages.error_level
+            except GrpcApiError:  # no messages found (logger bug triggers the exception)
+                raise e
+            if errors:
+                last_message = str(errors[-1])
+                if "[error]  " in last_message:
+                    # Trim the beginning of the error message
+                    index = last_message.find("[error]  ") + len("[error]  ")
+                    last_message = last_message[(index):]
+                    raise RuntimeError(last_message)
+                else:
+                    raise Exception(default_error) from e
+            else:
+                raise Exception(default_error) from e
+        except COM_ERRORS as exc:
+            raise ValueError(default_error) from exc
 
     @property
     @min_aedt_version("2025.2")
@@ -244,8 +284,12 @@ class EmitNode:
             Warning message(s).
         """
         node_warnings = ""
-        with _catch_aedt_errors(self._emit_obj, f"Unable to get the warnings for node: {self.name}."):
-            node_warnings = self._get_property("Warnings")
+        with self._catch_aedt_errors(f"Unable to get the warnings for node: {self.name}."):
+            try:
+                node_warnings = self._get_property("Warnings")
+            except ValueError:
+                # Warnings is a transient property and not always available.
+                pass
         return node_warnings
 
     @property

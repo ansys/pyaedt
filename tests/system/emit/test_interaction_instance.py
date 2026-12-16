@@ -31,8 +31,6 @@ from ansys.aedt.core.emit_core.emit_constants import EmiType
 from ansys.aedt.core.emit_core.emit_constants import ResultType
 from ansys.aedt.core.emit_core.results.interaction_domain import InteractionDomain
 from ansys.aedt.core.emit_core.results.interaction_instance import InteractionInstance
-from ansys.aedt.core.emit_core.results.traceback import Traceback
-from ansys.aedt.core.emit_core.results.component_connection import ComponentConnection
 from tests import TESTS_EMIT_PATH
 from tests.conftest import DESKTOP_VERSION
 
@@ -243,7 +241,7 @@ def test_get_point_emi_max_list(cell_phone):
     interaction = sim.run(domain)
 
     worst_instance = interaction.get_worst_instance(ResultType.EMI)
-    sim.purge(domain) # should no longer need
+    sim.purge(domain)  # should no longer need
     list = worst_instance.get_point_emi_max_list()
 
     assert len(list) == 86
@@ -261,7 +259,7 @@ def test_get_contributor_labels(cell_phone):
     interaction = sim.run(domain)
 
     worst_instance = interaction.get_worst_instance(EmiType.POINT)
-    sim.purge(domain) # should no longer need
+    sim.purge(domain)  # should no longer need
 
     # default EMI
     contributor_list = worst_instance.get_contributor_labels(EmiType.POINT)
@@ -296,12 +294,12 @@ def test_get_traceback(cell_phone):
     interaction = sim.run(domain)
 
     worst_instance = interaction.get_worst_instance(EmiType.POINT)
-    sim.purge(domain) # should no longer need
+    sim.purge(domain)  # should no longer need
 
     # default EMI
     traceback = worst_instance.get_traceback(EmiType.POINT)
     assert len(traceback) == 2
-    assert traceback.is_multipath() == False
+    assert not traceback.is_multipath()
     assert traceback[0].from_component == "WiFi - 802.11-2012"
     assert traceback[0].from_port == "Port 1"
     assert traceback[0].to_component == "WiFi"

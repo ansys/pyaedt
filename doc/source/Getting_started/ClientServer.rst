@@ -91,7 +91,7 @@ Version and service pack requirements
      only insecure mode is available.
    - To check your service pack version, look at the ``builddate.txt`` file in your
      Ansys installation directory.
-   - For Ansys 2025 R2 Student and earlier, only insecure mode is available, see the :ref:`pre service pack <_pre_service_pack_compatibility>` section
+   - For Ansys 2025 R2 Student and earlier, only insecure mode is available, see the :ref:`pre-service-pack compatibility <_pre_service_pack_compatibility>` section
 
 Default configuration
 ---------------------
@@ -329,4 +329,3 @@ The client can be used also to upload or download files from the server.
 
     cl1.filemanager.upload(local_path, remote_path)
     file_content = cl1.open_file(remote_file)
-
