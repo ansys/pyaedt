@@ -59,7 +59,7 @@ The extension can also be used directly via the command line for batch processin
 Supported arguments include:
 
 - **working path**: The directory where output files are saved.
-- **source_path**: The path to the source layout design file.
+- ``source_path``: The path to the source layout design file.
 - **mounting side**: The side to mount the wave port on ("top" or "bottom").
 - **import edb**: Boolean flag to enable or disable EDB import.
 - **is batch**: Boolean flag to enable batch mode (skip GUI).

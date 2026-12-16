@@ -37,8 +37,8 @@ The extension can also be used directly via the command line for batch processin
 
 Supported arguments include:
 
-- **choice**: The export option to choose (`"Export to HFSS"`, `"Export to Q3D"`, `"Export to Maxwell 3D"`,
-or `"Export to Icepak"`).
+- **choice**: The export option to choose (``Export to HFSS``, ``Export to Q3D``, ``Export to Maxwell 3D``,
+or ``Export to Icepak``).
 - **is batch**: Boolean flag to indicate if the extension should run in batch mode.
 
 Use the following syntax to run the extension:

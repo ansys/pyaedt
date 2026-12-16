@@ -36,6 +36,7 @@ import tempfile
 from unittest.mock import MagicMock
 
 import pytest
+from requests.exceptions import HTTPError
 
 from ansys.aedt.core import Desktop
 from ansys.aedt.core.aedt_logger import pyaedt_logger
@@ -57,6 +58,7 @@ except ImportError:
 REPO_ROOT = TESTS_PATH.parent
 UNIT_TEST_PREFIX = "tests/unit"
 UNIT_EXTENSIONS_TEST_PREFIX = "tests/unit/extensions"
+DOWNLOADS_TEST_PREFIX = "tests/unit/test_downloads.py"
 INTEGRATION_TEST_PREFIX = "tests/integration"
 SYSTEM_TEST_PREFIX = "tests/system"
 SYSTEM_SOLVERS_TEST_PREFIX = "tests/system/solvers"
@@ -127,6 +129,13 @@ edb_xfail = pytest.mark.xfail(
 # calls the deprecated ``Logger.warn``. With ``-W error::DeprecationWarning`` this makes PyEDB retry forever.
 # Remove marker below once ansys-edb-core uses ``Logger.warning`` or 26R1 SP2 or later version of AEDT is used.
 edb_ignore_logger_warn = pytest.mark.filterwarnings("ignore:The 'warn' method is deprecated:DeprecationWarning")
+
+# NOTE: On Linux, the same gRPC fallback makes ansys-edb-core create a Unix domain socket channel through
+# ``ansys.tools.common.cyberchannel.create_channel`` with the deprecated ``uds_fullpath`` argument (renamed
+# ``uds_full_path``). With ``-W error::DeprecationWarning`` this also makes PyEDB retry forever.
+# Use together with ``edb_ignore_logger_warn``: this warning is only reached once the ``Logger.warn`` one is ignored.
+# Remove marker below once ansys-edb-core uses ``uds_full_path`` or 26R1 SP2 or later version of AEDT is used.
+edb_ignore_udsfullpath_warn = pytest.mark.filterwarnings("ignore:'uds_fullpath' is deprecated:DeprecationWarning")
 
 # Mark tests as xfail when PYAEDT_SOLVER_XFAIL=1
 solver_xfail = pytest.mark.xfail(
@@ -217,9 +226,27 @@ def _is_transient_osm_error(exc: BaseException) -> bool:
     return bool(re.match(r"^'[^']+' responded: (429|502|503|504)\b", str(exc)))
 
 
+def _is_github_example_data_rate_limit_error(exc: BaseException) -> bool:
+    """Identify GitHub API rate-limit responses for the example-data repository."""
+    if not isinstance(exc, HTTPError) or exc.response is None or exc.response.status_code != 403:
+        return False
+
+    response = exc.response
+    if not (response.url or "").startswith("https://api.github.com/repos/ansys/example-data/"):
+        return False
+
+    details = f"{exc} {response.reason} {response.text}".lower()
+    return "rate limit" in details
+
+
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
-    """Mark opted-in transient Tcl/Tk extension and OSMnx HTTP failures as xfail."""
+    """Mark transient test-environment failures as xfail.
+
+    For downloads tests, it will mark failures due to GitHub API rate limits as skipped.
+    For other test issues like Tcl/Tk extensions and OSMnx HTTP failures, it will only
+    mark the tests if the correct environment variable are set (opt-in).
+    """
     outcome = yield
     report = outcome.get_result()
 
@@ -241,6 +268,9 @@ def pytest_runtest_makereport(item, call):
     elif _env_is_truthy("PYAEDT_OSM_XFAIL") and _is_transient_osm_error(exc):
         report.outcome = "skipped"
         report.wasxfail = f"Transient OpenStreetMap API server response failure: {exc}"
+    elif item.path == REPO_ROOT / DOWNLOADS_TEST_PREFIX and _is_github_example_data_rate_limit_error(exc):
+        report.outcome = "skipped"
+        report.wasxfail = "GitHub API rate limit exceeded while downloading example data"
 
 
 # ================================
@@ -459,6 +489,10 @@ def add_app_example(test_tmp_dir, desktop, tmp_path_factory):
             solution_type=solution_type,
         )
         app = application_cls(**args)
+        if design is None and app.design_name is None:
+            design_list = app.design_list
+            if design_list:
+                app.set_active_design(design_list[0])
 
         return app
 
