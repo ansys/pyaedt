@@ -70,7 +70,8 @@ def rpc_server():
 
     def start():
         nonlocal process
-        process = multiprocessing.get_context("spawn").Process(
+        start_method = "spawn" if os.name == "nt" else "fork"
+        process = multiprocessing.get_context(start_method).Process(
             target=pyaedt_service_manager,
             kwargs={"host": SERVER_HOST, "port": PORT_SERVER_MANAGER, "aedt_version": DESKTOP_VERSION},
         )
