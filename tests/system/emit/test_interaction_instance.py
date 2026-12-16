@@ -301,7 +301,7 @@ def test_get_traceback(cell_phone):
     # default EMI
     traceback = worst_instance.get_traceback(EmiType.POINT)
     assert len(traceback) == 2
-    assert traceback.is_multipath() == False
+    assert not traceback.is_multipath()
     assert traceback[0].from_component == "WiFi - 802.11-2012"
     assert traceback[0].from_port == "Port 1"
     assert traceback[0].to_component == "WiFi"
