@@ -46,6 +46,17 @@ class ResultType(MutableEnum):
     POWER_AT_RX = 3
 
 
+class EmiType(MutableEnum):
+    HIGHEST = 0
+    """Largest overall EMI margin, in-channel or out-of-channel."""
+    POINT = 1
+    """EMI margin for narrowband signals, both in-channel and out-of-channel."""
+    NOISE = 2
+    """EMI margin due to broadband, in-channel noise."""
+    PEAK = 3
+    """EMI margin from combined in-channel narrowband signals and broadband noise."""
+
+
 class TxRxMode(MutableEnum):
     TX = 0
     RX = 1

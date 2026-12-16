@@ -52,6 +52,7 @@ from ansys.aedt.core.emit_core.emit_constants import EMIT_INTERNAL_UNITS
 from ansys.aedt.core.emit_core.emit_constants import EMIT_VALID_UNITS
 from ansys.aedt.core.emit_core.emit_constants import data_rate_conv
 from ansys.aedt.core.emit_core.emit_function_validator import FunctionValidator
+from ansys.aedt.core.emit_core.emit_utils import _catch_aedt_errors
 import ansys.aedt.core.generic.constants as consts
 from ansys.aedt.core.generic.general_methods import pyaedt_function_handler
 from ansys.aedt.core.internal.checks import deprecated_doc
@@ -186,7 +187,7 @@ class EmitNode:
             raise ValueError("This node is read-only for kept results.")
 
         if self.get_is_component():
-            with self._catch_aedt_errors(f"Failed to rename {self.name} to {requested_name}"):
+            with _catch_aedt_errors(self._emit_obj, f"Failed to rename {self.name} to {requested_name}"):
                 self._emit_obj.oeditor.RenameComponent(self.name, requested_name)
         else:
             _ = self._oRevisionData.RenameEmitNode(self._result_id, self._node_id, requested_name)
@@ -480,7 +481,7 @@ class EmitNode:
         ValueError
             If a requested property is not found or not available.
         """
-        with self._catch_aedt_errors("Failed to get node properties."):
+        with _catch_aedt_errors(self._emit_obj, "Failed to get node properties."):
             props = self._oRevisionData.GetEmitNodeProperties(self._result_id, self._node_id, skipChecks)
         props_dict = self.props_to_dict(props)
 
@@ -527,7 +528,7 @@ class EmitNode:
         if not prop_strings:
             return
 
-        with self._catch_aedt_errors("Failed to retrieve allowable node property list."):
+        with _catch_aedt_errors(self._emit_obj, "Failed to retrieve allowable node property list."):
             available_props = self._oRevisionData.GetEmitNodeProperties(self._result_id, self._node_id, skipChecks)
         available_dict = self.props_to_dict(available_props)
         missing = [name for name in prop_keys if name not in available_dict]
@@ -636,7 +637,7 @@ class EmitNode:
             If an error occurs.
         """
         try:
-            with self._catch_aedt_errors("Failed to retrieve node property list."):
+            with _catch_aedt_errors(self._emit_obj, "Failed to retrieve node property list."):
                 props = self._oRevisionData.GetEmitNodeProperties(self._result_id, self._node_id, skipChecks)
             kv_pairs = [prop.split("=") for prop in props]
             selected_kv_pairs = [kv for kv in kv_pairs if kv[0].rstrip() == prop]
@@ -917,7 +918,7 @@ class EmitNode:
         node: EmitNode
             The node.
         """
-        with self._catch_aedt_errors(f'Failed to import "{file_path}" as "{import_type}": {{e}}'):
+        with _catch_aedt_errors(self._emit_obj, f'Failed to import "{file_path}" as "{import_type}": {{e}}'):
             if import_type == "CAD":
                 if int(self._emit_obj.aedt_env_variable[-3:]) >= 271:
                     node_id = self._oRevisionData.EmitNodeImport(
@@ -958,7 +959,7 @@ class EmitNode:
         str
             The exported data as a string if no file path is provided.
         """
-        with self._catch_aedt_errors(f'Failed to export "{file_path}" as CSV: {{e}}'):
+        with _catch_aedt_errors(self._emit_obj, f'Failed to export "{file_path}" as CSV: {{e}}'):
             data = self._oRevisionData.ExportTraceData(
                 self._result_id, self._full_node_name(), file_path, ",", keys, values
             )
@@ -983,7 +984,7 @@ class EmitNode:
         """
         import matplotlib.pyplot as plt
 
-        with self._catch_aedt_errors("Failed to retrieve trace data for plotting: {e}"):
+        with _catch_aedt_errors(self._emit_obj, "Failed to retrieve trace data for plotting: {e}"):
             csv_data = self._oRevisionData.ExportTraceData(
                 self._result_id, self._full_node_name(), "", ",", keys, values
             )
@@ -1283,7 +1284,7 @@ class EmitNode:
             The node's table data as a list of tuples.
             [(x1, y1, z1), (x2, y2, z2)]
         """
-        with self._catch_aedt_errors(f"Failed to get table data for node {self.name}. Error: {{e}}"):
+        with _catch_aedt_errors(self._emit_obj, f"Failed to get table data for node {self.name}. Error: {{e}}"):
             if self._is_column_data_table():
                 # Column Data tables
                 # Data formatted using compact string serialization
@@ -1334,7 +1335,7 @@ class EmitNode:
             ]:
                 table = self._check_column_table_data(table)
             data = "|".join(";".join(map(str, row)) for row in table)
-            with self._catch_aedt_errors(f"Failed to set table data for node {self.name}. Error: {{e}}"):
+            with _catch_aedt_errors(self._emit_obj, f"Failed to set table data for node {self.name}. Error: {{e}}"):
                 self._oRevisionData.SetTableData(self._result_id, self._node_id, data)
         else:
             # Node Prop tables
@@ -1343,7 +1344,7 @@ class EmitNode:
             table = self._check_node_prop_table_data(table)
             table_key = self._get_property("TableKey", True)
             data = ";".join("|".join(map(str, row)) for row in table)
-            with self._catch_aedt_errors(f"Failed to table key for node {self.name}. Error: {{e}}"):
+            with _catch_aedt_errors(self._emit_obj, f"Failed to table key for node {self.name}. Error: {{e}}"):
                 self._set_property(table_key, data, True)
 
     @min_aedt_version("2025.2")
@@ -1375,8 +1376,8 @@ class EmitNode:
             raise ValueError(
                 f"Child type {child_type} is not allowed for this node. Allowed types are: {self.allowed_child_types}"
             )
-        with self._catch_aedt_errors(
-            f"Failed to add child node of type {child_type} to node {self.name}. Error: {{e}}"
+        with _catch_aedt_errors(
+            self._emit_obj, f"Failed to add child node of type {child_type} to node {self.name}. Error: {{e}}"
         ):
             new_id = self._oRevisionData.CreateEmitNode(self._result_id, self._node_id, child_name, child_type)
             new_node = self._get_node(new_id)
