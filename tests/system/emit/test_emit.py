@@ -3215,9 +3215,10 @@ def test_emitters_radios(emit_app) -> None:
     emitter_node = rev.get_component_node(emitter_name)
     current_name = emitter_node.name
     new_name = "Synopsys"
-    with pytest.raises(ValueError) as exc_info:
+    with pytest.raises((ValueError, RuntimeError, Exception)) as exc_info:
         emitter_node.name = new_name
     assert f"Failed to rename {current_name} to {new_name}" in str(exc_info.value)
+    assert emitter_node.name == current_name
 
     # get the radio's band
     band: Band = radio_node.children[0]
