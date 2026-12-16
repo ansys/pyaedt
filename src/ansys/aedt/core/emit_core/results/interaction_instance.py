@@ -33,11 +33,11 @@ from ansys.aedt.core.emit_core.emit_constants import PowerType
 from ansys.aedt.core.emit_core.emit_constants import ResultType
 from ansys.aedt.core.emit_core.emit_utils import _catch_aedt_errors
 from ansys.aedt.core.emit_core.nodes.emit_node import EmitNode
+from ansys.aedt.core.emit_core.results.component_connection import ComponentConnection
 from ansys.aedt.core.emit_core.results.interaction_domain import InteractionDomain
+from ansys.aedt.core.emit_core.results.traceback import Traceback
 from ansys.aedt.core.generic.general_methods import pyaedt_function_handler
 from ansys.aedt.core.internal.checks import min_aedt_version
-from ansys.aedt.core.emit_core.results.traceback import Traceback
-from ansys.aedt.core.emit_core.results.component_connection import ComponentConnection
 
 if TYPE_CHECKING:
     from matplotlib.figure import Figure
@@ -556,9 +556,11 @@ class InteractionInstance:
             traceback = Traceback()
             for item in traceback_list:
                 connection = ComponentConnection(self.emit_project._emit_com_module, self.revision.results_index)
-                connection.set_components(item.split("->")[0].split(":")[0], 
-                                          item.split("->")[1].split(":")[0], 
-                                          item.split("->")[0].split(":")[1], 
-                                          item.split("->")[1].split(":")[1])
+                connection.set_components(
+                    item.split("->")[0].split(":")[0],
+                    item.split("->")[1].split(":")[0],
+                    item.split("->")[0].split(":")[1],
+                    item.split("->")[1].split(":")[1],
+                )
                 traceback.append(connection)
             return traceback

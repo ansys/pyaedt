@@ -23,7 +23,9 @@
 # SOFTWARE.
 
 from collections import UserList
+
 from ansys.aedt.core.emit_core.results.component_connection import ComponentConnection
+
 
 class Traceback(UserList):
     """Managed list of links between components representing a path of power."""
@@ -56,7 +58,7 @@ class Traceback(UserList):
 
     def is_multipath(self) -> bool:
         for i in range(len(self.data)):
-            for j in range(i+1, len(self.data)):
+            for j in range(i + 1, len(self.data)):
                 if self.data[i].from_component == self.data[j].from_component:
                     return True
                 if self.data[i].to_component == self.data[j].to_component:

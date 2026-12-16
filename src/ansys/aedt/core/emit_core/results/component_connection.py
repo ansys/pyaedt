@@ -24,11 +24,8 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 from ansys.aedt.core.emit_core.nodes.emit_node import EmitNode
 from ansys.aedt.core.generic.general_methods import pyaedt_function_handler
-from ansys.aedt.core.internal.checks import min_aedt_version
 
 
 class ComponentConnection:
@@ -39,7 +36,9 @@ class ComponentConnection:
         self._result_index = result_index
 
     @pyaedt_function_handler()
-    def set_components(self, from_component: str | EmitNode, to_component: str | EmitNode, from_port: str, to_port: str):
+    def set_components(
+        self, from_component: str | EmitNode, to_component: str | EmitNode, from_port: str, to_port: str
+    ):
         """
         Set the components power is flowing to and from.
 
@@ -69,12 +68,11 @@ class ComponentConnection:
         else:
             self._to_component = to_component
 
-        #if from_port == "":
-            # try to figure out port from connectivity
+        # if from_port == "":
+        # try to figure out port from connectivity
 
         self._from_port = from_port
         self._to_port = to_port
-
 
     @pyaedt_function_handler()
     def set_from_component(self, component: str | EmitNode = "", port: str = ""):
@@ -126,28 +124,20 @@ class ComponentConnection:
 
     @property
     def from_component(self) -> str:
-        """The name of the component the power is coming from.
-
-        """
+        """The name of the component the power is coming from."""
         return self._from_component.split("-*-")[-1]
 
     @property
     def to_component(self) -> str:
-        """The name of the component the power is going to.
-
-        """
+        """The name of the component the power is going to."""
         return self._to_component.split("-*-")[-1]
 
     @property
     def from_port(self) -> str:
-        """The name of the component the power is coming from.
-
-        """
+        """The name of the component the power is coming from."""
         return self._from_port
 
     @property
     def to_port(self) -> str:
-        """The name of the component the power is going to.
-
-        """
+        """The name of the component the power is going to."""
         return self._to_port
