@@ -44,6 +44,7 @@ from pydantic import model_validator
 from pyedb import Edb
 
 import ansys.aedt.core
+from ansys.aedt.core.aedt_logger import pyaedt_logger as logger
 from ansys.aedt.core.generic.constants import Axis
 from ansys.aedt.core.generic.file_utils import generate_unique_name
 from ansys.aedt.core.generic.file_utils import read_toml
@@ -444,7 +445,11 @@ class ECADComponent(MCADComponent):
         default_factory=list,
         description="Coordinate systems imported from an ECAD layout component definition.",
     )
-    assembly_all_from_library: bool = Field(default=False)
+    assembly_all_from_library: bool = Field(
+        default=False,
+        description="Whether to populate all layout components from the model libraries. "
+        "Explicitly defined MCAD subcomponents with the same name take precedence.",
+    )
 
     model_libraries: list[str] = Field(default_factory=list)
 
@@ -476,6 +481,12 @@ class ECADComponent(MCADComponent):
             For example, ``["U1", "U2", "J1"]`` marks these components from the layout
             to be automatically populated with 3D models. If not provided, no components
             are marked for assembly (or all if ``assembly_all_from_library`` is enabled).
+
+        Notes
+        -----
+        Explicitly defined MCAD subcomponents whose name matches a reference designator
+        take precedence over library entries. In that case, the library entry is skipped
+        and a warning is logged.
 
         Examples
         --------
@@ -1008,6 +1019,12 @@ class MCADAssemblyService:
                     continue
 
                 if info.part_name in self.runtime_comp_lib_models.keys():
+                    if ref in ecad.mcad_sub_components:
+                        logger.warning(
+                            f"Component '{ref}' in ECAD component '{ecad.name}' is explicitly defined. "
+                            f"Skipping library model '{info.part_name}'."
+                        )
+                        continue
                     model_info = self.runtime_comp_lib_models[info.part_name]
                     self._runtime_mcad_models[info.part_name] = model_info["model_path"]
                     c = ecad.add_sub_mcad_component(name=ref, model=info.part_name)
