@@ -489,6 +489,10 @@ def add_app_example(test_tmp_dir, desktop, tmp_path_factory):
             solution_type=solution_type,
         )
         app = application_cls(**args)
+        if design is None and app.design_name is None:
+            design_list = app.design_list
+            if design_list:
+                app.set_active_design(design_list[0])
 
         return app
 
