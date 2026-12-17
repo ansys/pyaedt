@@ -15,7 +15,7 @@ Features
 - Load control XML files or technology files (``.ircx``, ``.itf``, ``.ict``). Technology files are converted
   to a control XML with ``anstranslator``, using an optional layer map and layer filter file.
 - Show both stack-ups as a scaled cross-section and as a layer table, with zoom and thickness normalization.
-- Insert the left stack-up above or below a dielectric, conductor or via layer of the right stack-up,
+- Insert the left stack-up above or below a dielectric, conductor, or via layer of the right stack-up,
   or at a specific elevation (optionally snapped to a dielectric boundary).
 - Three placement modes:
 
@@ -25,7 +25,7 @@ Features
 
 - Optionally flip the inserted stack-up upside down and convert its dielectrics to conductor layers
   (materials kept), with a configurable filler dielectric.
-- Resolve name conflicts of materials, dielectrics and layers with a configurable suffix.
+- Resolve name conflicts of materials, dielectrics, and layers with a configurable suffix.
 - Preview the merged stack-up and the merge report before exporting the merged XML.
 - Supports both light and dark themes for the GUI.
 
