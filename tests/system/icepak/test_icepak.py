@@ -479,6 +479,23 @@ def test_export_step(ipk_app, test_tmp_dir) -> None:
     assert ipk_app.export_3d_model("ExportedModel", file_path, ".x_t", ["Region"], [])
 
 
+def test_export_3d_model_with_subregion(ipk_app, test_tmp_dir) -> None:
+    box = ipk_app.modeler.create_box([0, 0, 0], [1, 2, 3])
+    subregion = ipk_app.modeler.create_subregion(10, "Percentage Offset", [box.name])
+    assert subregion
+
+    # Export the whole model: the sub-region is excluded automatically.
+    assert ipk_app.export_3d_model("AllObjects", test_tmp_dir, ".x_t", [], [])
+    assert (test_tmp_dir / "AllObjects.x_t").is_file()
+
+    # Export an explicit selection: the sub-region scan is skipped.
+    assert ipk_app.export_3d_model("SelectedObjects", test_tmp_dir, ".x_t", [box.name], [])
+    assert (test_tmp_dir / "SelectedObjects.x_t").is_file()
+
+    # Exporting must not remove the sub-region from the design.
+    assert subregion.name in ipk_app.modeler.non_model_objects
+
+
 def test_setup(usb_ipk_app) -> None:
     setup_name = "DomSetup"
     my_setup = usb_ipk_app.create_setup(setup_name)
