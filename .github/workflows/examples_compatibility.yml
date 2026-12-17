@@ -1,0 +1,65 @@
+name: Examples compatibility
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**/*.py'
+      - 'src/**/*.pyi'
+      - '.ci/scripts/check_examples_compatibility.py'
+      - '.github/workflows/examples_compatibility.yml'
+
+permissions: {}
+
+concurrency:
+  group: examples-compatibility-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    name: Check downstream examples with ty
+    if: github.triggering_actor != 'dependabot[bot]' && github.triggering_actor != 'pre-commit-ci[bot]' && github.triggering_actor != 'pyansys-ci-bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read  # Check out the two PyAEDT revisions and the examples.
+    steps:
+      - name: Check out PR head
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: candidate
+          persist-credentials: false
+
+      - name: Check out PR base
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+
+      - name: Check out examples once for both checks
+        id: examples
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          repository: ansys/pyaedt-examples
+          ref: main
+          path: downstream
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+          python-version: '3.13'
+
+      - name: Install locked dependencies without PyAEDT
+        working-directory: candidate
+        run: uv sync --frozen --no-install-project --group quality --extra examples --extra graphics
+
+      - name: Report new diagnostics
+        working-directory: candidate
+        env:
+          EXAMPLES_SHA: ${{ steps.examples.outputs.commit }}
+        run: |
+          uv run --no-sync python .ci/scripts/check_examples_compatibility.py \
+            ../base/src src ../downstream "$EXAMPLES_SHA" >> "$GITHUB_STEP_SUMMARY"
