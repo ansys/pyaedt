@@ -200,12 +200,14 @@ class Stackup:
     def __init__(self, root: ET.Element, path: str | None = None):
         self.root = root
         self.path = path
-        self.stackup_elem = next((e for e in root.iter() if local(e.tag) == "Stackup"), None)
-        if self.stackup_elem is None:
+        stackup_elem = next((e for e in root.iter() if local(e.tag) == "Stackup"), None)
+        if stackup_elem is None:
             raise ValueError("No <Stackup> section found in the XML file.")
-        self.elayers = child(self.stackup_elem, "ELayers")
-        if self.elayers is None:
+        elayers = child(stackup_elem, "ELayers")
+        if elayers is None:
             raise ValueError("No <ELayers> section found inside <Stackup>.")
+        self.stackup_elem: ET.Element = stackup_elem
+        self.elayers: ET.Element = elayers
         self.unit = self.elayers.get("LengthUnit", "um")
         self.dielectrics: list[Item] = []
         self.conductors: list[Item] = []
@@ -215,7 +217,7 @@ class Stackup:
 
     # ------------------------------------------------------------------ parsing
     @classmethod
-    def load(cls, path: str) -> "Stackup":
+    def load(cls, path: str) -> Stackup:
         parser = DefusedXMLParser(target=ET.TreeBuilder(insert_comments=True))
         tree = defused_parse(path, parser=parser)
         return cls(tree.getroot(), path)
@@ -414,18 +416,18 @@ def merge_stackups(base: Stackup, ins: Stackup, opt: MergeOptions) -> MergeResul
     def flip_z(b, t):
         return (H / f - (b + t), t) if opt.flip else (b, t)
 
-    ins_d = []
+    ins_d: list[tuple[ET.Element, float, float]] = []
     src_d = list(reversed(ins.dielectrics)) if opt.flip else ins.dielectrics
     for it in src_d:
         b, t = flip_z(it.elevation, it.thickness)
-        ins_d.append([copy.deepcopy(it.elem), zs + b * f, t * f])
-    ins_c = []
+        ins_d.append((copy.deepcopy(it.elem), zs + b * f, t * f))
+    ins_c: list[tuple[ET.Element, float, float]] = []
     dlike_ids: set = set()
     for it in ins.conductors:
         b, t = flip_z(it.elevation, it.thickness)
         if b < -1e-9 or b + t > H / f + 1e-9:
             rep.append(f"WARN  Inserted conductor '{it.target}' extends outside the inserted dielectric stack.")
-        ins_c.append([copy.deepcopy(it.elem), zs + b * f, t * f])
+        ins_c.append((copy.deepcopy(it.elem), zs + b * f, t * f))
         if it.diel_like:
             dlike_ids.add(id(ins_c[-1][0]))
     ins_v = [copy.deepcopy(it.elem) for it in ins.vias]
@@ -452,7 +454,7 @@ def merge_stackups(base: Stackup, ins: Stackup, opt: MergeOptions) -> MergeResul
             "inserted dielectrics are kept as dielectrics."
         )
     if converts_dielectrics(base, opt) and ins_d:
-        conv = []
+        conv: list[tuple[ET.Element, float, float]] = []
         for e, b, t in ins_d:
             ce = ET.Element(e.tag)
             ce.set("Color", e.get("Color", "#3b5d46"))
@@ -462,7 +464,7 @@ def merge_stackups(base: Stackup, ins: Stackup, opt: MergeOptions) -> MergeResul
             ce.set("TargetLayer", e.get("Name", ""))
             ce.set("Thickness", fmt(t))
             ce.set("Type", "conductor")
-            conv.append([ce, b, t])
+            conv.append((ce, b, t))
             conv_ids.add(id(ce))
         rep.append(
             f"INFO  {len(conv)} inserted dielectric(s) converted to conductor layers "
@@ -507,7 +509,10 @@ def merge_stackups(base: Stackup, ins: Stackup, opt: MergeOptions) -> MergeResul
     for e in [e for e, _, _ in ins_c] + ins_v:
         if e.get("GDSDataType") is None:
             continue
-        key = (e.get("Name"), e.get("GDSDataType"))
+        name = e.get("Name")
+        if not name:
+            continue
+        key = (name, e.get("GDSDataType"))
         if key in gds_base and gds_base[key] != e.get("TargetLayer"):
             rep.append(
                 f"WARN  GDS layer {key[0]}:{key[1]} used by '{gds_base[key]}' (base) and "
@@ -515,33 +520,33 @@ def merge_stackups(base: Stackup, ins: Stackup, opt: MergeOptions) -> MergeResul
             )
 
     # ---------------------------------------------------------- dielectrics
-    out_d = []  # [elem, bottom, thickness]
+    out_d: list[tuple[ET.Element, float, float]] = []  # [elem, bottom, thickness]
 
-    def part(it, b, t, tag):
+    def part(it: Item, b: float, t: float, tag: str):
         e = copy.deepcopy(it.elem)
         e.set("Thickness", fmt(t))
         if tag:
             e.set("Name", _unique(f"{it.name}{tag}", d_taken))
-            d_taken.add(e.get("Name"))
+            d_taken.add(e.get("Name", ""))
         origin[id(e)] = "B (split)" if tag else "B (trimmed)"
-        out_d.append([e, b, t])
+        out_d.append((e, b, t))
 
     for it in base.dielectrics:
         b, t = it.elevation, it.top
         if t <= zs + eps:
             e = copy.deepcopy(it.elem)
-            out_d.append([e, b, it.thickness])
+            out_d.append((e, b, it.thickness))
             origin[id(e)] = "B"
         elif not insert and conv_ids:
             # overlay + converted dielectrics: base dielectrics stay untouched so the
             # converted layers coexist with them at the same elevations
             e = copy.deepcopy(it.elem)
-            out_d.append([e, b, it.thickness])
+            out_d.append((e, b, it.thickness))
             origin[id(e)] = "B"
         elif insert:
             if b >= zs - eps:
                 e = copy.deepcopy(it.elem)
-                out_d.append([e, b + H, it.thickness])
+                out_d.append((e, b + H, it.thickness))
                 origin[id(e)] = f"B (shifted +{fmt(H)})"
             else:
                 part(it, b, zs - b, "_bot")
@@ -552,7 +557,7 @@ def merge_stackups(base: Stackup, ins: Stackup, opt: MergeOptions) -> MergeResul
         else:  # embed
             if b >= ze - eps:
                 e = copy.deepcopy(it.elem)
-                out_d.append([e, b, it.thickness])
+                out_d.append((e, b, it.thickness))
                 origin[id(e)] = "B"
                 continue
             low, high = b < zs - eps, t > ze + eps
@@ -584,9 +589,9 @@ def merge_stackups(base: Stackup, ins: Stackup, opt: MergeOptions) -> MergeResul
         fe.set("Material", mat)
         fe.set("Name", _unique(f"{mat}_fill", d_taken))
         fe.set("Thickness", fmt(H))
-        d_taken.add(fe.get("Name"))
+        d_taken.add(fe.get("Name", ""))
         origin[id(fe)] = "filler"
-        out_d.append([fe, zs, H])
+        out_d.append((fe, zs, H))
         rep.append(
             f"INFO  Filler dielectric '{fe.get('Name')}' ({mat}) added between z={fmt(zs)} "
             f"and z={fmt(ze)} behind the converted layers."
@@ -595,14 +600,14 @@ def merge_stackups(base: Stackup, ins: Stackup, opt: MergeOptions) -> MergeResul
         if f != 1.0:
             e.set("Thickness", fmt(t))
         origin[id(e)] = "A (inserted)"
-        out_d.append([e, b, t])
+        out_d.append((e, b, t))
     out_d.sort(key=lambda x: -x[1])
     for upper, lower in zip(out_d, out_d[1:]):
         if abs(lower[1] + lower[2] - upper[1]) > eps:
             rep.append(f"WARN  Gap/overlap between dielectrics '{lower[0].get('Name')}' and '{upper[0].get('Name')}'.")
 
     # ---------------------------------------------------------- conductors
-    out_c = []  # [elem, bottom]
+    out_c: list[tuple[ET.Element, float]] = []  # [elem, bottom]
     straddle, embedded = [], []
     removed_c: set = set()  # replace: ids of base conductor entries that disappear
     for it in base.conductors:
@@ -630,7 +635,7 @@ def merge_stackups(base: Stackup, ins: Stackup, opt: MergeOptions) -> MergeResul
                 origin[id(e)] = "B (trimmed)"
                 rep.append(f"INFO  Base layer '{it.target}' trimmed: thickness {fmt(th)} -> {fmt(nt)}.")
                 b = nb
-            out_c.append([e, b])
+            out_c.append((e, b))
             continue
         if b < zs - eps and it.top > zs + eps and insert:
             straddle.append(it.target)
@@ -646,7 +651,7 @@ def merge_stackups(base: Stackup, ins: Stackup, opt: MergeOptions) -> MergeResul
                 origin[id(e)] = f"B (shifted +{fmt(H)})"
         elif zs + eps < it.top and b < ze - eps:
             embedded.append(it.target)
-        out_c.append([e, b])
+        out_c.append((e, b))
     if straddle:
         raise MergeError(
             "The insertion elevation cuts through base conductor layer(s): "
@@ -665,23 +670,23 @@ def merge_stackups(base: Stackup, ins: Stackup, opt: MergeOptions) -> MergeResul
         if f != 1.0 and e.get("Thickness") is not None:
             e.set("Thickness", fmt(t))
         origin[id(e)] = "A (dielectric → conductor)" if id(e) in conv_ids else "A (inserted)"
-        out_c.append([e, b])
+        out_c.append((e, b))
     out_c.sort(key=lambda x: -x[1])
     for e, b in out_c:  # write absolute elevations (the file's BaseElevation offset is kept)
         if e.get("Elevation") is not None:
             e.set("Elevation", fmt(b + base.z_offset))
 
     # ---------------------------------------------------------- vias
-    out_v = []
+    out_v: list[ET.Element] = []
     if replace:
-        by_t: dict = {}
+        by_t: dict[str, list[Item]] = {}
         for c in base.conductors:
             by_t.setdefault(c.target, []).append(c)
         gone = {t for t, cs in by_t.items() if all(id(c) in removed_c for c in cs)}
         if gone:
             rep.append("INFO  Base layer(s) replaced: " + ", ".join(sorted(gone)) + ".")
         lv_base = base.levels()
-        metals = {}
+        metals: dict[str, tuple[float, float]] = {}
         for e, b, t in ins_c:
             if id(e) in conv_ids or id(e) in dlike_ids:
                 continue
@@ -745,13 +750,17 @@ def merge_stackups(base: Stackup, ins: Stackup, opt: MergeOptions) -> MergeResul
     # ---------------------------------------------------------- assemble document
     if opt.sections == "none":
         root = ET.Element(base.root.tag, dict(base.root.attrib))
-        stack = copy.deepcopy(base.stackup_elem)
+        stack: ET.Element = copy.deepcopy(base.stackup_elem)
         root.append(stack)
     else:
         host = ins if opt.sections == "inserted" else base
         root = copy.deepcopy(host.root)
-        old = next(e for e in root.iter() if local(e.tag) == "Stackup")
-        parent = next(p for p in root.iter() if old in list(p))
+        old = next((e for e in root.iter() if local(e.tag) == "Stackup"), None)
+        if old is None:
+            raise MergeError("No <Stackup> section found in the host XML.")
+        parent = next((p for p in root.iter() if old in list(p)), None)
+        if parent is None:
+            raise MergeError("No parent element found for <Stackup> in the host XML.")
         stack = copy.deepcopy(base.stackup_elem)
         parent.insert(list(parent).index(old), stack)
         parent.remove(old)
@@ -772,6 +781,8 @@ def merge_stackups(base: Stackup, ins: Stackup, opt: MergeOptions) -> MergeResul
     for m in new_mats:
         mats.append(m)
     el = child(stack, "ELayers")
+    if el is None:
+        el = ET.SubElement(stack, "ELayers")
     el.set("LengthUnit", base.unit)
     for sec_name, elems in (("Dielectrics", [x[0] for x in out_d]), ("Layers", [x[0] for x in out_c]), ("Vias", out_v)):
         sec = child(el, sec_name)
@@ -785,6 +796,8 @@ def merge_stackups(base: Stackup, ins: Stackup, opt: MergeOptions) -> MergeResul
     # sort vias top -> bottom
     lv = merged.levels()
     vsec = child(merged.elayers, "Vias")
+    if vsec is None:
+        vsec = ET.SubElement(merged.elayers, "Vias")
     ordered = sorted(
         out_v, key=lambda v: -max(lv.get(v.get("StartLayer"), (0, 0))[1], lv.get(v.get("StopLayer"), (0, 0))[1])
     )
@@ -1096,20 +1109,21 @@ class _Viewer(ttk.Frame):
     def __init__(self, master, title: str, on_select=None, **kw):
         super().__init__(master, style="PyAEDT.TFrame", **kw)
         self.stackup: Stackup | None = None
-        self.items = []
+        self.items: list[Item] = []
         self.on_select = on_select
-        self.selected = None
-        self.marker = None
-        self.band = None
+        self.selected: Item | None = None
+        self.marker: float | None = None
+        self.band: tuple[float | None, float | None] | None = None
         self.zoom = 1.0
         self.normalize = tkinter.IntVar(self, value=0)
-        self._iid_item, self._item_iid = {}, {}
+        self._iid_item: dict[str, Item] = {}
+        self._item_iid: dict[int, str] = {}
 
         head = ttk.Frame(self, style="PyAEDT.TFrame")
         head.pack(fill="x")
         ttk.Label(head, text=title, style="PyAEDT.TLabel", font=("Segoe UI", 10, "bold")).pack(side="left")
-        self.info = ttk.Label(head, text="no file loaded", style="PyAEDT.TLabel")
-        self.info.pack(side="right")
+        self.info_label = ttk.Label(head, text="no file loaded", style="PyAEDT.TLabel")
+        self.info_label.pack(side="right")
 
         tools = ttk.Frame(self, style="PyAEDT.TFrame")
         tools.pack(fill="x", pady=2)
@@ -1166,7 +1180,7 @@ class _Viewer(ttk.Frame):
         self.stackup = st
         self.selected = None
         self.items = st.all_items() if st else []
-        self.info.configure(text=st.summary() if st else "no file loaded")
+        self.info_label.configure(text=st.summary() if st else "no file loaded")
         self.tree.delete(*self.tree.get_children())
         self._iid_item.clear()
         self._item_iid.clear()
@@ -1227,6 +1241,8 @@ class _Viewer(ttk.Frame):
     # -- drawing --------------------------------------------------------------
     def _zmap(self, height_px: int):
         st = self.stackup
+        if st is None:
+            raise MergeError("No stack-up loaded.")
         pts = {0.0, st.height}
         for it in self.items:
             pts.add(round(it.elevation, 9))
@@ -1311,9 +1327,12 @@ class _Viewer(ttk.Frame):
                 cv.create_rectangle(
                     x0 + 1, ya, x1 - 1, yb, fill=it.color, outline="#2aa7c9", stipple="gray50", tags=tags
                 )
-        if self.band and self.band[1] is not None:
-            ya, yb = zy(max(self.band)), zy(min(self.band))
-            cv.create_rectangle(x0 - 4, ya, x1 + 4, yb, outline="#2aa7c9", width=2, dash=(6, 3))
+        band = self.band
+        if band is not None:
+            z0, z1 = band
+            if z0 is not None and z1 is not None:
+                ya, yb = zy(max(z0, z1)), zy(min(z0, z1))
+                cv.create_rectangle(x0 - 4, ya, x1 + 4, yb, outline="#2aa7c9", width=2, dash=(6, 3))
 
         groups = {}
         for it in self.items:
@@ -1962,10 +1981,12 @@ class StackupMergerExtension(ExtensionProjectCommon):
         layer_mode = self.v_mode.get() == "layer"
         (self.elev_frame.grid_remove if layer_mode else self.layer_frame.grid_remove)()
         (self.layer_frame.grid if layer_mode else self.elev_frame.grid)()
-        if self.right:
-            self.elev_unit.configure(text=self.right.unit)
+        right = self.right
+        left = self.left
+        if right:
+            self.elev_unit.configure(text=right.unit)
             pts = {}
-            for d in self.right.dielectrics:
+            for d in right.dielectrics:
                 pts.setdefault(round(d.top, 6), "top of " + d.name)
                 pts.setdefault(round(d.elevation, 6), "bottom of " + d.name)
             self.snap_cb.configure(values=["{}  -  {}".format(fmt(z), t) for z, t in sorted(pts.items(), reverse=True)])
@@ -1980,7 +2001,7 @@ class StackupMergerExtension(ExtensionProjectCommon):
             state="readonly" if need_fill and self.v_fill.get() == FILL_TXT["material"] else "disabled"
         )
         mats = []
-        for tag, st in (("right", self.right), ("left", self.left)):
+        for tag, st in (("right", right), ("left", left)):
             if st:
                 mats += [
                     "{}: {}".format(tag, m.get("Name"))
@@ -1993,19 +2014,21 @@ class StackupMergerExtension(ExtensionProjectCommon):
         self.nb.tab(1, state="disabled")
         self.mview.set_stackup(None)
         try:
+            if right is None or left is None:
+                raise MergeError("Load both stack-ups first.")
             data = self._collect_data()
-            opt = build_options({k: getattr(data, k) for k in EXTENSION_DEFAULT_ARGUMENTS}, self.right)
-            height = inserted_height(self.right, self.left)
+            opt = build_options({k: getattr(data, k) for k in EXTENSION_DEFAULT_ARGUMENTS}, right)
+            height = inserted_height(right, left)
             self.rview.set_marker(opt.z_start)
-            factor = unit_factor(self.left.unit, self.right.unit)
+            factor = unit_factor(left.unit, right.unit)
             self.summary.configure(
                 text="Left stack-up ({} {}{}) goes to z = {} -> {} {}".format(
                     fmt(height),
-                    self.right.unit,
-                    " converted from " + self.left.unit if factor != 1 else "",
+                    right.unit,
+                    " converted from " + left.unit if factor != 1 else "",
                     fmt(opt.z_start),
                     fmt(opt.z_start + height),
-                    self.right.unit,
+                    right.unit,
                 )
             )
         except MergeError as error:
@@ -2018,6 +2041,8 @@ class StackupMergerExtension(ExtensionProjectCommon):
         return data, res
 
     def _clear_report(self) -> None:
+        if self._log_text is None:
+            return
         self._log_text.configure(state="normal")
         self._log_text.delete("1.0", tkinter.END)
         self._log_text.configure(state="disabled")
