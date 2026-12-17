@@ -29,6 +29,7 @@ import socket
 import time
 
 import pytest
+import rpyc
 
 from ansys.aedt.core import settings
 from ansys.aedt.core.common_rpc import create_session
@@ -65,7 +66,19 @@ def _find_free_port_in_rpc_range(excluded_ports: set[int] | None = None) -> int:
     raise RuntimeError("Unable to find a free port in the RPC range [18000, 29999].")
 
 
-PORT_SERVER_MANAGER = _find_free_port_in_rpc_range()
+def _find_running_service_manager_port(requested_port: int) -> int | None:
+    """Find a running RPyC service manager port, accounting for ``check_port`` fallback behavior."""
+    for candidate_port in range(requested_port, 30000):
+        try:
+            conn = rpyc.connect(SERVER_HOST, candidate_port, config={"sync_request_timeout": 2})
+            try:
+                conn.root.check_port()
+                return candidate_port
+            finally:
+                conn.close()
+        except Exception:
+            continue
+    return None
 
 
 def find_client_and_aedt_ports():
@@ -73,8 +86,10 @@ def find_client_and_aedt_ports():
 
     These ports should not conflict with the server manager port.
     """
-    port_client = _find_free_port_in_rpc_range({PORT_SERVER_MANAGER})
-    port_aedt = _find_free_port_in_rpc_range({PORT_SERVER_MANAGER, port_client})
+    manager_port = settings.remote_rpc_service_manager_port
+    excluded_ports = {manager_port} if manager_port is not None else set()
+    port_client = _find_free_port_in_rpc_range(excluded_ports)
+    port_aedt = _find_free_port_in_rpc_range({*excluded_ports, port_client})
     return port_client, port_aedt
 
 
@@ -82,13 +97,16 @@ def find_client_and_aedt_ports():
 def rpc_server():
     """Run the service manager in an isolated process with the configured AEDT version."""
     process = None
+    manager_port = None
 
     def start():
-        nonlocal process
+        nonlocal process, manager_port
+        manager_port = settings.remote_rpc_service_manager_port or _find_free_port_in_rpc_range()
+        settings.remote_rpc_service_manager_port = manager_port
         start_method = "spawn" if os.name == "nt" else "fork"
         process = multiprocessing.get_context(start_method).Process(
             target=pyaedt_service_manager,
-            kwargs={"host": SERVER_HOST, "port": PORT_SERVER_MANAGER, "aedt_version": DESKTOP_VERSION},
+            kwargs={"host": SERVER_HOST, "port": manager_port, "aedt_version": DESKTOP_VERSION},
         )
         process.start()
         deadline = time.monotonic() + 30
@@ -96,11 +114,16 @@ def rpc_server():
             if not process.is_alive():
                 raise RuntimeError(f"RPC service manager exited with code {process.exitcode}.")
             try:
-                with socket.create_connection((SERVER_HOST, PORT_SERVER_MANAGER), timeout=1):
+                with socket.create_connection((SERVER_HOST, manager_port), timeout=1):
                     break
             except OSError:
+                resolved_port = _find_running_service_manager_port(manager_port)
+                if resolved_port is not None:
+                    manager_port = resolved_port
+                    settings.remote_rpc_service_manager_port = manager_port
+                    break
                 if time.monotonic() >= deadline:
-                    raise TimeoutError("RPC service manager did not start within 30 seconds.")
+                    raise TimeoutError(f"RPC service manager did not start within 30 seconds on port {manager_port}.")
                 time.sleep(0.1)
 
     try:
@@ -119,7 +142,7 @@ def rpc_server():
 def rpc_settings(monkeypatch):
     monkeypatch.setattr(settings, "grpc_local", False)
     monkeypatch.setattr(settings, "grpc_secure_mode", True)
-    monkeypatch.setattr(settings, "remote_rpc_service_manager_port", PORT_SERVER_MANAGER)
+    monkeypatch.setattr(settings, "remote_rpc_service_manager_port", _find_free_port_in_rpc_range())
     monkeypatch.setattr(settings, "remote_rpc_session", None)
     monkeypatch.setattr(settings, "remote_rpc_session_temp_folder", settings.remote_rpc_session_temp_folder)
     monkeypatch.setattr(settings, "aedt_version", settings.aedt_version)
