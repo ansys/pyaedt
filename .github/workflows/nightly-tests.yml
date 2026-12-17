@@ -155,7 +155,7 @@ jobs:
     name: Test solvers (linux)
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project
@@ -241,7 +241,7 @@ jobs:
     name: Test general (linux)
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project
@@ -329,7 +329,7 @@ jobs:
     name: Test visualization (linux)
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
       MPLBACKEND: 'Agg'
     steps:
@@ -415,7 +415,7 @@ jobs:
     name: Test icepak (linux)
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project
@@ -500,7 +500,7 @@ jobs:
     name: Test layout (linux)
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project
@@ -586,7 +586,7 @@ jobs:
     name: Test extensions (linux)
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project
