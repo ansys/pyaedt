@@ -2401,6 +2401,45 @@ class Desktop(PyAedtBase):
         """
         self.odesktop.EnableAutoSave(False)
 
+    @property
+    def autosave_enabled(self) -> bool:
+        """Whether autosave is enabled.
+
+        Returns
+        -------
+        bool
+            ``True`` when autosave is enabled, ``False`` otherwise.
+
+        Examples
+        --------
+        >>> import ansys.aedt.core
+        >>> desktop = ansys.aedt.core.Desktop("2026.1")
+        PyAEDT INFO: pyaedt v...
+        PyAEDT INFO: Python version ...
+        >>> desktop.autosave_enabled  # doctest: +SKIP
+
+        """
+        return self.odesktop.GetRegistryInt("Desktop/Settings/ProjectOptions/DoAutoSave") == 1
+
+    @property
+    def autosave_interval(self) -> int:
+        """Number of edits between autosaves.
+
+        Returns
+        -------
+        int
+
+        Examples
+        --------
+        >>> import ansys.aedt.core
+        >>> desktop = ansys.aedt.core.Desktop("2026.1")
+        PyAEDT INFO: pyaedt v...
+        PyAEDT INFO: Python version ...
+        >>> desktop.autosave_interval  # doctest: +SKIP
+
+        """
+        return self.odesktop.GetRegistryInt("Desktop/Settings/ProjectOptions/AutoSaveInterval")
+
     def change_license_type(self, license_type: str | None = "Pool") -> bool:  # pragma: no cover
         """Change the license type.
 
