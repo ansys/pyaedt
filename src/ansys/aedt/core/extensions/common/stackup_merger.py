@@ -43,13 +43,16 @@ import copy
 from dataclasses import dataclass
 from dataclasses import field
 import os
-import subprocess
+import subprocess  # nosec
 import tempfile
 import tkinter
 from tkinter import filedialog
 from tkinter import messagebox
 from tkinter import ttk
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # nosec
+
+from defusedxml.ElementTree import DefusedXMLParser
+from defusedxml.ElementTree import parse as defused_parse
 
 from ansys.aedt.core.extensions.misc import ExtensionCommonData
 from ansys.aedt.core.extensions.misc import ExtensionProjectCommon
@@ -213,8 +216,8 @@ class Stackup:
     # ------------------------------------------------------------------ parsing
     @classmethod
     def load(cls, path: str) -> "Stackup":
-        parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
-        tree = ET.parse(path, parser)
+        parser = DefusedXMLParser(target=ET.TreeBuilder(insert_comments=True))
+        tree = defused_parse(path, parser=parser)
         return cls(tree.getroot(), path)
 
     @staticmethod
@@ -997,11 +1000,12 @@ def find_anstranslator() -> str:
     roots = [os.environ[k] for k in sorted((k for k in os.environ if k.startswith("ANSYSEM_ROOT")), reverse=True)]
     try:
         from ansys.aedt.core.internal.aedt_versions import aedt_versions
-
-        found = dict(aedt_versions.installed_versions)
-        roots += [found[v] for v in sorted(found, reverse=True) if not v.endswith(("AWP", "CL"))]
-    except Exception:  # pragma: no cover - depends on the pyaedt layout
-        pass
+    except ImportError:  # pragma: no cover
+        # Optional import, fallback to environment variables and default install path.
+        found = {}
+    else:
+        found = dict(getattr(aedt_versions, "installed_versions", {}))
+    roots += [found[v] for v in sorted(found, reverse=True) if not v.endswith(("AWP", "CL"))]
     roots.append(DEFAULT_AEDT_INSTALL)
     for root in roots:
         exe = os.path.join(root, exe_name)
@@ -1027,7 +1031,7 @@ def convert_tech_to_xml(tech_path: str, log=None, layer_map: str = "", layer_fil
     if log:
         log("Running: {}".format(" ".join('"{}"'.format(c) if " " in c else c for c in cmd)))
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-    proc = subprocess.run(cmd, capture_output=True, text=True, creationflags=flags)
+    proc = subprocess.run(cmd, capture_output=True, text=True, creationflags=flags)  # nosec
     if proc.returncode != 0 or not os.path.isfile(out_xml):
         raise MergeError(
             "anstranslator failed (exit code {}) converting:\n{}\n\n{}".format(
