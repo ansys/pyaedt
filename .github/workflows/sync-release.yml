@@ -433,7 +433,7 @@ jobs:
 
   system-tests-solvers-linux:
     name: Test solvers (linux)
-    if: false
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
     needs: [integration-tests]
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
@@ -525,7 +525,7 @@ jobs:
 
   system-tests-general-linux:
     name: Test general (linux)
-    if: false
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
     needs: [integration-tests]
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
@@ -620,7 +620,7 @@ jobs:
 
   system-tests-visualization-linux:
     name: Test visualization (linux)
-    if: false
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
     needs: [integration-tests]
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
@@ -713,7 +713,7 @@ jobs:
 
   system-tests-icepak-linux:
     name: Test icepak (linux)
-    if: false
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
     needs: [integration-tests]
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
@@ -804,7 +804,7 @@ jobs:
 
   system-tests-layout-linux:
     name: Test layout (linux)
-    if: false
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
     needs: [integration-tests]
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:
@@ -896,7 +896,7 @@ jobs:
 
   system-tests-extensions-linux:
     name: Test extensions (linux)
-    if: false
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
     needs: [integration-tests]
     runs-on: [ self-hosted, Linux, pyaedt ]
     env:

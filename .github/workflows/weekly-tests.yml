@@ -144,7 +144,6 @@ jobs:
 
   system-tests-solvers-linux:
     name: Test solvers (linux)
-    if: false
     runs-on: [ self-hosted, Linux, pyaedt ]
     permissions:
       actions: write # Needed to delete cache
@@ -239,7 +238,6 @@ jobs:
 
   system-tests-general-linux:
     name: Test general (linux)
-    if: false
     runs-on: [ self-hosted, Linux, pyaedt ]
     permissions:
       actions: write # Needed to delete cache
@@ -336,7 +334,6 @@ jobs:
 
   system-tests-visualization-linux:
     name: Test visualization (linux)
-    if: false
     runs-on: [ self-hosted, Linux, pyaedt ]
     permissions:
       actions: write # Needed to delete cache
@@ -431,7 +428,6 @@ jobs:
 
   system-tests-icepak-linux:
     name: Test icepak (linux)
-    if: false
     runs-on: [ self-hosted, Linux, pyaedt ]
     permissions:
       actions: write # Needed to delete cache
@@ -525,7 +521,6 @@ jobs:
 
   system-tests-layout-linux:
     name: Test layout (linux)
-    if: false
     runs-on: [ self-hosted, Linux, pyaedt ]
     permissions:
       actions: write # Needed to delete cache
@@ -601,7 +596,6 @@ jobs:
 
   system-tests-extensions-linux:
     name: Test extensions (linux)
-    if: false
     runs-on: [ self-hosted, Linux, pyaedt ]
     permissions:
       contents: write # Needed to save cache
