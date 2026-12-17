@@ -33,7 +33,6 @@ import pytest
 from ansys.aedt.core import settings
 from ansys.aedt.core.common_rpc import create_session
 from ansys.aedt.core.common_rpc import pyaedt_service_manager
-from ansys.aedt.core.desktop import _find_free_port
 from ansys.aedt.core.generic.general_methods import active_sessions
 from ansys.aedt.core.hfss import Hfss
 from tests.conftest import DESKTOP_VERSION
@@ -48,7 +47,25 @@ GRPC_CONNECTION_TIMEOUT = 30
 # os.environ["PYAEDT_USE_PRE_GRPC_ARGS"] = "True"
 
 SERVER_HOST = "127.0.0.1"
-PORT_SERVER_MANAGER = _find_free_port()
+
+
+def _find_free_port_in_rpc_range(excluded_ports: set[int] | None = None) -> int:
+    """Find a free TCP port in the RPyC service range used by ``check_port``."""
+    excluded_ports = excluded_ports or set()
+    for port in range(18000, 30000):
+        if port in excluded_ports:
+            continue
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                sock.bind((SERVER_HOST, port))
+            except OSError:
+                continue
+        return port
+    raise RuntimeError("Unable to find a free port in the RPC range [18000, 29999].")
+
+
+PORT_SERVER_MANAGER = _find_free_port_in_rpc_range()
 
 
 def find_client_and_aedt_ports():
@@ -56,11 +73,9 @@ def find_client_and_aedt_ports():
 
     These ports should not conflict with the server manager port.
     """
-    while True:
-        port_client = _find_free_port()
-        port_aedt = _find_free_port()
-        if len({PORT_SERVER_MANAGER, port_client, port_aedt}) == 3:
-            return port_client, port_aedt
+    port_client = _find_free_port_in_rpc_range({PORT_SERVER_MANAGER})
+    port_aedt = _find_free_port_in_rpc_range({PORT_SERVER_MANAGER, port_client})
+    return port_client, port_aedt
 
 
 @pytest.fixture
