@@ -2156,7 +2156,7 @@ class Desktop(PyAedtBase):
                 if k == pid:
                     if settings.use_multi_desktop:
                         d.grpc_plugin.recreate_application(True)
-                    d.grpc_plugin.Release()
+                    d.grpc_plugin.Release(own_handles_only=settings.release_own_handles_only)
                     return True
         elif not inside_desktop_ironpython_console:  # pragma: no cover
             try:
@@ -2902,7 +2902,8 @@ class Desktop(PyAedtBase):
         # run it after the settings.non_graphical is set
         self.pyaedt_version = __version__
         self.aedt_version_id = self.odesktop.GetVersion()[0:6]
-        self.odesktop.RestoreWindow()
+        if settings.restore_window_on_init:
+            self.odesktop.RestoreWindow()
         self.aedt_install_dir = self.odesktop.GetExeDir()
 
     def __check_version(self, specified_version, student_version):
@@ -3411,8 +3412,14 @@ class Desktop(PyAedtBase):
                 # which can cause conflicts and timeouts.
                 lock_file = self._on_ci_generate_lock_file()
 
-            # Validate port availability/compatibility
-            self._validate_port()
+            if settings.grpc_local:
+                # Validate port availability/compatibility
+                self._validate_port()
+            else:
+                # In remote mode, PyAEDT can not open a new AEDT instance, so it will always connect to an existing one.
+                self.new_desktop = False
+                if not self.port:
+                    raise ValueError("In remote mode, a port must be specified.")
 
             is_launched = True
             # Launch new AEDT instance if needed

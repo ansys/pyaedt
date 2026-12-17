@@ -744,6 +744,13 @@ def test_edit_y_axis_scaling(aedt_app) -> None:
     )
 
 
+def test_edit_y_axis_scaling_zero_limit(aedt_app) -> None:
+    report = aedt_app.post.create_report("dB(S(1,1))")
+    assert report.edit_y_axis_scaling(min_scale=-80, max_scale=0)
+    prop_server = f"{report.plot_name}:AxisY1"
+    assert float(aedt_app.post.oreportsetup.GetPropertyValue("Scaling", prop_server, "Max")) == 0.0
+
+
 def test_edit_legend(aedt_app) -> None:
     report = aedt_app.post.create_report("dB(S(1,1))")
     assert report.edit_legend(

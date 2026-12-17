@@ -60,6 +60,7 @@ from ansys.aedt.core.modules.boundary.maxwell_boundary import SourceMagnetostati
 from tests import TESTS_GENERAL_PATH
 from tests.conftest import DESKTOP_VERSION
 from tests.conftest import NON_GRAPHICAL
+from tests.conftest import edb_ignore_logger_warn
 
 TEST_SUBFOLDER = "TMaxwell"
 
@@ -1214,6 +1215,7 @@ def test_layout_force(layout_comp) -> None:
 
 
 @pytest.mark.skipif(is_linux, reason="EDB object is not loaded.")
+@edb_ignore_logger_warn
 def test_layout_harmonic(layout_comp) -> None:
     comp = layout_comp.modeler.user_defined_components["LC1_1"]
     layers = list(comp.layout_component.layers.keys())

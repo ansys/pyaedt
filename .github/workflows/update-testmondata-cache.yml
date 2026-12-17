@@ -34,7 +34,8 @@ env:
   TESTMON_CACHE_KEY_LAYOUT_LINUX: 'testmondata-layout-linux'
   TESTMON_CACHE_KEY_FILTER_WIN: 'testmondata-filter-win'
   TESTMON_CACHE_KEY_EMIT_WIN: 'testmondata-emit-win'
-  TESTS_VERSION: '3.13'
+  # NOTE: Exact patch version required, testmon re-runs all tests if it differs from the cache
+  TESTS_VERSION: '3.13.17'
 
 jobs:
   # ------------------------------------------------------------------
