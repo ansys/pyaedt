@@ -5,9 +5,7 @@ Client-server
 You can launch PyAEDT on a remote machine if these conditions are met:
 
 - AEDT and PyAEDT is installed on client and server machines.
-- The same Python version is used on the client and server machines. (CPython 3.10+
-  is embedded in the AEDT installation.)
-
+- The same Python version is used on the client and server machines.
 
 gRPC connections
 ~~~~~~~~~~~~~~~~
@@ -93,7 +91,7 @@ Version and service pack requirements
      only insecure mode is available.
    - To check your service pack version, look at the ``builddate.txt`` file in your
      Ansys installation directory.
-   - For Ansys 2025 R2 Student and earlier, only insecure mode is available, see the :ref:`pre service pack <_pre_service_pack_compatibility>` section
+   - For Ansys 2025 R2 Student and earlier, only insecure mode is available, see the :ref:`pre-service-pack compatibility <_pre_service_pack_compatibility>` section
 
 Default configuration
 ---------------------
@@ -284,7 +282,7 @@ On a CPython server run the ``pyaedt_service_manager`` service that listens on p
 for incoming requests of connections from clients. The port is configurable.
 Requirements:
 
-- Python 3.10+ Virtual Environment.
+- Python 3.12+ Virtual Environment.
 - pyaedt > 0.6.0
 
 On Linux, in addition to the preceding requirements, these environments are needed:
@@ -331,4 +329,3 @@ The client can be used also to upload or download files from the server.
 
     cl1.filemanager.upload(local_path, remote_path)
     file_content = cl1.open_file(remote_file)
-

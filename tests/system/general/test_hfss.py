@@ -132,6 +132,36 @@ def test_create_primitive(aedt_app) -> None:
     assert aedt_app.modeler.subtract(outer_1, inner_1, keep_originals=True)
 
 
+def test_batch_update_defers_cleanup(aedt_app, monkeypatch) -> None:
+    """Test multiple subtract operations are cleaned up once after the batch."""
+    modeler = aedt_app.modeler
+    target = modeler.create_box([0, 0, 0], [10, 10, 10], name="batch_target")
+    cutters = [
+        modeler.create_cylinder(Axis.Z, [x, 5, -1], 1, 12, name=f"batch_cutter_{index}")
+        for index, x in enumerate([3, 7])
+    ]
+    cutter_names = [cutter.name for cutter in cutters]
+    cleanup_calls = 0
+    cleanup_objects_now = modeler._cleanup_objects_now
+
+    def count_cleanup_objects_now():
+        nonlocal cleanup_calls
+        cleanup_calls += 1
+        cleanup_objects_now()
+
+    monkeypatch.setattr(modeler, "_cleanup_objects_now", count_cleanup_objects_now)
+
+    with modeler.batch_geometry_operations():
+        for cutter_name in cutter_names:
+            assert modeler.subtract(target.name, cutter_name, keep_originals=False)
+        assert cleanup_calls == 0
+
+    assert cleanup_calls == 1
+    object_names = set(modeler.object_names)
+    assert target.name in object_names
+    assert not set(cutter_names) & object_names
+
+
 def test_assign_material(aedt_app) -> None:
     udp = aedt_app.modeler.Position(0, 0, 0)
     coax_length = 80
@@ -2584,3 +2614,26 @@ def test_create_qfactor_report(aedt_app, test_tmp_dir) -> None:
     aedt_app.solution_type = "Modal"
     with pytest.raises(AEDTRuntimeError):
         aedt_app.create_q_factor_report(modes=[1, 3])
+
+
+def test_assign_fresnel(aedt_app, test_tmp_dir):
+    file_format = TESTS_GENERAL_PATH / "example_models" / TEST_SUBFOLDER / "fresnel_coefficients.rttbl"
+    file = shutil.copy2(file_format, test_tmp_dir / "fresnel_coefficients.rttbl")
+
+    aedt_app.solution_type = "SBR+"
+
+    b = aedt_app.modeler.create_box([0, 0, 0], [10, 10, 10])
+    c = aedt_app.modeler.create_rectangle(orientation=1, origin=[0, 20, 0], sizes=[10, 20])
+
+    bound1 = aedt_app.assign_fresnel(assignment=b)
+    assert bound1.properties["Fresnel Boundary Type"] == "Perfect Absorber"
+
+    bound2 = aedt_app.assign_fresnel(assignment=[b.name, b.faces[0], c.id], input_file=file, name="pyaedt_fresnel")
+
+    assert "R/T Table Path" in bound2.properties
+    # Not existing assignment
+    with pytest.raises(AEDTRuntimeError):
+        aedt_app.assign_fresnel(["invented"])
+    # Not existing file
+    with pytest.raises(ValueError):
+        aedt_app.assign_fresnel(assignment=b, input_file="invented.rttbl")

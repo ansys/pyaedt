@@ -25,7 +25,9 @@
 from __future__ import annotations
 
 import copy
+import itertools
 import os
+import re
 from typing import TYPE_CHECKING
 
 from ansys.aedt.core.base import PyAedtBase
@@ -1332,6 +1334,19 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
                             else:
                                 variations[key] = v
                             k += 2
+                    # Far field traces do not expose the fixed sweeps in ``Families``, but they are part
+                    # of the curve name, for example ``Phi='0deg' Theta='0deg' [Curve1]``.
+                    # Project variables (``$name='value'``) are also part of the curve name and are not sweeps.
+                    if self.report_category == "Far Fields":
+                        curve_families = tr.aedt_name.rpartition(tr._name)[2]
+                        for key, val in re.findall(r"(?<![\w$])(\w+)='([^']*)'", curve_families):
+                            if key == tr.properties["Primary Sweep"] or key == tr.properties.get(
+                                "Secondary Sweep", None
+                            ):
+                                continue
+                            values = variations.setdefault(key, [])
+                            if val not in values:
+                                values.append(val)
                     variations[tr.properties["Primary Sweep"]] = ["All"]
                     if tr.properties.get("Secondary Sweep", None):
                         variations[tr.properties["Secondary Sweep"]] = ["All"]
@@ -1764,6 +1779,7 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
 
     @pyaedt_function_handler()
     def _export_context(self, output_dict):
+        from ansys.aedt.core.visualization.report.eye import AMIConturEyeDiagram
         from ansys.aedt.core.visualization.report.eye import AMIEyeDiagram
         from ansys.aedt.core.visualization.report.eye import EyeDiagram
         from ansys.aedt.core.visualization.report.field import AntennaParameters
@@ -1825,6 +1841,9 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
                 output_dict["context"]["thinning"] = self.thinning
                 output_dict["context"]["dy_dx_tolerance"] = self.dy_dx_tolerance
                 output_dict["context"]["thinning_points"] = self.thinning_points
+        elif isinstance(self, AMIConturEyeDiagram):
+            output_dict["quantity_type"] = self.quantity_type
+            output_dict["error_rate"] = self.error_rate
 
     @pyaedt_function_handler()
     def _export_expressions(self, output_dict):
@@ -2101,6 +2120,68 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
         if self.primary_sweep:
             solution_data.primary_sweep = self.primary_sweep
         return solution_data
+
+    @pyaedt_function_handler()
+    def get_expression_data_all_curves(
+        self,
+        expression: str = None,
+        formula: str = "real",
+        convert_to_si: bool = False,
+        use_quantity: bool = False,
+    ) -> list[dict] | bool:
+        """Get the data of an expression for all the curves of the report.
+
+        A curve is identified by one combination of values of the sweeps of the report
+        that are not the primary sweep. For example, a report versus ``Freq`` with
+        ``Theta`` set to ``-41deg, 0deg, 64deg`` has three curves.
+
+        Parameters
+        ----------
+        expression : str, optional
+            Name of the expression. The default is ``None``, in which case the first expression
+            of the report is used.
+        formula : str, optional
+            Data type to be retrieved. Default is ``real``. See
+            :meth:`ansys.aedt.core.visualization.post.solution_data.SolutionData.get_expression_data`
+            for the available options.
+        convert_to_si : bool, optional
+            Whether to convert the data to the SI unit system.
+            The default is ``False``.
+        use_quantity : bool, optional
+            Whether to output data in ``Quantity`` format or not.
+            The default is ``False``.
+
+        Returns
+        -------
+        list of dict or bool
+            One dictionary per curve with the keys ``"variation"`` (dictionary with the value of each
+            non-primary sweep), ``"x"`` and ``"y"``. ``False`` if the solution data is not available.
+
+        Examples
+        --------
+        >>> from ansys.aedt.core import Hfss
+        >>> hfss = Hfss()
+        >>> report = hfss.post.plots[0]
+        >>> curves = report.get_expression_data_all_curves(formula="real")
+        >>> curves[0]["variation"], curves[0]["x"], curves[0]["y"]
+
+        """
+        solution_data = self.get_solution_data()
+        if not solution_data:
+            return False
+        names = [name for name in solution_data.intrinsics if name != solution_data.primary_sweep]
+        curves = []
+        for combination in itertools.product(*[solution_data.intrinsics[name] for name in names]):
+            for name, value in zip(names, combination):
+                solution_data.active_intrinsic[name] = value
+            x_axis, y_axis = solution_data.get_expression_data(
+                expression, formula=formula, convert_to_si=convert_to_si, use_quantity=use_quantity
+            )
+            if y_axis is None or len(y_axis) == 0:
+                continue
+            variation = {name: float(value) for name, value in zip(names, combination)}
+            curves.append({"variation": variation, "x": x_axis, "y": y_axis})
+        return curves
 
     @pyaedt_function_handler()
     def add_limit_line_from_points(
@@ -2493,8 +2574,8 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
     def edit_x_axis_scaling(
         self,
         linear_scaling: bool = True,
-        min_scale: str = None,
-        max_scale: str = None,
+        min_scale: str | float | None = None,
+        max_scale: str | float | None = None,
         minor_tick_divs: int = 5,
         min_spacing: str = None,
         units: str = None,
@@ -2506,9 +2587,9 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
         linear_scaling : bool, optional
             Whether to use the linear scale. The default is ``True``.
             When ``False``, the log scale is used.
-        min_scale : str, optional
+        min_scale : str or float, optional
             Minimum scale value with units. The default is ``None``.
-        max_scale : str, optional
+        max_scale : str or float, optional
             Maximum scale value with units. The default is ``None``.
         minor_tick_divs : int, optional
             Minor tick division. The default is ``5``.
@@ -2533,10 +2614,10 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
             props = ["NAME:ChangedProps", ["NAME:Axis Scaling", "Value:=", "Linear"]]
         else:
             props = ["NAME:ChangedProps", ["NAME:Axis Scaling", "Value:=", "Log"]]
-        if min_scale:
-            props.append(["NAME:Min", "Value:=", min_scale])
-        if max_scale:
-            props.append(["NAME:Max", "Value:=", max_scale])
+        if min_scale is not None:
+            props.append(["NAME:Min", "Value:=", str(min_scale)])
+        if max_scale is not None:
+            props.append(["NAME:Max", "Value:=", str(max_scale)])
         if minor_tick_divs and linear_scaling:
             props.append(["NAME:Minor Tick Divs", "Value:=", str(minor_tick_divs)])
         if min_spacing:
@@ -2733,8 +2814,8 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
         self,
         name: str = "Y1",
         linear_scaling: bool = True,
-        min_scale: str = None,
-        max_scale: str = None,
+        min_scale: str | float | None = None,
+        max_scale: str | float | None = None,
         minor_tick_divs: int = 5,
         min_spacing: str = None,
         units: str = None,
@@ -2748,9 +2829,9 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
         linear_scaling : bool, optional
             Whether to use the linear scale. The default is ``True``.
             When ``False``, the log scale is used.
-        min_scale : str, optional
+        min_scale : str or float, optional
             Minimum scale value with units. The default is ``None``.
-        max_scale : str, optional
+        max_scale : str or float, optional
             Maximum scale value with units. The default is ``None``.
         minor_tick_divs : int, optional
             Minor tick division. The default is ``5``.
@@ -2775,10 +2856,10 @@ class CommonReport(BinaryTreeNode, PyAedtBase):
             props = ["NAME:ChangedProps", ["NAME:Axis Scaling", "Value:=", "Linear"]]
         else:
             props = ["NAME:ChangedProps", ["NAME:Axis Scaling", "Value:=", "Log"]]
-        if min_scale:
-            props.append(["NAME:Min", "Value:=", min_scale])
-        if max_scale:
-            props.append(["NAME:Max", "Value:=", max_scale])
+        if min_scale is not None:
+            props.append(["NAME:Min", "Value:=", str(min_scale)])
+        if max_scale is not None:
+            props.append(["NAME:Max", "Value:=", str(max_scale)])
         if minor_tick_divs and linear_scaling:
             props.append(["NAME:Minor Tick Divs", "Value:=", str(minor_tick_divs)])
         if min_spacing:

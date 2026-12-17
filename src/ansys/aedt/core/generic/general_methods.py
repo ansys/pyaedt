@@ -62,9 +62,15 @@ from ansys.aedt.core.base import PyAedtBase
 from ansys.aedt.core.generic.numbers_utils import _units_assignment
 from ansys.aedt.core.generic.numbers_utils import is_number
 from ansys.aedt.core.generic.settings import settings
+from ansys.aedt.core.internal.checks import deprecated_doc
 from ansys.aedt.core.internal.errors import AEDTRuntimeError
 from ansys.aedt.core.internal.errors import GrpcApiError
 from ansys.aedt.core.internal.errors import MethodNotSupportedError
+
+if sys.version_info >= (3, 13):
+    from warnings import deprecated
+else:
+    from typing_extensions import deprecated
 
 # _F: a callable type variable used when the decorator returns the function unchanged.
 _F = TypeVar("_F", bound=Callable[..., Any])
@@ -86,6 +92,9 @@ is_macos = system == "Darwin"
 
 inside_desktop_ironpython_console = True if "4.0.30319.42000" in sys.version else False
 """Value for inside desktop ironpython console."""
+
+_MIN_FAST_PSUTIL_VERSION = (6, 1, 0)
+"""Minimum psutil version with fast process listing for non-admin Windows users (psutil issue 2366)."""
 
 inclusion_list = [
     "CreateVia",
@@ -240,9 +249,9 @@ def raise_exception_or_return_false(e):
 
 def _function_handler_wrapper(user_function: Callable[_P, _R], **deprecated_kwargs) -> Callable[_P, _R]:
     """Wrap a function with error handling, logging, and deprecated-argument support."""
+    function_name = getattr(user_function, "__name__", str(user_function))
 
     def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
-        function_name = getattr(user_function, "__name__", str(user_function))
         if deprecated_kwargs and kwargs:
             deprecate_kwargs(function_name, kwargs, deprecated_kwargs)
         try:
@@ -299,7 +308,7 @@ def deprecate_kwargs(func_name, kwargs, aliases):
             kwargs[new] = kwargs.pop(alias)
 
 
-def deprecate_argument(
+def deprecate_argument_old(
     arg_name: str, version: str | None = None, message: str | None = None, removed: bool = False
 ) -> Callable:
     """Decorator to deprecate a specific argument (positional or keyword) in a function.
@@ -318,8 +327,8 @@ def deprecate_argument(
 
     Examples
     --------
-    >>> from ansys.aedt.core.generic.general_methods import deprecate_argument
-    >>> @deprecate_argument("old_arg", version="1.0")
+    >>> from ansys.aedt.core.generic.general_methods import deprecate_argument_old
+    >>> @deprecate_argument_old("old_arg", version="1.0")
     ... def my_function(new_arg=None, old_arg=None):
     ...     return new_arg if new_arg is not None else old_arg
     >>> my_function(old_arg=1)
@@ -333,7 +342,6 @@ def deprecate_argument(
             sig = inspect.signature(func)
             try:
                 bound_args = sig.bind_partial(*args, **kwargs)
-                bound_args.apply_defaults()
             except TypeError:
                 # In case of incomplete binding (e.g. missing required args), skip
                 return func(*args, **kwargs)
@@ -352,12 +360,89 @@ def deprecate_argument(
 
             return func(*args, **kwargs)
 
-        return wrapper  # ty: ignore[invalid-return-type]
+        return wrapper  # ty: ignore[invalid-explicit-return]
 
     return decorator
 
 
-def deprecated_property(reason: str | None = None, version: str | None = None) -> Callable:
+def deprecate_argument(
+    old_name: str,
+    new_name: str,
+    version: str | None = None,
+    message: str | None = None,
+    removed: bool = False,
+) -> Callable:
+    """Decorator to rename an argument, keeping the old keyword working with a warning.
+
+    The decorated function must only define ``new_name``, in the same position the old
+    argument had. Positional calls keep working unchanged. When the caller passes ``old_name``
+    as keyword, the value is forwarded to ``new_name``. The decorator can be stacked to rename
+    more than one argument.
+
+    Parameters
+    ----------
+    old_name : str
+        Deprecated argument name.
+    new_name : str
+        Name of the argument replacing ``old_name``.
+    version : str, optional
+        Version in which the old argument will be (or was) removed.
+    message : str, optional
+        Custom deprecation message.
+    removed : bool, optional
+        If ``True``, using ``old_name`` raises a ``TypeError``.
+        If ``False``, a ``DeprecationWarning`` is issued. The default is ``False``.
+
+    Raises
+    ------
+    TypeError
+        If both ``old_name`` and ``new_name`` are passed, or if ``old_name`` is used with ``removed=True``.
+
+    Examples
+    --------
+    >>> from ansys.aedt.core.generic.general_methods import deprecate_argument
+    >>> @deprecate_argument("old_a", "new_a", version="1.0")
+    ... @deprecate_argument("old_b", "new_b")
+    ... def my_function(new_a=0, new_b=0):
+    ...     return new_a, new_b
+    >>> my_function(old_a=1, old_b=2)
+    (1, 2)
+
+    """
+
+    def decorator(func: _F) -> _F:
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            if old_name in kwargs:
+                if new_name in kwargs:
+                    func_name = getattr(func, "__name__", str(func))
+                    raise TypeError(
+                        f"{func_name}() received both '{old_name}' and '{new_name}' as arguments. "
+                        f"'{old_name}' is deprecated, use '{new_name}' instead."
+                    )
+                msg_version = f" in version {version}" if version else ""
+                if removed:
+                    raise TypeError(
+                        message or f"Argument '{old_name}' was removed{msg_version}. Use '{new_name}' instead."
+                    )
+                warnings.warn(
+                    message
+                    or f"Argument '{old_name}' is deprecated and will be removed{msg_version}. "
+                    f"Use '{new_name}' instead.",
+                    DeprecationWarning,
+                    stacklevel=2,
+                )
+                kwargs[new_name] = kwargs.pop(old_name)
+            return func(*args, **kwargs)
+
+        return wrapper  # ty: ignore[invalid-explicit-return]
+
+    return decorator
+
+
+@deprecated_doc()
+@deprecated("Use `@deprecated` (PEP 702) and `@deprecated_doc` from `ansys.aedt.core.internal.checks` instead.")
+def deprecated_property(reason: str | None = None, version: str | None = None) -> Callable[[_F], _F]:
     """Decorator to deprecate a property getter, setter, or deleter.
 
     Must be applied under ``@property`` (or ``@x.setter``/``@x.deleter``), not above it, so that
@@ -396,7 +481,7 @@ def deprecated_property(reason: str | None = None, version: str | None = None) -
         wrapper.__doc__ = func.__doc__ or ""
         if version or reason:
             wrapper.__doc__ += f"\n\n.. deprecated:: {version or ''}\n   {reason or ''}"
-        return wrapper  # ty: ignore[invalid-return-type]
+        return wrapper  # ty: ignore[invalid-explicit-return]
 
     return decorator
 
@@ -1004,6 +1089,28 @@ def _run_ss() -> dict[int, int]:
 def _get_pids_by_name_windows(image_name: str) -> list[int]:
     """Get a list of process IDs (PIDs) for a given executable name on Windows.
 
+    This function uses ``psutil``, or the Windows 'tasklist' command with ``psutil`` older than 6.1.0.
+
+    Parameters
+    ----------
+    image_name : str
+        Process name to search for, for example 'ansysedt.exe' or 'ansysedtsv.exe'.
+
+    Returns
+    -------
+    list[int]
+        List of process IDs matching the given process name.
+
+    """
+    if psutil.version_info < _MIN_FAST_PSUTIL_VERSION:
+        return _get_pids_by_name_windows_tasklist(image_name)
+
+    return [p.pid for p in psutil.process_iter(["name"]) if (p.info.get("name") or "").lower() == image_name]
+
+
+def _get_pids_by_name_windows_tasklist(image_name: str) -> list[int]:
+    """Get a list of process IDs (PIDs) for a given executable name on Windows.
+
     This function uses the Windows 'tasklist' command to query running processes.
 
     Parameters
@@ -1019,8 +1126,8 @@ def _get_pids_by_name_windows(image_name: str) -> list[int]:
 
     Examples
     --------
-    >>> from ansys.aedt.core.generic.general_methods import _get_pids_by_name_windows
-    >>> _get_pids_by_name_windows("ansysedt.exe")
+    >>> from ansys.aedt.core.generic.general_methods import _get_pids_by_name_windows_tasklist
+    >>> _get_pids_by_name_windows_tasklist("ansysedt.exe")
     [12345, 67890]
 
     """
@@ -1042,6 +1149,9 @@ def _get_pids_by_name_windows(image_name: str) -> list[int]:
         shell=False,
         encoding="mbcs",
         check=False,
+        # GUI hosts such as the STK plugin have no console, so inheriting their invalid
+        # stdin handle makes DuplicateHandle fail with "[WinError 6] The handle is invalid".
+        stdin=subprocess.DEVNULL,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )  # nosec
 
@@ -1094,7 +1204,7 @@ def _get_target_processes(target_name: list[str]) -> list[tuple[int, list[str] |
     Notes
     -----
     - On Linux: Uses `pgrep` and reads `/proc/{pid}/cmdline`
-    - On Windows: Uses tasklist to query process information.
+    - On Windows: Uses psutil (or tasklist with psutil < 6.1.0) to query process information.
 
     Examples
     --------

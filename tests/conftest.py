@@ -29,12 +29,14 @@ import inspect
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import sys
 import tempfile
 from unittest.mock import MagicMock
 
 import pytest
+from requests.exceptions import HTTPError
 
 from ansys.aedt.core import Desktop
 from ansys.aedt.core.aedt_logger import pyaedt_logger
@@ -43,11 +45,20 @@ from ansys.aedt.core.generic.settings import settings
 from ansys.aedt.core.hfss import Hfss
 from tests import TESTS_PATH
 
+# NOTE: OSMnx is optional and may not be installed in all environments.
+# When unavailable, the OSMnx HTTP error filter is disabled by the None fallback.
+try:
+    from osmnx._errors import ResponseStatusCodeError
+except ImportError:
+    ResponseStatusCodeError = None
+
 # ================================
 # Category prefixes
 # ================================
 REPO_ROOT = TESTS_PATH.parent
 UNIT_TEST_PREFIX = "tests/unit"
+UNIT_EXTENSIONS_TEST_PREFIX = "tests/unit/extensions"
+DOWNLOADS_TEST_PREFIX = "tests/unit/test_downloads.py"
 INTEGRATION_TEST_PREFIX = "tests/integration"
 SYSTEM_TEST_PREFIX = "tests/system"
 SYSTEM_SOLVERS_TEST_PREFIX = "tests/system/solvers"
@@ -64,7 +75,7 @@ EMIT_TEST_PREFIX = "tests/system/emit"
 # ================================
 
 DEFAULT_CONFIG = {
-    "desktopVersion": "2026.1",
+    "desktopVersion": "2027.1",
     "NonGraphical": True,
     "NewThread": True,
     "use_grpc": True,
@@ -113,6 +124,18 @@ edb_xfail = pytest.mark.xfail(
     condition=os.environ.get("PYAEDT_EDB_XFAIL") == "1",
     reason="PyEDB tests are unstable",
 )
+
+# NOTE: Before 26R1 SP2, EDB_RPC_Server lacks shared-memory IPC, so ansys-edb-core falls back to gRPC and
+# calls the deprecated ``Logger.warn``. With ``-W error::DeprecationWarning`` this makes PyEDB retry forever.
+# Remove marker below once ansys-edb-core uses ``Logger.warning`` or 26R1 SP2 or later version of AEDT is used.
+edb_ignore_logger_warn = pytest.mark.filterwarnings("ignore:The 'warn' method is deprecated:DeprecationWarning")
+
+# NOTE: On Linux, the same gRPC fallback makes ansys-edb-core create a Unix domain socket channel through
+# ``ansys.tools.common.cyberchannel.create_channel`` with the deprecated ``uds_fullpath`` argument (renamed
+# ``uds_full_path``). With ``-W error::DeprecationWarning`` this also makes PyEDB retry forever.
+# Use together with ``edb_ignore_logger_warn``: this warning is only reached once the ``Logger.warn`` one is ignored.
+# Remove marker below once ansys-edb-core uses ``uds_full_path`` or 26R1 SP2 or later version of AEDT is used.
+edb_ignore_udsfullpath_warn = pytest.mark.filterwarnings("ignore:'uds_fullpath' is deprecated:DeprecationWarning")
 
 # Mark tests as xfail when PYAEDT_SOLVER_XFAIL=1
 solver_xfail = pytest.mark.xfail(
@@ -173,6 +196,87 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
             item.add_marker(pytest.mark.filter_solutions)
         elif item.nodeid.startswith(EMIT_TEST_PREFIX):
             item.add_marker(pytest.mark.emit)
+
+
+def _env_is_truthy(name: str) -> bool:
+    """Return True when the environment variable contains a truthy value."""
+    return os.environ.get(name, "").lower() in {"1", "true", "yes"}
+
+
+def _is_extension_test(item: pytest.Item) -> bool:
+    """Return True if the test belongs to the extensions test suite."""
+    return item.nodeid.startswith((UNIT_EXTENSIONS_TEST_PREFIX, EXTENSIONS_GENERAL_TEST_PREFIX))
+
+
+def _is_tcl_init_error(exc: BaseException) -> bool:
+    """Return True only for intermittent Tcl/Tk library discovery or load failures."""
+    if exc.__class__.__name__ != "TclError":
+        return False
+
+    return bool(
+        re.search(
+            r"Can't find a usable (init|tk)\.tcl"
+            r"|invalid command name \"tcl_findLibrary\""
+            r"|couldn't read file .+\.tcl"
+            r"|This probably means that Tcl wasn't installed properly",
+            str(exc),
+        )
+    )
+
+
+def _is_transient_osm_error(exc: BaseException) -> bool:
+    """Identify transient OSMnx HTTP errors when the optional dependency is available."""
+    if ResponseStatusCodeError is None or not isinstance(exc, ResponseStatusCodeError):
+        return False
+
+    return bool(re.match(r"^'[^']+' responded: (429|502|503|504)\b", str(exc)))
+
+
+def _is_github_example_data_rate_limit_error(exc: BaseException) -> bool:
+    """Identify GitHub API rate-limit responses for the example-data repository."""
+    if not isinstance(exc, HTTPError) or exc.response is None or exc.response.status_code != 403:
+        return False
+
+    response = exc.response
+    if not (response.url or "").startswith("https://api.github.com/repos/ansys/example-data/"):
+        return False
+
+    details = f"{exc} {response.reason} {response.text}".lower()
+    return "rate limit" in details
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    """Mark transient test-environment failures as xfail.
+
+    For downloads tests, it will mark failures due to GitHub API rate limits as skipped.
+    For other test issues like Tcl/Tk extensions and OSMnx HTTP failures, it will only
+    mark the tests if the correct environment variable are set (opt-in).
+    """
+    outcome = yield
+    report = outcome.get_result()
+
+    if not report.failed or report.when not in {"setup", "call"}:
+        return
+    if call.excinfo is None:
+        return
+
+    exc = call.excinfo.value
+
+    if (
+        sys.platform == "win32"
+        and _is_extension_test(item)
+        and _is_tcl_init_error(exc)
+        and _env_is_truthy("PYAEDT_TCL_INIT_XFAIL")
+    ):
+        report.outcome = "skipped"
+        report.wasxfail = "Intermittent tkinter Tcl/Tk discovery or load failure (Windows)"
+    elif _env_is_truthy("PYAEDT_OSM_XFAIL") and _is_transient_osm_error(exc):
+        report.outcome = "skipped"
+        report.wasxfail = f"Transient OpenStreetMap API server response failure: {exc}"
+    elif item.path == REPO_ROOT / DOWNLOADS_TEST_PREFIX and _is_github_example_data_rate_limit_error(exc):
+        report.outcome = "skipped"
+        report.wasxfail = "GitHub API rate limit exceeded while downloading example data"
 
 
 # ================================
@@ -391,6 +495,10 @@ def add_app_example(test_tmp_dir, desktop, tmp_path_factory):
             solution_type=solution_type,
         )
         app = application_cls(**args)
+        if design is None and app.design_name is None:
+            design_list = app.design_list
+            if design_list:
+                app.set_active_design(design_list[0])
 
         return app
 

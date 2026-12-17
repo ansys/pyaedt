@@ -49,15 +49,15 @@ Here an example on how to use TouchstoneData class.
     assert ts1.get_worst_curve(curve_list=ts1.get_return_loss_index(), plot=False)
 
 
-Farfield
-~~~~~~~~
+Far-field
+~~~~~~~~~
 
-PyAEDT offers sophisticated tools for advanced farfield post-processing.
+PyAEDT offers sophisticated tools for advanced far-field post-processing.
 There are two complementary classes: ``FfdSolutionDataExporter`` and ``FfdSolutionData``.
 
-- FfdSolutionDataExporter: Enables efficient export and manipulation of farfield data. It allows users to convert simulation results into a standard metadata format for further analysis, or reporting.
+- FfdSolutionDataExporter: Enables efficient export and manipulation of far-field data. It allows users to convert simulation results into a standard metadata format for further analysis, or reporting.
 
-- FfdSolutionData: Focuses on the direct access and processing of farfield solution data. It supports a comprehensive set of postprocessing operations, from visualizing radiation patterns to computing key performance metrics.
+- FfdSolutionData: Focuses on the direct access and processing of far-field solution data. It supports a comprehensive set of postprocessing operations, from visualizing radiation patterns to computing key performance metrics.
 
 
 .. currentmodule:: ansys.aedt.core.visualization.advanced.farfield_visualization
@@ -69,7 +69,7 @@ There are two complementary classes: ``FfdSolutionDataExporter`` and ``FfdSoluti
    FfdSolutionData
 
 
-This code shows how you can get the farfield data and perform some post-processing:
+This code shows how you can get the far-field data and perform some post-processing:
 
 .. code:: python
 
@@ -92,7 +92,7 @@ This code shows how you can get the farfield data and perform some post-processi
     ffdata.plot_3d(show_geometry=False)
     app.release_desktop(False, False)
 
-If you exported the farfield data previously, you can directly get the farfield data:
+If you exported the far-field data previously, you can directly get the far-field data:
 
 .. code:: python
 
@@ -110,14 +110,14 @@ The following diagram shows both classes work. You can use them independently or
 
   .. image:: ../../_static/farfield_visualization_pyaedt.png
     :width: 800
-    :alt: Farfield data with PyAEDT
+    :alt: Far-field data with PyAEDT
 
 
-If you have existing farfield data, or you want to export it manually, you can still use FfdSolutionData class.
+If you have existing far-field data, or you want to export it manually, you can still use FfdSolutionData class.
 
   .. image:: ../../_static/farfield_visualization_aedt.png
     :width: 800
-    :alt: Farfield data with AEDT
+    :alt: Far-field data with AEDT
 
 
 Monostatic RCS
@@ -211,9 +211,9 @@ FRTM processing
 PyAEDT offers sophisticated tools for FRTM post-processing.
 There are two complementary classes: ``FRTMData``, and ``FRTMPlotter``.
 
-- FRTMData: Focuses on the direct access and processing of FRTM solution data. It supports a comprehensive set of postprocessing operations, like range profile and range doppler processing.
+- ``FRTMData``: Focuses on the direct access and processing of FRTM solution data. It supports a comprehensive set of postprocessing operations, like range profile and range doppler processing.
 
-- FRTMPlotter: Focuses on the post-processing of FRTM solution data.
+- ``FRTMPlotter``: Focuses on the post-processing of FRTM solution data.
 
 
 .. currentmodule:: ansys.aedt.core.visualization.advanced.frtm_visualization
@@ -381,4 +381,3 @@ PyAEDT has additional advanced post-processing features:
     :nosignatures:
 
     nastran_to_stl
-

@@ -44,6 +44,11 @@ from types import TracebackType
 from typing import Any
 from typing import cast
 
+if sys.version_info >= (3, 13):
+    from warnings import deprecated
+else:
+    from typing_extensions import deprecated
+
 from ansys.aedt.core.aedt_logger import AedtLogger
 from ansys.aedt.core.application.aedt_objects import AedtObjects
 from ansys.aedt.core.application.design_solutions import DesignSolution
@@ -79,6 +84,7 @@ from ansys.aedt.core.generic.numbers_utils import decompose_variable_value
 from ansys.aedt.core.generic.protocols import _OProject
 from ansys.aedt.core.generic.settings import inner_project_settings
 from ansys.aedt.core.internal.aedt_versions import aedt_versions
+from ansys.aedt.core.internal.checks import deprecated_doc
 from ansys.aedt.core.internal.errors import AEDTRuntimeError
 from ansys.aedt.core.internal.errors import GrpcApiError
 from ansys.aedt.core.internal.load_aedt_file import load_entire_aedt_file
@@ -167,9 +173,6 @@ class Design(AedtObjects, PyAedtBase):
 
     """
 
-    def __repr__(self) -> str:
-        return f"Project: {self.project_name}\nDesign: {self.design_name}\nPath: {self.project_path}"
-
     def __init__(
         self,
         design_type: str,
@@ -190,6 +193,7 @@ class Design(AedtObjects, PyAedtBase):
         self._design_name: str = None
         self._project_name: str = None
         self._project_path: str = None
+        self._skip_activation = False
         self.__t: threading.Thread = None
         if isinstance(project_name, Path):
             project_name = str(project_name)
@@ -261,8 +265,14 @@ class Design(AedtObjects, PyAedtBase):
         if self.__t:
             self.__t.join()
             self.__t = None
-        self.oproject: str = project_name
-        self.odesign: str = design_name
+
+        # Resolve the project and design without changing the AEDT active ones if set by the settings.
+        self._skip_activation = not settings.activate_on_init
+        try:
+            self.oproject: str = project_name
+            self.odesign: str = design_name
+        finally:
+            self._skip_activation = False
 
         self._logger.oproject = self.oproject
         self._logger.odesign = self.odesign
@@ -278,6 +288,9 @@ class Design(AedtObjects, PyAedtBase):
 
         if self._design_type not in ["Maxwell Circuit", "Circuit Netlist"]:
             self.design_settings = DesignSettings(self)
+
+    def __repr__(self) -> str:
+        return f"Project: {self.project_name}\nDesign: {self.design_name}\nPath: {self.project_path}"
 
     @property
     def _pyaedt_details(self) -> dict[str, str]:
@@ -562,10 +575,14 @@ class Design(AedtObjects, PyAedtBase):
 
         current_boundaries = bb[::2]
         current_types = bb[1::2]
-        if hasattr(self, "excitation_names"):
-            check_boundaries = list(current_boundaries[:]) + list(self.ports[:]) + self.excitation_names[:]
-            if hasattr(self, "net_names"):
-                check_boundaries += self.net_names
+        # ``getattr`` evaluates each property once (``hasattr`` would evaluate it and then it would be re-read).
+        excitation_names = getattr(self, "excitation_names", None)
+        if excitation_names is not None:
+            check_boundaries = list(current_boundaries[:]) + list(self.ports[:]) + excitation_names[:]
+            net_names = getattr(self, "net_names", None)
+            if net_names is not None:
+                check_boundaries += net_names
+            check_boundaries = set(check_boundaries)
             for k in list(self._boundaries.keys())[:]:
                 if k not in check_boundaries:
                     del self._boundaries[k]
@@ -795,26 +812,65 @@ class Design(AedtObjects, PyAedtBase):
             return {}
 
     @property
+    @deprecated_doc()
+    @deprecated("Use `aedt_env_variable` instead.")
     def aedt_version_id(self) -> str:
-        """AEDT version.
+        """AEDT version environment variable name.
+
+        Returns the name of the environment variable associated with the current
+        AEDT version (``"ANSYSEM_ROOT252"`` for version 2025.2).
+
+        .. note::
+            This property returns the environment variable **name**, not the actual
+            AEDT version string. To get the version string, use
+            :attr:`desktop_class.aedt_version_id` instead.
 
         Returns
         -------
         str
-            Version of AEDT.
+            Environment variable name for the AEDT installation path.
 
-        References
-        ----------
-        >>> oDesktop.GetVersion()
+        See Also
+        --------
+        desktop_class.aedt_version_id : Returns the actual AEDT version string.
 
         Examples
         --------
         >>> from ansys.aedt.core import Hfss
         >>> app = Hfss()
-        >>> app.aedt_version_id
+        >>> app.aedt_version_id  # Returns environment variable name
+        'ANSYSEM_ROOT252'
+        >>> app.desktop_class.aedt_version_id  # Returns actual version
+        '2025.2'
 
         """
-        return aedt_versions.get_version_env_variable(self._aedt_version)
+        return self.aedt_env_variable
+
+    @property
+    def aedt_env_variable(self) -> str:
+        """AEDT version environment variable name.
+
+        Returns the name of the environment variable associated with the current
+        AEDT version (``"ANSYSEM_ROOT252"`` for version 2025.2).
+
+        .. note::
+            This property returns the environment variable **name**, not the actual
+            AEDT version string. To get the version string, use
+            :attr:`desktop_class.aedt_version_id` instead.
+
+        Returns
+        -------
+        str
+            Environment variable name for the AEDT installation path.
+
+        Examples
+        --------
+        >>> from ansys.aedt.core import Hfss
+        >>> app = Hfss()
+        >>> app.aedt_env_variable
+
+        """
+        return aedt_versions.get_version_env_variable(self._aedt_version, self.student_version)
 
     @property
     def _aedt_version(self) -> str:
@@ -1484,7 +1540,7 @@ class Design(AedtObjects, PyAedtBase):
         else:
             activedes, warning_msg = self._find_design()
             if activedes:
-                self._odesign = self.desktop_class.active_design(self.oproject, activedes, self.design_type)
+                self._odesign = self._get_design_object(activedes)
                 self.design_solutions._odesign = self.odesign
 
             else:
@@ -1497,7 +1553,8 @@ class Design(AedtObjects, PyAedtBase):
             self.solution_type == "HFSS3DLayout" or self.solution_type == "HFSS 3D Layout Design"
         ):
             self.set_oo_property_value(self.odesign, "Design Settings", "Design Mode/IC", self._ic_mode)
-            self.desktop_class.active_design(self.oproject, des_name)
+            if not self._skip_activation:
+                self.desktop_class.active_design(self.oproject, des_name)
         self._design_name = None
 
     @property
@@ -1535,7 +1592,7 @@ class Design(AedtObjects, PyAedtBase):
             prj_list = self.desktop_class.project_list
             project_suffix = Path(proj_name).suffix
             if prj_list and proj_name in list(prj_list):
-                self._oproject = self.desktop_class.active_project(proj_name)
+                self._oproject = self._get_project_object(proj_name)
                 self._add_handler()
                 self.logger.info("Project %s set to active.", proj_name)
             elif Path(proj_name).exists() or (
@@ -1564,7 +1621,7 @@ class Design(AedtObjects, PyAedtBase):
                         project = proj_name[:-5] + ".aedt"
                     if Path(project).exists() and self.check_if_project_is_loaded(project):
                         pname = self.check_if_project_is_loaded(project)
-                        self._oproject = self.desktop_class.active_project(pname)
+                        self._oproject = self._get_project_object(pname)
                         self._add_handler()
                         self.logger.info("Project %s set to active.", pname)
                     elif Path(project).exists():
@@ -1584,7 +1641,7 @@ class Design(AedtObjects, PyAedtBase):
                         )
                 elif self.check_if_project_is_loaded(proj_name, suffix=project_suffix):
                     pname = self.check_if_project_is_loaded(proj_name, suffix=project_suffix)
-                    self._oproject = self.desktop_class.active_project(pname)
+                    self._oproject = self._get_project_object(pname)
                     self._add_handler()
                     self.logger.info("Project %s set to active.", pname)
                 else:
@@ -1615,6 +1672,33 @@ class Design(AedtObjects, PyAedtBase):
             self.logger.info("Project %s has been created.", self._oproject.GetName())
         self._project_name = None
         self._project_path = None
+
+    def _get_project_object(self, name: str) -> _OProject | None:
+        """Get a loaded project object, making it active in AEDT unless activation is skipped.
+
+        Activation is skipped only while the application is initialized with
+        ``settings.activate_on_init`` set to ``False``.
+
+        """
+        if not self._skip_activation:
+            return self.desktop_class.active_project(name)
+        project = next((p for p in self.odesktop.GetProjects() if p.GetName() == name), None)
+        if project is None:
+            self.logger.error(f"Project {name} is not loaded.")
+        return project
+
+    def _get_design_object(self, name: str) -> object | None:
+        """Get a design object of the current project, making it active in AEDT unless activation is skipped.
+
+        Activation is skipped only while the application is initialized with
+        ``settings.activate_on_init`` set to ``False``.
+        """
+        if not self._skip_activation:
+            return self.desktop_class.active_design(self.oproject, name, self.design_type)
+        try:
+            return self.oproject.GetDesign(name)
+        except Exception:
+            return None
 
     def _add_handler(self) -> None:
         if (
@@ -4837,10 +4921,20 @@ class Design(AedtObjects, PyAedtBase):
         >>> result = hfss.evaluate_expression("sqrt(width^2 + height^2)")
 
         """
+        # Fast path: plain numeric values cannot be variable names, so skip the variable lookup.
+        if isinstance(expression, (int, float)) and not isinstance(expression, bool):
+            return float(expression)
+        if isinstance(expression, str) and expression[:1] and not (expression[0].isalpha() or expression[0] in "$_"):
+            try:
+                return float(expression)
+            except ValueError:
+                pass
+
         # Strategy 1: Direct variable lookup
         # If the expression is exactly a variable name, return its SI value directly
-        if expression in self._variable_manager.variables:
-            return self._variable_manager.variables[expression].si_value
+        variables = self._variable_manager.variables
+        if expression in variables:
+            return variables[expression].si_value
 
         # Strategy 2: Check for PWL (Piecewise Linear) dataset references
         # PWL expressions reference datasets and should be returned as-is
@@ -4982,7 +5076,7 @@ class Design(AedtObjects, PyAedtBase):
     @pyaedt_function_handler()
     def _assert_consistent_design_type(self, des_name):
         if des_name in self.design_list:
-            self._odesign = self.desktop_class.active_design(self.oproject, des_name, self.design_type)
+            self._odesign = self._get_design_object(des_name)
             dtype = self._odesign.GetDesignType()
             if dtype not in ["RMxprt", "ModelCreation"]:
                 if dtype != self._design_type:
@@ -4993,7 +5087,7 @@ class Design(AedtObjects, PyAedtBase):
             return True
         elif ":" in des_name:
             try:
-                self._odesign = self.desktop_class.active_design(self.oproject, des_name, self.design_type)
+                self._odesign = self._get_design_object(des_name)
                 return True
             except Exception:
                 return des_name

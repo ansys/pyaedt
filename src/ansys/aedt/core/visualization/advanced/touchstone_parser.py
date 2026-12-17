@@ -124,8 +124,8 @@ class TouchstoneData(_TouchstoneBase, PyAedtBase):
                     p_b = m.group(2)
                 p_a_number = ports.index(p_a)
                 p_b_number = ports.index(p_b)
-                sdata_real = solution_data.get_expression_data(expression, formula="real", convert_to_SI=True)[1]
-                sdata_img = solution_data.get_expression_data(expression, formula="imag", convert_to_SI=True)[1]
+                sdata_real = solution_data.get_expression_data(expression, formula="real", convert_to_si=True)[1]
+                sdata_img = solution_data.get_expression_data(expression, formula="imag", convert_to_si=True)[1]
                 sdata_2d = np.array(sdata_real, dtype=complex) + 1j * np.array(sdata_img, dtype=complex)
                 sdata_3d[:, p_a_number, p_b_number] = sdata_2d
                 sdata_3d[:, p_b_number, p_a_number] = sdata_2d
@@ -872,13 +872,23 @@ def check_touchstone_files(input_dir: str = "", passivity: bool = True, causalit
     snp_files = find_touchstone_files(input_dir)
     if not snp_files:
         return out
-    aedt_install_folder = list(aedt_versions.installed_versions.values())[0]
+    installed_folders = list(aedt_versions.installed_versions.values())
     for file_name, path in snp_files.items():
         out[file_name] = []
-        if os.name == "nt":
-            genequiv_path = Path(aedt_install_folder) / "genequiv.exe"
-        else:
-            genequiv_path = Path(aedt_install_folder) / "genequiv"
+        genequiv_binary = "genequiv.exe" if os.name == "nt" else "genequiv"
+        genequiv_path = None
+        for folder in installed_folders:
+            candidate = Path(folder) / genequiv_binary
+            if candidate.exists():
+                genequiv_path = candidate
+                break
+
+        if genequiv_path is None:
+            raise FileNotFoundError(
+                f"Unable to locate '{genequiv_binary}' in installed AEDT paths: "
+                f"{', '.join(installed_folders) if installed_folders else '<none>'}"
+            )
+
         cmd = [str(genequiv_path)]
         if passivity:
             cmd.append("-checkpassivity")

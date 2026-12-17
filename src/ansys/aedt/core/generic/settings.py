@@ -48,6 +48,7 @@ import logging
 import os
 from pathlib import Path
 import time
+from typing import TYPE_CHECKING
 from typing import Any
 import uuid
 
@@ -55,6 +56,9 @@ from ansys.aedt.core import pyaedt_path
 from ansys.aedt.core.base import PyAedtBase
 from ansys.aedt.core.generic.scheduler import DEFAULT_CUSTOM_SUBMISSION_STRING
 from ansys.aedt.core.generic.scheduler import DEFAULT_NUM_CORES
+
+if TYPE_CHECKING:
+    from ansys.aedt.core.aedt_logger import AedtLogger
 
 is_linux = os.name == "posix"
 """Flag indicating whether linux is enabled."""
@@ -96,6 +100,7 @@ ALLOWED_LSF_SETTINGS = [
 ALLOWED_GENERAL_SETTINGS = [
     "lazy_load",
     "objects_lazy_load",
+    "activate_on_init",
     "aedt_version",
     "desktop_launch_timeout",
     "disable_bounding_box_sat",
@@ -106,6 +111,8 @@ ALLOWED_GENERAL_SETTINGS = [
     "local_example_folder",
     "number_of_grpc_api_retries",
     "release_on_exception",
+    "release_own_handles_only",
+    "restore_window_on_init",
     "retry_n_times_time_interval",
     "use_grpc_api",
     "use_multi_desktop",
@@ -192,7 +199,7 @@ class Settings(PyAedtBase):
     def __init__(self) -> None:
         # Setup default values then load values from PersoalLib' settings_config.yaml if it exists.
         # Settings related to logging
-        self.__logger: logging.Logger | None = None
+        self.__logger: AedtLogger | None = None
         self.__enable_logger: bool = True
         self.__enable_desktop_logs: bool = False
         self.__enable_screen_logs: bool = True
@@ -245,6 +252,9 @@ class Settings(PyAedtBase):
         # General settings
         self.__enable_error_handler: bool = False
         self.__release_on_exception: bool = True
+        self.__restore_window_on_init: bool = True
+        self.__activate_on_init: bool = True
+        self.__release_own_handles_only: bool = False
         self.__aedt_version: str | None = None
         self.__use_multi_desktop: bool = False
         self.__use_grpc_api: bool | None = None
@@ -375,21 +385,30 @@ class Settings(PyAedtBase):
 
     # ########################## Logging properties ##########################
 
+    # NOTE: We might want to update the mechanism to set the logger.
+    # Currently the logger is automatically set when an user imports `ansys.aedt.core.aedt_logger`
+    # which is also why importing the current module leads to setting the logger automatically.
+    # Python resolves parent module before reaching settings.py: ansys -> ansys.aedt ->
+    # ansys.aedt.core which executes __init__.py -> ... -> ansys.aedt.core.generic.general_methods
+    # which finally imports aedt_logger.py which sets settings.logger.
     @property
-    def logger(self) -> logging.Logger | None:
+    def logger(self) -> AedtLogger | None:
         """Active logger.
+
+        This is the global :class:`ansys.aedt.core.aedt_logger.AedtLogger` instance used by
+        PyAEDT. It is automatically assigned when ``ansys.aedt.core.aedt_logger`` is imported
+        and should not normally be replaced with a different logger implementation.
 
         Examples
         --------
-        >>> import logging
         >>> from ansys.aedt.core.generic.settings import settings
-        >>> settings.logger = logging.getLogger("pyaedt")
+        >>> settings.logger.info("message")
 
         """
         return self.__logger
 
     @logger.setter
-    def logger(self, val: logging.Logger | None) -> None:
+    def logger(self, val: AedtLogger | None) -> None:
         self.__logger = val
 
     @property
@@ -1361,6 +1380,77 @@ class Settings(PyAedtBase):
             else:
                 # If the user path exists, set it as a Path object
                 self.__pyd_libraries_user_path = lib_path
+
+    @property
+    def restore_window_on_init(self) -> bool:
+        """Flag indicating whether the AEDT window is restored when the desktop is initialized.
+
+        When ``True``, the default, ``Desktop`` initialization calls ``RestoreWindow()`` on the AEDT
+        desktop object, which restores the AEDT window and can bring it to the foreground. Set it to
+        ``False`` to leave the window state untouched, for example when attaching to an AEDT session
+        that a user is working on while a script runs in the background.
+
+        Examples
+        --------
+        >>> from ansys.aedt.core.generic.settings import settings
+        >>> settings.restore_window_on_init = False
+
+        """
+        return self.__restore_window_on_init
+
+    @restore_window_on_init.setter
+    def restore_window_on_init(self, value: bool) -> None:
+        self.__restore_window_on_init = value
+
+    @property
+    def activate_on_init(self) -> bool:
+        """Flag indicating whether an application makes its project and design active when it is created.
+
+        When ``True``, the default, creating an application such as ``Hfss(project=..., design=...)``
+        makes the project and design it connects to the active ones in AEDT. Set it to ``False`` to
+        connect to existing projects and designs without changing the active project and design, for
+        example when a script runs in the background while a user works in another design of the same
+        AEDT session.
+
+        This setting does not prevent changes that are inherent to the requested operation. Opening
+        a project file, creating a project, or inserting a design still makes the new item active.
+        Methods called after the application is created, for example ``set_active_design``, are not
+        affected.
+
+        Examples
+        --------
+        >>> from ansys.aedt.core.generic.settings import settings
+        >>> settings.activate_on_init = False
+
+        """
+        return self.__activate_on_init
+
+    @activate_on_init.setter
+    def activate_on_init(self, value: bool) -> None:
+        self.__activate_on_init = value
+
+    @property
+    def release_own_handles_only(self) -> bool:
+        """Flag indicating whether releasing the desktop releases only the handles created by this client.
+
+        When ``False``, the default, releasing the desktop with ``Desktop.release_desktop()`` releases
+        all the AEDT object handles with a single ``ReleaseAll`` call. Set it to ``True`` to release only
+        the handles that this PyAEDT session created, for example when other clients are attached to the
+        same AEDT session and must keep working. This setting applies to the gRPC API only and has no
+        effect when AEDT is closed, as with ``close_on_exit=True``, because closing AEDT ends all the
+        clients.
+
+        Examples
+        --------
+        >>> from ansys.aedt.core.generic.settings import settings
+        >>> settings.release_own_handles_only = True
+
+        """
+        return self.__release_own_handles_only
+
+    @release_own_handles_only.setter
+    def release_own_handles_only(self, value: bool) -> None:
+        self.__release_own_handles_only = value
 
     # yaml setting file IO methods
 

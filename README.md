@@ -15,14 +15,13 @@
 [![PyPI downloads](https://static.pepy.tech/badge/pyaedt/month)](https://www.pepy.tech/projects/pyaedt)
 [![Conda](https://anaconda.org/conda-forge/pyaedt/badges/version.svg)](https://anaconda.org/conda-forge/pyaedt)
 [![Conda downloads](https://img.shields.io/conda/dn/conda-forge/pyaedt?label=Conda%20downloads)](https://anaconda.org/conda-forge/pyaedt)
-[![Python version](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![Python version](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
 [![GitHub CI](https://github.com/ansys/pyaedt/actions/workflows/nightly-tests.yml/badge.svg)](https://github.com/ansys/pyaedt/actions/workflows/nightly-tests.yml)
 [![codecov](https://codecov.io/gh/ansys/pyaedt/branch/main/graph/badge.svg)](https://codecov.io/gh/ansys/pyaedt)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/blog/license/mit)
 [![ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![pre-commit.ci](https://results.pre-commit.ci/badge/github/ansys/pyaedt/main.svg)](https://results.pre-commit.ci/latest/github/ansys/pyaedt/main)
-[![deep-wiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/ansys/pyaedt)
-
+[![DeepWiki](https://img.shields.io/badge/DeepWiki-Open%20wiki-6C5CE7)](https://deepwiki.com/ansys/pyaedt)
 ## What is PyAEDT?
 
 PyAEDT is a Python library that interacts directly with the API for
@@ -42,7 +41,7 @@ the API.
 
 ## Install on CPython from PyPI
 
-You can install PyAEDT on CPython 3.10 through 3.14 from PyPI with this command:
+You can install PyAEDT on CPython 3.12 through 3.15 from PyPI with this command:
 
 
 ```sh
@@ -54,11 +53,6 @@ Install PyAEDT with all extra packages (matplotlib, numpy, pandas, pyvista, ...)
 ```sh
   pip install pyaedt[all]
 ```
-
-> **Note:**
-The [all] installation target includes `fpdf2` for PDF export functionality, which is
-under license LGPL v3. For license-sensitive environments, install PyAEDT without [all]
-and add dependencies individually.
 
 You can also install PyAEDT from Conda-Forge with this command:
 
@@ -85,18 +79,27 @@ PyAEDT has different compatibility requirements based on its version. Below is a
     - Version 0.9.x has been tested using AEDT 2024 R1.
     - From versions 0.10.0 to 0.13.3, all tests have been performed with AEDT 2024 R2.
     - Starting from version 0.14.0, all tests are performed with AEDT 2025 R1.
-- PyAEDT Version ≥ 0.18.0:
+- PyAEDT Version >= 0.18.0:
   - Python Compatibility:
     - Dropped support for Python 3.8 and 3.9.
     - Compatible with Python 3.10 and versions up to Python 3.13.
   - AEDT Compatibility:
     - All tests were conducted using AEDT 2025 R1.
-- PyAEDT Version ≥ 0.27.0:
+- PyAEDT Version >= 0.27.0:
   - Python Compatibility:
     - Compatible with Python 3.10 and versions up to Python 3.14.
   - AEDT Compatibility:
     - All tests were conducted using AEDT 2026 R1.
-
+- PyAEDT Version >= 1.11.0:
+  - Python Compatibility:
+    - Compatible with Python 3.12 and versions up to Python 3.14.
+  - AEDT Compatibility:
+    - All tests were conducted using AEDT 2026 R1.
+- PyAEDT Version >= 1.12.0:
+  - Python Compatibility:
+    - Compatible with Python 3.12 and versions up to Python 3.15.
+  - AEDT Compatibility:
+    - All tests were conducted using AEDT 2027 R1.
 
 ## About PyAnsys
 
@@ -331,11 +334,6 @@ with Hfss as hfss:
 ## License
 
 PyAEDT is licensed under the MIT license.
-
-PyAEDT provides an optional PDF export feature via the class `AnsysReport`.
-It requires the [fpdf2](https://github.com/py-pdf/fpdf2)
-library, which is licensed under the
-[GNU Lesser General Public License v3.0 (LGPLv3)](https://www.gnu.org/licenses/lgpl-3.0.en.html#license-text).
 
 PyAEDT makes no commercial claim over Ansys whatsoever. This library extends the
 functionality of AEDT by adding a Python interface to AEDT without changing the

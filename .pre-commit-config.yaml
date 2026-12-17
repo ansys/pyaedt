@@ -16,8 +16,9 @@ exclude: |
 
 repos:
 
+# NOTE: Whenever this version is updated, please align the version in the lock file.
 - repo: https://github.com/astral-sh/ruff-pre-commit
-  rev: 2eeb5678de71a00c0902cbda7105d328432f72cb  # frozen: v0.16.8
+  rev: 38633d9dcfcefeec97cfd6ca7d3466f08dd696d4  # frozen: v0.17.7
   hooks:
     - id: ruff-check
       name: Ruff linting check
@@ -30,8 +31,6 @@ repos:
     - id: codespell
       name: Codespell check
       args: ["--ignore-words", "doc/styles/config/vocabularies/ANSYS/accept.txt"]
-      additional_dependencies:
-        - tomli
 
 - repo: https://github.com/pre-commit/pre-commit-hooks
   rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
@@ -43,19 +42,19 @@ repos:
 
 # Validate GitHub workflow files
 - repo: https://github.com/python-jsonschema/check-jsonschema
-  rev: 12e63946db2c5cfcc9030fac21c3883ba88c6ed8  # frozen: 0.38.0
+  rev: 5cd68003238a7d47422b94d96a5fa492667cc92c  # frozen: 0.40.0
   hooks:
     - id: check-github-workflows
 
 - repo: https://github.com/adamchainz/blacken-docs
-  rev: fda77690955e9b63c6687d8806bafd56a526e45f  # frozen: 1.20.0
+  rev: a4325452c78e8296e792485f8d447ead5d9f8f09  # frozen: 1.21.0
   hooks:
     - id: blacken-docs
       name: Blacken documentation
       additional_dependencies: [black==26.5.1]
 
 - repo: https://github.com/ansys/pre-commit-hooks
-  rev: 55c5b6a5439abd847613579c6924da750e8b78b2  # frozen: v0.8.0
+  rev: 096d4a2ef2adf0a1613adad22cea9bcb0c4ec21f  # frozen: v0.8.5
   hooks:
     - id: add-license-headers
       exclude: |
@@ -81,7 +80,7 @@ repos:
     - id: gitleaks
 
 - repo: https://github.com/woodruffw/zizmor-pre-commit
-  rev: fa412071e4f5d44d44f9e365f4676f9df92456a2  # frozen: v1.30.1
+  rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8  # frozen: v1.33.1
   hooks:
     - id: zizmor
       name: Static GitHub workflow check with Zizmor
@@ -97,16 +96,16 @@ repos:
       additional_dependencies: [uv]
       pass_filenames: false
       files: ^(pyproject\.toml|uv\.lock)$
-    - id: ty-version-check
-      name: Check ty versions
-      entry: python .ci/scripts/check_ty_version.py
+    - id: tool-versions-check
+      name: Check tool versions
+      entry: python .ci/scripts/check_tool_versions.py
       language: system
       pass_filenames: false
       files: ^(\.pre-commit-config\.yaml|uv\.lock)$
 
 # NOTE: Whenever this version is updated, please align the version in the lock file.
 - repo: https://github.com/astral-sh/ty-pre-commit
-  rev: e7729e08f9d338183032340a067053ca5e16e6a8  # frozen: v0.0.84
+  rev: ea59141dc67af79cd17c920e5f145b706af5442e  # frozen: v1.4.0
   hooks:
     - id: ty
       name: Type check with Ty

@@ -40,7 +40,7 @@ from __future__ import annotations
 import atexit
 import datetime
 from difflib import get_close_matches
-from enum import Enum
+from enum import StrEnum
 import gc
 from logging import Logger
 import os
@@ -56,6 +56,7 @@ import time
 import traceback
 from types import TracebackType
 from typing import TYPE_CHECKING
+from typing import cast
 import warnings
 
 from ansys.aedt.core import __version__
@@ -87,6 +88,7 @@ from ansys.aedt.core.internal.errors import AEDTRuntimeError
 from ansys.aedt.core.internal.errors import GrpcApiError
 
 if TYPE_CHECKING:
+    from ansys.aedt.core.generic.protocols import _OAnsoftApp
     from ansys.aedt.core.generic.protocols import _ODesktop
 
 ON_CI = os.getenv("ON_CI", "false").lower() == "true"
@@ -109,7 +111,7 @@ modules = [tup[1] for tup in pkgutil.iter_modules()]
 """Value for modules."""
 
 
-class TransportMode(str, Enum):
+class TransportMode(StrEnum):
     """Enum containing the different modes of connection.
 
     Examples
@@ -901,7 +903,46 @@ class Desktop(PyAedtBase):
 
     @property
     def aedt_version_id(self) -> str | None:
-        """Retrieve AEDT version id."""
+        """Retrieve AEDT version from AEDT.
+
+        Returns the AEDT major version as a string (``"2026.1"``). This value
+        is cached during initialization and does not query AEDT. It does not include
+        the service pack number.
+
+        .. note::
+            - ``aedt_version_id``: Returns the cached major version string set during
+              initialization (e.g., ``"2026.1"``). Does not include service pack.
+              Does not require a call to AEDT.
+            - ``aedt_version``: Queries AEDT directly via ``oDesktop.GetVersion()``.
+              Returns the full version including service pack (e.g., ``"2026.1.0"``).
+              Requires an active AEDT connection.
+
+        .. note::
+            When working with application objects (``Hfss``, ``Maxwell3d``, etc.),
+            use ``app.desktop_class.aedt_version_id`` to get the version string.
+            The ``app.aedt_version_id`` property on application objects returns
+            an environment variable name instead.
+
+        Returns
+        -------
+        str
+            AEDT major version string, without service pack.
+
+        See Also
+        --------
+        aedt_version : Queries AEDT directly via ``oDesktop.GetVersion()``,
+            returns full version with service pack.
+
+        Examples
+        --------
+        >>> from ansys.aedt.core import Desktop
+        >>> desktop = Desktop(version="2026.1")
+        >>> desktop.aedt_version_id  # Major version only (cached)
+        '2026.1'
+        >>> desktop.aedt_version  # Full version with service pack
+        '2026.1.4'
+
+        """
         return self.__aedt_version_id
 
     @aedt_version_id.setter
@@ -915,12 +956,25 @@ class Desktop(PyAedtBase):
 
     @property
     def aedt_version(self) -> str:
-        """Retrieve AEDT version from AEDT.
+        """AEDT version queried directly from the running AEDT instance.
+
+        This property calls ``GetVersion()`` to retrieve the full version
+        string directly from the AEDT interface, including the service
+        pack number.
+
+        .. note::
+
+            - ``aedt_version``: Queries AEDT directly via ``oDesktop.GetVersion()``.
+              Returns the full version including service pack (``"2026.1.0"``).
+              Requires an active AEDT connection.
+            - ``aedt_version_id``: Returns the cached major version string set during
+              initialization (``"2025.2"``). Does not include service pack.
+              Does not require a call to AEDT.
 
         Returns
         -------
         str
-            AEDT version.
+            Full AEDT version string including service pack.
 
         References
         ----------
@@ -929,8 +983,12 @@ class Desktop(PyAedtBase):
         Examples
         --------
         >>> from ansys.aedt.core import Desktop
-        >>> desktop = Desktop(version="2026.1")
-        >>> version = desktop.aedt_version
+        >>> desktop = Desktop(version="2025.2")
+        >>> desktop.aedt_version  # Full version with service pack
+        '2025.2.4'
+        >>> desktop.aedt_version_id  # Major version only (cached)
+        '2025.2'
+
         """
         return self.odesktop.GetVersion()
 
@@ -2098,7 +2156,7 @@ class Desktop(PyAedtBase):
                 if k == pid:
                     if settings.use_multi_desktop:
                         d.grpc_plugin.recreate_application(True)
-                    d.grpc_plugin.Release()
+                    d.grpc_plugin.Release(own_handles_only=settings.release_own_handles_only)
                     return True
         elif not inside_desktop_ironpython_console:  # pragma: no cover
             try:
@@ -2190,7 +2248,7 @@ class Desktop(PyAedtBase):
             except Exception:  # nosec B110
                 # Suppress exceptions raised during cleanup in destructor
                 pass
-        except Exception:  # nosec B110
+        except Exception:
             # Defensive: ensure destructor never raises
             return
 
@@ -2844,7 +2902,8 @@ class Desktop(PyAedtBase):
         # run it after the settings.non_graphical is set
         self.pyaedt_version = __version__
         self.aedt_version_id = self.odesktop.GetVersion()[0:6]
-        self.odesktop.RestoreWindow()
+        if settings.restore_window_on_init:
+            self.odesktop.RestoreWindow()
         self.aedt_install_dir = self.odesktop.GetExeDir()
 
     def __check_version(self, specified_version, student_version):
@@ -2922,14 +2981,20 @@ class Desktop(PyAedtBase):
         executable = Path(Path(self.aedt_install_dir) / "ansysedtsv.exe").resolve(strict=True)
         if not executable.exists():
             raise FileNotFoundError(f"Student version executable {executable} not found")
-        pid = subprocess.Popen([executable], creationflags=subprocess.DETACHED_PROCESS)  # nosec
+        process = subprocess.Popen(
+            [executable],
+            stdin=subprocess.DEVNULL,
+            creationflags=subprocess.DETACHED_PROCESS,
+        )  # nosec
+        pid = process.pid
         self.logger.debug(f"Running Electronic Desktop Student Version with PID {pid}.")
         time.sleep(5)
 
     def __dispatch_win32(self, version):  # pragma: no cover
+        from ansys.aedt.core.generic.protocols import _OAnsoftApp
         from ansys.aedt.core.internal.clr_module import win32_client
 
-        o_ansoft_app = win32_client.Dispatch(version)
+        o_ansoft_app: _OAnsoftApp = cast(_OAnsoftApp, win32_client.Dispatch(version))
         self.odesktop = o_ansoft_app.GetAppDesktop()
 
     def __init_dotnet(
@@ -3347,8 +3412,14 @@ class Desktop(PyAedtBase):
                 # which can cause conflicts and timeouts.
                 lock_file = self._on_ci_generate_lock_file()
 
-            # Validate port availability/compatibility
-            self._validate_port()
+            if settings.grpc_local:
+                # Validate port availability/compatibility
+                self._validate_port()
+            else:
+                # In remote mode, PyAEDT can not open a new AEDT instance, so it will always connect to an existing one.
+                self.new_desktop = False
+                if not self.port:
+                    raise ValueError("In remote mode, a port must be specified.")
 
             is_launched = True
             # Launch new AEDT instance if needed

@@ -2976,30 +2976,19 @@ class Patch(CommonObject, PyAedtBase):
         ----------
         reference_layer : class:`ansys.aedt.core.modeler.advanced_cad.stackup_3d.Layer3D`
             Reference layer (ground).
-
-        rel_x_offset : float,
-            Relative x-offset for probe feed.
-            Provide a value between 0.0 and 1.0.
-            Offset in the x-direction relative to the center of the patch.
-            `0` places the probe at the center of the patch.
-            `1` places the probe at the edge of the patch.
-            Default: 0
-
-        rel_y_offset : float, value between 0 and 1
-            `0` places the probe at the center of the patch.
-            `1` places the probe at the edge of the patch.
-            Default: 0
-
-        d : float, probe diameter
-            Default: 0.01
-
-        name : str, optional name of probe port.
-            Default value `"Probe"`
-
-        Returns
-        -------
-        bool
-            ``True`` when successful, ``False`` when failed.
+        rel_x_offset : float, optional
+            Relative x-offset of the probe feed from the center of the patch, between ``0.0`` and ``1.0``.
+            ``0`` places the probe at the center of the patch, and ``1`` places it at the edge.
+            The default is ``0``.
+        rel_y_offset : float, optional
+            Relative y-offset of the probe feed from the center of the patch, between ``0.0`` and ``1.0``.
+            ``0`` places the probe at the center of the patch, and ``1`` places it at the edge.
+            The default is ``0``.
+        r : float, optional
+            Radius of the probe's inner conductor in model units. The outer conductor of the
+            coaxial feed has a radius of ``2.45 * r``. The default is ``0.01``.
+        name : str, optional
+            Name of the probe. The default is ``"Probe"``.
 
         Examples
         --------

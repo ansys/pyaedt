@@ -1211,6 +1211,8 @@ class Configurations(PyAedtBase):
         self.results._reset_results()
 
         dict_in = read_configuration_file(config_file)
+        if not isinstance(dict_in, dict):
+            raise ValueError("Configuration file must contain a dictionary.")
         if self.options._is_any_import_set:
             try:
                 self._app.modeler.model_units = dict_in["general"]["model_units"]
@@ -1356,7 +1358,10 @@ class Configurations(PyAedtBase):
         if list(self._app.output_variables):
             oo_out = Path(tempfile.gettempdir()) / f"{generate_unique_name('oo')}.txt"
             self._app.ooutput_variable.ExportOutputVariables(str(oo_out))
-            with open_file(oo_out, "r") as f:
+            output_file = open_file(oo_out, "r")
+            if output_file is None:
+                raise FileNotFoundError(f"Could not open exported output variables file {oo_out}.")
+            with output_file as f:
                 lines = f.readlines()
                 for line in lines:
                     line_split = line.split(" ")
@@ -1614,6 +1619,8 @@ class Configurations(PyAedtBase):
 
         if config_file.exists() and not overwrite:
             dict_in = read_configuration_file(config_file)
+            if not isinstance(dict_in, dict):
+                raise ValueError("Configuration file must contain a dictionary.")
             try:  # TODO: Allow import of config created with other versions of pyaedt.
                 if dict_in["general"]["pyaedt_version"] == __version__:
                     for k, v in dict_in.items():
@@ -1994,10 +2001,12 @@ class ConfigurationsIcepak(Configurations, PyAedtBase):
         else:  # pragma: no cover
             raise TypeError("import_config expected at most 2 arguments, got %d" % (len(args) + 1))
         dict_in = read_configuration_file(config_file)
+        if not isinstance(dict_in, dict):
+            raise ValueError("Configuration file must contain a dictionary.")
         self.results._reset_results()
 
         # TODO: See https://github.com/ansys/pyaedt/issues/7919
-        if self.options.import_native_components and dict_in.get("native components", None):  # ty: ignore[unresolved-attribute]
+        if self.options.import_native_components and dict_in.get("native components", None):  # ty: ignore[missing-attribute]
             result_coordinate_systems = True
             add_cs = list(dict_in["coordinatesystems"].keys())
             available_cs = ["Global"] + [cs.name for cs in self._app.modeler.coordinate_systems]
@@ -2022,10 +2031,10 @@ class ConfigurationsIcepak(Configurations, PyAedtBase):
         dict_in = Configurations.import_config(self, config_file)
         # TODO: See https://github.com/ansys/pyaedt/issues/7919
         # If statement used for backward compatibility
-        if self.options.import_monitor and dict_in.get("monitor", None):  # ty: ignore[unresolved-attribute]
+        if self.options.import_monitor and dict_in.get("monitor", None):  # ty: ignore[missing-attribute]
             dict_in["monitors"] = dict_in.pop("monitor")
         # TODO: See https://github.com/ansys/pyaedt/issues/7919
-        if self.options.import_monitor and dict_in.get("monitors", None):  # ty: ignore[unresolved-attribute]
+        if self.options.import_monitor and dict_in.get("monitors", None):  # ty: ignore[missing-attribute]
             # If statement used for backward compatibility
             if not isinstance(dict_in["monitors"], list):
                 mon_list = []
@@ -2046,7 +2055,7 @@ class ConfigurationsIcepak(Configurations, PyAedtBase):
                     self.results.import_monitor = False
         try:
             # TODO: See https://github.com/ansys/pyaedt/issues/7919
-            self.results.import_native_components = result_native_component  # ty: ignore[unresolved-attribute]
+            self.results.import_native_components = result_native_component  # ty: ignore[missing-attribute]
             self.results.import_coordinate_systems = result_coordinate_systems
         except UnboundLocalError:
             pass
@@ -2345,7 +2354,7 @@ class ConfigurationsIcepak(Configurations, PyAedtBase):
                         - instance_names[definition_names]
                     )[0]
                 # TODO: See https://github.com/ansys/pyaedt/issues/7919
-                native.component_name = definition_names  # ty: ignore[unresolved-attribute]
+                native.component_name = definition_names  # ty: ignore[missing-attribute]
                 native.name = instance_names
                 if nc_dict["NativeComponentDefinitionProvider"]["Type"] == "PCB" and nc_dict[
                     "NativeComponentDefinitionProvider"
@@ -2354,7 +2363,9 @@ class ConfigurationsIcepak(Configurations, PyAedtBase):
                     design = nc_dict["NativeComponentDefinitionProvider"]["DefnLink"]["Design"]
                     from ansys.aedt.core.generic.design_types import get_pyaedt_app
 
-                    app: _AppWithOProject = get_pyaedt_app(prj, design)
+                    app: _AppWithOProject | None = get_pyaedt_app(prj, design)
+                    if app is None:
+                        raise ValueError(f"Could not get the PyAEDT application for design {design} in project {prj}.")
                     app.oproject.Close()
                 user_defined_component = UserDefinedComponent(
                     self._app.modeler, instance_names, nc_dict["NativeComponentDefinitionProvider"], native_dict["Type"]
@@ -2370,7 +2381,7 @@ class ConfigurationsIcepak(Configurations, PyAedtBase):
                 self._app.modeler.refresh_all_ids()
                 self._app.materials._load_from_project()
                 # TODO: See https://github.com/ansys/pyaedt/issues/7919
-                if native.component_name not in self._app.native_components:  # ty: ignore[unresolved-attribute]
+                if native.component_name not in self._app.native_components:  # ty: ignore[missing-attribute]
                     self._app._native_components.append(native)
                 if instance_dict.get("Operations", None):
                     for _, operation_dict in instance_dict["Operations"].items():
@@ -2574,6 +2585,8 @@ class ConfigurationsNexxim(Configurations, PyAedtBase):
 
         if config_file.exists() and not overwrite:
             dict_in = read_configuration_file(config_file)
+            if not isinstance(dict_in, dict):
+                raise ValueError("Configuration file must contain a dictionary.")
             try:  # TODO: Allow import of config created with other versions of pyaedt.
                 if dict_in["general"]["pyaedt_version"] == __version__:
                     for k, v in dict_in.items():
@@ -2619,6 +2632,8 @@ class ConfigurationsNexxim(Configurations, PyAedtBase):
         self.results._reset_results()
 
         data = read_configuration_file(config_file)
+        if not isinstance(data, dict):
+            raise ValueError("Configuration file must contain a dictionary.")
         try:
             offset = data["general"]["port_offset"]
         except KeyError:
@@ -2797,6 +2812,10 @@ class ConfigurationsNexxim(Configurations, PyAedtBase):
                         for key in ("model", "Model1", "Model2"):
                             if key in j["properties"]:
                                 new_comp.parameters[key] = j["properties"].pop(key)
+                        if "buffer_mode" in j["properties"]:
+                            new_comp._change_property(
+                                "buffer_mode", j["properties"].pop("buffer_mode"), value_name="IbisText"
+                            )
                     new_comp_params = {
                         i: k[1:-1] if isinstance(k, str) and k.startswith('"') else k
                         for i, k in new_comp.parameters.items()
