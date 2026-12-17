@@ -30,15 +30,14 @@ on:
            - 'no'
       python-version:
          description: "Python version to build for (choose 'all' for all supported versions)"
-         default: '3.10'
+         default: '3.13'
          type: choice
          options:
            - 'all'
-           - '3.10'
-           - '3.11'
            - '3.12'
            - '3.13'
            - '3.14'
+           - '3.15'
       target:
          description: "Package extras to build"
          default: 'all'
@@ -67,7 +66,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.10','3.11','3.12','3.13', '3.14']
+        python-version: ['3.12','3.13', '3.14', '3.15']
     steps:
       - name: Clone PyAEDT using specified input branch
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -77,7 +76,7 @@ jobs:
 
       - name: Build wheelhouse and perform smoke test
         id: build-wheelhouse-ubuntu
-        uses: ansys/actions/build-wheelhouse@87ff2e65e8884121f9afc97728ca9f213228ecc2 # v11.1.4
+        uses: ansys/actions/build-wheelhouse@0d6b85c113763118d54066303e7fb187249b582a # v11.2.2
         with:
           checkout: false
           library-name: ${{ env.PACKAGE_NAME }}
@@ -107,7 +106,7 @@ jobs:
 
       - name: Build wheelhouse and perform smoke test
         id: build-wheelhouse-ubuntu
-        uses: ansys/actions/build-wheelhouse@87ff2e65e8884121f9afc97728ca9f213228ecc2 # v11.1.4
+        uses: ansys/actions/build-wheelhouse@0d6b85c113763118d54066303e7fb187249b582a # v11.2.2
         with:
           checkout: false
           library-name: ${{ env.PACKAGE_NAME }}
@@ -131,7 +130,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.10','3.11','3.12','3.13', '3.14']
+        python-version: ['3.12','3.13', '3.14', '3.15']
     steps:
       - name: Clone PyAEDT using specified input branch
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -141,7 +140,7 @@ jobs:
 
       - name: Build wheelhouse and perform smoke test
         id: build-wheelhouse-windows
-        uses: ansys/actions/build-wheelhouse@87ff2e65e8884121f9afc97728ca9f213228ecc2 # v11.1.4
+        uses: ansys/actions/build-wheelhouse@0d6b85c113763118d54066303e7fb187249b582a # v11.2.2
         with:
           checkout: false
           library-name: ${{ env.PACKAGE_NAME }}
@@ -171,7 +170,7 @@ jobs:
 
       - name: Build wheelhouse and perform smoke test
         id: build-wheelhouse-windows
-        uses: ansys/actions/build-wheelhouse@87ff2e65e8884121f9afc97728ca9f213228ecc2 # v11.1.4
+        uses: ansys/actions/build-wheelhouse@0d6b85c113763118d54066303e7fb187249b582a # v11.2.2
         with:
           checkout: false
           library-name: ${{ env.PACKAGE_NAME }}
@@ -197,7 +196,7 @@ jobs:
       id-token: write       # Required for OIDC token generation (for provenance signing)
     uses: $/.github/workflows/reusable-smoke-tests-rocky.yml
     with:
-      python-versions: '["3.10", "3.11", "3.12", "3.13", "3.14"]'
+      python-versions: '["3.12", "3.13", "3.14", "3.15"]'
       extras: ${{ format('["{0}"]', github.event.inputs.target) }}
       checkout-ref: ${{ github.event.inputs.pyaedt-branch }}
 

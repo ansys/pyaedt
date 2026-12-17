@@ -70,4 +70,4 @@ High-level visualization tools.
 
 .. image:: ../Resources/farfield.png
   :width: 800
-  :alt: Farfield pyvista
+  :alt: Far-field pyvista

@@ -56,4 +56,4 @@ Project extensions
             :link-type: doc
             :margin: 2 2 0 0
 
-            Collect, plot and manage result traces.
+            Collect, plot, and manage result traces.
