@@ -112,6 +112,7 @@ SIwave
 Slurm
 Spyder
 Stackup 3D
+stackup_merger
 stackups
 stripline
 subcircuit
