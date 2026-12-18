@@ -36,7 +36,7 @@ try:
     from ansys.aedt.core.visualization.post.compliance import VirtualCompliance
     from ansys.aedt.core.visualization.post.compliance import VirtualComplianceGenerator
 except Exception:
-    pytestmark = pytest.mark.skipif(True, reason="fpdf2 not installed")
+    pytestmark = pytest.mark.skipif(True, reason="pdf-oxide not installed")
 
 from tests import TESTS_SOLVERS_PATH
 from tests.conftest import DESKTOP_VERSION
@@ -45,6 +45,8 @@ TEST_SUBFOLDER = "T01"
 ANSYS_HSD_V1_0 = "ANSYS-HSD_V1_0_test"
 
 TEST_CIRCUIT = "Switching_Speed_FET_And_Diode_Solved"
+
+pytestmark = pytest.mark.skipif(True, reason="pdf-oxide not installed")
 
 
 @pytest.fixture

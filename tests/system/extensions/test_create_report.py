@@ -33,7 +33,7 @@ try:
     from ansys.aedt.core.extensions.common.create_report import CreateReportExtensionData
     from ansys.aedt.core.extensions.common.create_report import main
 except Exception:
-    pytestmark = pytest.mark.skipif(True, reason="fpdf2 not installed")
+    pytestmark = pytest.mark.skipif(True, reason="pdf-oxide not installed")
 
 from ansys.aedt.core.internal.errors import AEDTRuntimeError
 

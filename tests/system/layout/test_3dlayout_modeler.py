@@ -1351,7 +1351,7 @@ def test_change_nets_visibility(aedt_app, test_tmp_dir) -> None:
     aedt_app.close_project(save=False)
 
 
-@pytest.mark.skipif(True, reason="fpdf2 not installed")
+@pytest.mark.skipif(True, reason="pdf-oxide not installed")
 @pytest.mark.skipif(is_linux, reason="PyEDB failing in Linux")
 def test_report_design(aedt_app) -> None:
     from ansys.aedt.core.visualization.plot.pdf import AnsysReport
