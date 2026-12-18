@@ -594,6 +594,24 @@ def test_assign_matrix_ac_magnetic(m3d_app):
     assert matrix.signal_sources[1].name == current2.name
 
 
+@pytest.mark.skipif(DESKTOP_VERSION < "2025.1", reason="Feature not available before 2025R1")
+def test_assign_matrix_ac_magnetic_with_dc(m3d_app) -> None:
+    m3d_app.solution_type = SolutionsMaxwell3D.ACMagneticwithDC
+    coil = m3d_app.modeler.create_torus(
+        origin=[0.0, 0.0, 0.0], major_radius=1.0, minor_radius=0.1, axis="Z", name="coil", material="copper"
+    )
+    coil.section(plane="XZ")
+    terminal, other_side = m3d_app.modeler.separate_bodies(assignment=f"{coil.name}_Section1")
+    m3d_app.modeler.delete(assignment=other_side.name)
+    winding = m3d_app.assign_winding(winding_type="Current", current=0.5, dc_current=3, name="biased")
+    coil_terminal = m3d_app.assign_coil(assignment=[terminal.name], conductors_number=1, name="Coil_terminal")
+    m3d_app.add_winding_coils(assignment=winding.name, coils=[coil_terminal.name])
+
+    matrix = m3d_app.assign_matrix(MatrixACMagnetic(signal_sources=[SourceACMagnetic(name=winding.name)]))
+    assert isinstance(matrix, MaxwellMatrix)
+    assert matrix.signal_sources[0].name == winding.name
+
+
 def test_assign_matrix_magnetostatic(m3d_app):
     m3d_app.solution_type = SolutionsMaxwell3D.Magnetostatic
 
