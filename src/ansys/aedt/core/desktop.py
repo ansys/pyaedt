@@ -3381,6 +3381,11 @@ class Desktop(PyAedtBase):
 
         # Linux LSF cluster: Use job scheduler to launch AEDT
         if self.new_desktop and settings.use_lsf_scheduler and is_linux:  # pragma: no cover
+            if settings.grpc_local:
+                # Ensure ``port=0`` is converted to a concrete port before building the LSF command.
+                self._validate_port()
+            elif not self.port:
+                raise ValueError("In remote mode, a port must be specified.")
             self.logger.info(f"Starting new AEDT gRPC session on port {self.port}.")
 
             # Submit LSF job and get remote machine hostname
