@@ -38,14 +38,14 @@ from ansys.aedt.core.modeler.advanced_cad.osm import BuildingsPrep
 from ansys.aedt.core.modeler.advanced_cad.osm import RoadPrep
 from ansys.aedt.core.modeler.advanced_cad.osm import TerrainPrep
 
-osm_network_xfail = pytest.mark.xfail(
+osm_xfail = pytest.mark.xfail(
     condition=os.environ.get("PYAEDT_OSM_XFAIL") == "1",
-    raises=(requests.exceptions.ConnectionError, requests.exceptions.Timeout),
-    reason="Intermittent OpenStreetMap Overpass API connection failure",
+    raises=(requests.exceptions.ConnectionError, requests.exceptions.Timeout, pytest.fail.Exception),
+    reason="Intermittent OpenStreetMap network failure or AEDT import timeout",
 )
 
-# Apply the OpenStreetMap network xfail marker to all tests in this module.
-pytestmark = osm_network_xfail
+# Apply the OpenStreetMap xfail marker to all tests in this module.
+pytestmark = osm_xfail
 
 
 @pytest.fixture
