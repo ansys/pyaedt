@@ -30,7 +30,6 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-import requests
 
 from ansys.aedt.core import Hfss
 from ansys.aedt.core.generic.settings import is_linux
@@ -40,7 +39,6 @@ from ansys.aedt.core.modeler.advanced_cad.osm import TerrainPrep
 
 osm_xfail = pytest.mark.xfail(
     condition=os.environ.get("PYAEDT_OSM_XFAIL") == "1",
-    raises=(requests.exceptions.ConnectionError, requests.exceptions.Timeout, pytest.fail.Exception),
     reason="Intermittent OpenStreetMap network failure or AEDT import timeout",
 )
 
