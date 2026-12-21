@@ -41,6 +41,7 @@ def mock_emit_environment():
         patch("ansys.aedt.core.extensions.misc.Desktop") as mock_desktop,
         patch("ansys.aedt.core.extensions.misc.active_sessions") as mock_active_sessions,
         patch("ansys.aedt.core.extensions.misc.get_pyaedt_app") as mock_get_pyaedt_app,
+        patch.object(EMIHeatmapExtension, "_get_active_frequencies", return_value=[2400.0, 2450.0]) as mock_frequencies,
     ):
         # Mock desktop and project
         mock_project = MagicMock()
@@ -62,6 +63,12 @@ def mock_emit_environment():
         mock_emit_app.design_type = "EMIT"
         mock_emit_app.desktop_class.aedt_version_id = DESKTOP_VERSION
         mock_get_pyaedt_app.return_value = mock_emit_app
+        revision = mock_emit_app.results.analyze.return_value
+        revision.get_receiver_names.return_value = ["RxRadio"]
+        revision.get_interferer_names.return_value = ["TxRadio"]
+        revision.get_band_names.return_value = ["Band1"]
+        mock_emit_app._emit_api.get_radio_names.side_effect = [["TxRadio"], ["RxRadio"]]
+        mock_emit_app._emit_api.get_band_names.return_value = ["Band1"]
 
         yield {
             "desktop": mock_desktop,
@@ -71,6 +78,7 @@ def mock_emit_environment():
             "emit_app": mock_emit_app,
             "project": mock_project,
             "design": mock_design,
+            "frequencies": mock_frequencies,
         }
 
 
@@ -749,6 +757,7 @@ def test_early_returns(mock_emit_environment):
     extension._on_aggressor_changed()  # Should return early, covering the 'if not self._aggressor' case
 
     # Test _on_export_csv with no filename from dialog
+    extension._emi = [[-20.0]]  # Avoid extracting data before opening the save dialog.
     with patch("ansys.aedt.core.extensions.emit.emi_heat_map.filedialog.asksaveasfilename", return_value=""):
         extension._on_export_csv()  # Should return early, covering the 'if not filename' case
 

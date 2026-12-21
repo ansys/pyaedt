@@ -95,6 +95,11 @@ PyAEDT has different compatibility requirements based on its version. Below is a
     - Compatible with Python 3.12 and versions up to Python 3.14.
   - AEDT Compatibility:
     - All tests were conducted using AEDT 2026 R1.
+- PyAEDT Version >= 1.12.0:
+  - Python Compatibility:
+    - Compatible with Python 3.12 and versions up to Python 3.15.
+  - AEDT Compatibility:
+    - All tests were conducted using AEDT 2027 R1.
 
 ## About PyAnsys
 

@@ -71,6 +71,13 @@ Shared extensions are available in the AEDT applications supported by each exten
 
             Generate and import points from geometry in supported AEDT applications.
 
+   .. grid-item-card:: Stack-up merger
+            :link: pyaedt_extensions_doc/project/stackup_merger
+            :link-type: doc
+            :margin: 2 2 0 0
+
+            Merge two control-file stack-ups into one.
+
 HFSS 3D Layout extensions
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
