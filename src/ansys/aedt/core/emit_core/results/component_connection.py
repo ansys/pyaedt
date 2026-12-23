@@ -34,10 +34,14 @@ class ComponentConnection:
     def __init__(self, emit_com_module, result_index: int):
         self._emit_com_module = emit_com_module
         self._result_index = result_index
+        self._from_component = ""
+        self._to_component = ""
+        self._from_port = ""
+        self._to_port = ""
 
     @pyaedt_function_handler()
     def set_components(
-        self, from_component: str | EmitNode, to_component: str | EmitNode, from_port: str, to_port: str
+        self, from_component: str | EmitNode, to_component: str | EmitNode, from_port: str = "", to_port: str = ""
     ):
         """
         Set the components power is flowing to and from.
@@ -75,7 +79,7 @@ class ComponentConnection:
         self._to_port = to_port
 
     @pyaedt_function_handler()
-    def set_from_component(self, component: str | EmitNode = "", port: str = ""):
+    def set_from_component(self, component: str | EmitNode, port: str):
         """
         Set the component and port power is coming from.
 
@@ -99,7 +103,7 @@ class ComponentConnection:
         self._from_port = port
 
     @pyaedt_function_handler()
-    def set_to_component(self, component: str | EmitNode = "", port: str = ""):
+    def set_to_component(self, component: str | EmitNode, port: str):
         """
         Set the component and port power is going to.
 

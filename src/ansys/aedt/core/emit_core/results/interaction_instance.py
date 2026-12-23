@@ -259,9 +259,7 @@ class InteractionInstance:
     def export_power_at_port_to_csv(
         self,
         power_type: PowerType,
-        component: str | EmitNode,
-        port_name: str,
-        toward_tx: bool = False,
+        component_connection: ComponentConnection,
         file_name: str = "",
     ) -> str | None:
         """Exports the power trace data output at a given rx side port to a CSV file.
@@ -270,12 +268,8 @@ class InteractionInstance:
         ----------
         power_type: PowerType
             The type of power to export (NARROWBAND or BROADBAND).
-        component: str | EmitNode
-            The component node or name to export the power trace from.
-        port_name: str
-            The rx side port name to export the power trace from.
-        toward_tx: bool, optional, default False
-            If True, export the trace for power going toward the tx radio.
+        component_connection: ComponentConnection
+            The connection defining the from and to ports power is flowing through
         file_name: str, optional
             full path to the file to export to.
 
@@ -289,18 +283,14 @@ class InteractionInstance:
         vals = ["true"]
         keys.append("EmiType")
         vals.append("NBPowerTrace" if power_type == PowerType.NARROWBAND else "BBPowerTrace")
-        full_port_name = ""
-        if isinstance(component, EmitNode):
-            full_port_name = f"{component._full_node_name}:{port_name}"
-        else:
-            comp_node = self.revision.get_component_node(component)
-            if not isinstance(comp_node, EmitNode):
-                raise ValueError(f"{component} does not exist.")
-            full_port_name = f"{comp_node._full_node_name()}:{port_name}"
-        keys.append("RxSidePortSelection") if toward_tx else keys.append("TxSidePortSelection")
-        vals.append(full_port_name)
-        keys.append("Direction")
-        vals.append("Toward" if toward_tx else "Away")
+        keys.append("FromComponentSelection")
+        vals.append(component_connection.from_component)
+        keys.append("FromPortSelection")
+        vals.append(component_connection.from_port)
+        keys.append("ToComponentSelection")
+        vals.append(component_connection.to_component)
+        keys.append("ToPortSelection")
+        vals.append(component_connection.to_port)
         self.domain._populate_result_trace_properties(keys, vals)
         sim_node: EmitNode = self.revision.get_simulation_node()
         return sim_node._export_to_csv(file_name, "|".join(keys), "|".join(vals))
@@ -308,7 +298,9 @@ class InteractionInstance:
     @min_aedt_version("2027.2")
     @pyaedt_function_handler()
     def plot_power_at_port(
-        self, power_type: PowerType, component: str | EmitNode, port_name: str, toward_tx: bool = False
+        self,
+        power_type: PowerType,
+        component_connection: ComponentConnection
     ) -> Figure:
         """Plots the power trace data output at a given rx side port using matplotlib.
 
@@ -316,12 +308,8 @@ class InteractionInstance:
         ----------
         power_type: PowerType
             The type of power to export (NARROWBAND or BROADBAND).
-        component: str | EmitNode
-            The component node or name to export the power trace from.
-        port_name: str
-            The rx side port name to export the power trace from.
-        toward_tx: bool, optional, default False
-            If True, export the trace for power going toward the tx radio.
+        component_connection: ComponentConnection
+            The connection defining the from and to ports power is flowing through
 
         Returns
         -------
@@ -333,18 +321,14 @@ class InteractionInstance:
         vals = ["true"]
         keys.append("EmiType")
         vals.append("NBPowerTrace" if power_type == PowerType.NARROWBAND else "BBPowerTrace")
-        full_port_name = ""
-        if isinstance(component, EmitNode):
-            full_port_name = f"{component._full_node_name}:{port_name}"
-        else:
-            comp_node = self.revision.get_component_node(component)
-            if not isinstance(comp_node, EmitNode):
-                raise ValueError(f"{component} does not exist.")
-            full_port_name = f"{comp_node._full_node_name()}:{port_name}"
-        keys.append("RxSidePortSelection") if toward_tx else keys.append("TxSidePortSelection")
-        vals.append(full_port_name)
-        keys.append("Direction")
-        vals.append("Toward" if toward_tx else "Away")
+        keys.append("FromComponentSelection")
+        vals.append(component_connection.from_component)
+        keys.append("FromPortSelection")
+        vals.append(component_connection.from_port)
+        keys.append("ToComponentSelection")
+        vals.append(component_connection.to_component)
+        keys.append("ToPortSelection")
+        vals.append(component_connection.to_port)
 
         self.domain._populate_result_trace_properties(keys, vals)
         sim_node: EmitNode = self.revision.get_simulation_node()

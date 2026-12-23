@@ -47,9 +47,9 @@ def _catch_aedt_errors(emit_obj, default_error: str) -> None:
             raise e
         if errors:
             last_message = str(errors[-1])
-            if "[error]  " in last_message:
+            if "[error] " in last_message:
                 # Trim the beginning of the error message
-                index = last_message.find("[error]  ") + len("[error]  ")
+                index = last_message.find("[error] ") + len("[error] ")
                 last_message = last_message[(index):]
                 raise RuntimeError(last_message)
             else:

@@ -31,6 +31,8 @@ import sys
 
 import pytest
 
+from ansys.aedt.core.emit_core.emit_constants import EmiType
+from ansys.aedt.core.emit_core.results.component_connection import ComponentConnection
 from ansys.aedt.core.generic.general_methods import is_linux
 from tests import TESTS_EMIT_PATH
 from tests.conftest import DESKTOP_VERSION
@@ -721,15 +723,23 @@ class TestEmitExports:
         interaction = sim.run(domain)
         worst_case = interaction.get_worst_instance(ResultType.EMI)
 
-        data = worst_case.export_power_at_port_to_csv(PowerType.NARROWBAND, "Radio 2", "Port 1", False, "")
+        connection_from_tx = worst_case.get_traceback(EmiType.POINT)[0]
+
+        data = worst_case.export_power_at_port_to_csv(PowerType.NARROWBAND, connection_from_tx, "")
         assert data is not None
         assert len(data) > 0, "Narrowband power CSV export should return non-empty data."
 
-        data = worst_case.export_power_at_port_to_csv(PowerType.BROADBAND, "Radio 2", "Port 1", False, "")
+        connection = ComponentConnection(emit_app, 0)
+        connection.set_from_component("Radio 2", "Port 1")
+        data = worst_case.export_power_at_port_to_csv(PowerType.NARROWBAND, connection, "")
+        assert data is not None
+        assert len(data) > 0, "Narrowband power CSV export should return non-empty data."
+
+        data = worst_case.export_power_at_port_to_csv(PowerType.BROADBAND, connection, "")
         assert data is not None
         assert len(data) > 0, "Broadband power CSV export should return non-empty data."
 
-        fig = worst_case.plot_power_at_port(PowerType.NARROWBAND, "Radio 2", "Port 1")
+        fig = worst_case.plot_power_at_port(PowerType.NARROWBAND, connection)
         assert fig is not None
         png_path = os.path.join(tmp_path, "power_at_port_plot.png")
         fig.savefig(png_path)
