@@ -9,6 +9,169 @@ This document contains the release notes for the project.
 
 .. towncrier release notes start
 
+`1.12.0 <https://github.com/ansys/pyaedt/releases/tag/v1.12.0>`_ - December 17, 2026
+====================================================================================
+
+.. tab-set::
+
+
+  .. tab-item:: Added
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Stackup merger extension
+          - `#8315 <https://github.com/ansys/pyaedt/pull/8315>`_
+
+        * - Add symbol error rate option to AMI contour eye reports
+          - `#8331 <https://github.com/ansys/pyaedt/pull/8331>`_
+
+        * - Add settings to control project and design activation during init
+          - `#8342 <https://github.com/ansys/pyaedt/pull/8342>`_
+
+
+  .. tab-item:: Fixed
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Validate port requirements for remote gRPC connections
+          - `#8301 <https://github.com/ansys/pyaedt/pull/8301>`_
+
+        * - Explicit MCAD sub-components take precedence over library entries
+          - `#8311 <https://github.com/ansys/pyaedt/pull/8311>`_
+
+        * - Allow zero values in report axis scaling
+          - `#8313 <https://github.com/ansys/pyaedt/pull/8313>`_
+
+        * - Emit tests
+          - `#8335 <https://github.com/ansys/pyaedt/pull/8335>`_
+
+        * - Update some features for 2027 R1 tests
+          - `#8340 <https://github.com/ansys/pyaedt/pull/8340>`_
+
+
+  .. tab-item:: Documentation
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Update create probe port docstring
+          - `#8329 <https://github.com/ansys/pyaedt/pull/8329>`_
+
+
+  .. tab-item:: Dependencies
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Bump https://github.com/astral-sh/ruff-pre-commit from v0.17.5 to 0.17.6
+          - `#8302 <https://github.com/ansys/pyaedt/pull/8302>`_
+
+        * - Bump https://github.com/astral-sh/ty-pre-commit from v0.0.104 to 0.0.107
+          - `#8303 <https://github.com/ansys/pyaedt/pull/8303>`_
+
+        * - Bump https://github.com/ansys/pre-commit-hooks from v0.8.1 to 0.8.4
+          - `#8304 <https://github.com/ansys/pyaedt/pull/8304>`_
+
+        * - Bump pyedb from 0.87.0 to 0.88.0
+          - `#8305 <https://github.com/ansys/pyaedt/pull/8305>`_
+
+        * - Bump osmnx from 2.1.1 to 2.2.0
+          - `#8306 <https://github.com/ansys/pyaedt/pull/8306>`_
+
+        * - Bump https://github.com/woodruffw/zizmor-pre-commit from v1.32.0 to 1.33.1
+          - `#8318 <https://github.com/ansys/pyaedt/pull/8318>`_
+
+        * - Bump https://github.com/astral-sh/ty-pre-commit from v0.0.107 to 1.0.0
+          - `#8319 <https://github.com/ansys/pyaedt/pull/8319>`_
+
+        * - Bump pytest-testmon from 2.3.0 to 2.4.1
+          - `#8320 <https://github.com/ansys/pyaedt/pull/8320>`_
+
+        * - Bump plotly from 7.1.0 to 7.2.0
+          - `#8321 <https://github.com/ansys/pyaedt/pull/8321>`_
+
+        * - Bump ipython from 9.18.1 to 9.19.1
+          - `#8322 <https://github.com/ansys/pyaedt/pull/8322>`_
+
+        * - Bump the ansys-actions group across 1 directory with 13 updates
+          - `#8323 <https://github.com/ansys/pyaedt/pull/8323>`_
+
+        * - Bump astral-sh/setup-uv from 10.3.0 to 10.4.0
+          - `#8324 <https://github.com/ansys/pyaedt/pull/8324>`_
+
+        * - Bump pyedb from 0.88.0 to 0.89.0
+          - `#8325 <https://github.com/ansys/pyaedt/pull/8325>`_
+
+        * - Bump https://github.com/adamchainz/blacken-docs from 1.20.0 to 1.21.0
+          - `#8336 <https://github.com/ansys/pyaedt/pull/8336>`_
+
+        * - Bump https://github.com/astral-sh/ty-pre-commit from v1.1.0 to 1.2.0
+          - `#8337 <https://github.com/ansys/pyaedt/pull/8337>`_
+
+        * - Bump https://github.com/python-jsonschema/check-jsonschema from 0.39.0 to 0.40.0
+          - `#8338 <https://github.com/ansys/pyaedt/pull/8338>`_
+
+
+  .. tab-item:: Maintenance
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Update CHANGELOG for v1.11.0
+          - `#8299 <https://github.com/ansys/pyaedt/pull/8299>`_
+
+        * - Bump dev version
+          - `#8300 <https://github.com/ansys/pyaedt/pull/8300>`_
+
+        * - Bump tonardo and platformdirs versions
+          - `#8307 <https://github.com/ansys/pyaedt/pull/8307>`_
+
+        * - Bump ansys-tools-visualization-interface and websockets
+          - `#8312 <https://github.com/ansys/pyaedt/pull/8312>`_
+
+        * - Pin tests Python patch version and wait for testmon cache on GitHub-hosted runner
+          - `#8314 <https://github.com/ansys/pyaedt/pull/8314>`_
+
+        * - Update dependencies
+          - `#8326 <https://github.com/ansys/pyaedt/pull/8326>`_
+
+        * - Bump ansys precommit hooks
+          - `#8333 <https://github.com/ansys/pyaedt/pull/8333>`_
+
+        * - Move to AEDT 2027R1
+          - `#8334 <https://github.com/ansys/pyaedt/pull/8334>`_
+
+
+  .. tab-item:: Miscellaneous
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Handle pandas inplace to align with PDEP-8
+          - `#8298 <https://github.com/ansys/pyaedt/pull/8298>`_
+
+
+  .. tab-item:: Test
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Add marker for download httperror on example data
+          - `#8308 <https://github.com/ansys/pyaedt/pull/8308>`_
+
+        * - Refactor testing to align with scope
+          - `#8316 <https://github.com/ansys/pyaedt/pull/8316>`_
+
+
 `1.11.0 <https://github.com/ansys/pyaedt/releases/tag/v1.11.0>`_ - November 27, 2026
 ====================================================================================
 
