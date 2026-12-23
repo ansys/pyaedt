@@ -835,7 +835,7 @@ def test_eddy_current_sweep(m2d_setup) -> None:
     assert len(setup.props["SweepRanges"]["Subrange"]) == 1
     assert len(setup.sweeps) == 1
     sweep = setup.add_eddy_current_sweep(
-        sweep_type="LogScale", start_frequency=dc_freq, stop_frequency=stop_freq, step_size=count, clear=True
+        sweep_type="LogScale", start_frequency=dc_freq, stop_frequency=stop_freq, step_size=2, clear=True
     )
     assert sweep.props["RangeType"] == "LogScale"
     assert sweep.props["RangeStart"] == "0.1Hz"
