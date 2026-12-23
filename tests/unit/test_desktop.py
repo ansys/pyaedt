@@ -197,7 +197,7 @@ def test_desktop_enable_autosave_invalid_interval(mock_desktop, interval) -> Non
     odesktop = MagicMock()
     desktop.grpc_plugin.odesktop = odesktop
 
-    with pytest.raises(ValueError, match="interval must be 1 or more"):
+    with pytest.raises(ValueError, match="Interval must be 1 or more"):
         desktop.enable_autosave(interval=interval)
     odesktop.SetRegistryInt.assert_not_called()
     odesktop.EnableAutoSave.assert_not_called()
