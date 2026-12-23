@@ -824,12 +824,12 @@ def test_eddy_current_sweep(m2d_setup) -> None:
     assert "SweepRanges" not in setup.props
     assert len(setup.sweeps) == 0
     sweep = setup.add_eddy_current_sweep(
-        sweep_type="LinearCount", start_frequency=dc_freq, stop_frequency=stop_freq, step_size=count, clear=False
+        sweep_type="LinearCount", start_frequency=dc_freq, stop_frequency=stop_freq, step_size=2, clear=False
     )
     assert sweep.props["RangeType"] == "LinearCount"
     assert sweep.props["RangeStart"] == "0.1Hz"
     assert sweep.props["RangeEnd"] == "10Hz"
-    assert sweep.props["RangeCount"] == 1
+    assert sweep.props["RangeCount"] == 2
     assert isinstance(setup.props["SweepRanges"]["Subrange"], list)
     m2d_setup.save_project()
     assert len(setup.props["SweepRanges"]["Subrange"]) == 1
@@ -840,7 +840,7 @@ def test_eddy_current_sweep(m2d_setup) -> None:
     assert sweep.props["RangeType"] == "LogScale"
     assert sweep.props["RangeStart"] == "0.1Hz"
     assert sweep.props["RangeEnd"] == "10Hz"
-    assert sweep.props["RangeSamples"] == 1
+    assert sweep.props["RangeSamples"] == 2
     assert isinstance(setup.props["SweepRanges"]["Subrange"], list)
     m2d_setup.save_project()
     assert len(setup.props["SweepRanges"]["Subrange"]) == 1
