@@ -357,6 +357,7 @@ class Maxwell(CreateBoundaryMixin, PyAedtBase):
         * ``AC Conduction``
         * ``DC Conduction``
         * ``AC Magnetic``
+        * ``AC Magnetic with DC`` (Maxwell 3D only)
         * ``AC Magnetic A-Phi``
         * ``Magnetostatic``
 
@@ -376,7 +377,7 @@ class Maxwell(CreateBoundaryMixin, PyAedtBase):
                 - ``ground_sources``: list
                 - ``matrix_name``: str (optional)
 
-            * **AC Magnetic solver**:
+            * **AC Magnetic and AC Magnetic with DC solvers**:
             :class:`MatrixACMagnetic`
 
                 - ``sources``: list or dict
@@ -471,6 +472,35 @@ class Maxwell(CreateBoundaryMixin, PyAedtBase):
         >>> matrix = m3d.assign_matrix(matrix_args)
         >>> m3d.release_desktop(True, True)
 
+        Setup a Maxwell 3D model in AC Magnetic with DC. The matrix is assigned as in AC Magnetic:
+        it holds the small-signal resistance and inductance at the DC operating point.
+
+        >>> from ansys.aedt.core import Maxwell3d
+        >>> from ansys.aedt.core.modules.boundary.maxwell_boundary import MatrixACMagnetic
+        >>> from ansys.aedt.core.modules.boundary.maxwell_boundary import SourceACMagnetic
+        >>> m3d = Maxwell3d(version="2026.1", solution_type=SolutionsMaxwell3D.ACMagneticwithDC)
+        >>> coil = m3d.modeler.create_torus(
+        ...     origin=[0.0, 0.0, 0.0], major_radius=1.0, minor_radius=0.1, axis="Z", name="coil", material="copper"
+        ... )
+        >>> coil.section(plane="XZ")
+        >>> terminal, other_side = m3d.modeler.separate_bodies(assignment=f"{coil.name}_Section1")
+        >>> m3d.modeler.delete(assignment=other_side.name)
+        >>> winding = m3d.assign_winding(winding_type="Current", current=0.5, dc_current=3, name="biased")
+        >>> coil_terminal = m3d.assign_coil(assignment=[terminal.name], conductors_number=1, name="Coil_terminal")
+        >>> m3d.add_winding_coils(assignment=winding.name, coils=[coil_terminal.name])
+
+        Define matrix assignments by instantiating the MatrixACMagnetic class.
+
+        >>> matrix_args = MatrixACMagnetic(
+        >>>                 signal_sources=[SourceACMagnetic(name=winding.name)],
+        >>>                 matrix_name="test_matrix",
+        >>>             )
+
+        Assign matrix. The method returns a MaxwellParameters object.
+
+        >>> matrix = m3d.assign_matrix(matrix_args)
+        >>> m3d.release_desktop(True, True)
+
         """
         dispatcher = {
             SolutionsMaxwell3D.ElectroStatic: (self.__assign_matrix_electric_solvers, MatrixElectric),
@@ -478,6 +508,7 @@ class Maxwell(CreateBoundaryMixin, PyAedtBase):
             SolutionsMaxwell3D.DCConduction: (self.__assign_matrix_electric_solvers, MatrixElectric),
             SolutionsMaxwell3D.Magnetostatic: (self.__assign_matrix_magnetostatic, MatrixMagnetostatic),
             SolutionsMaxwell3D.ACMagnetic: (self.__assign_matrix_ac_magnetic, MatrixACMagnetic),
+            SolutionsMaxwell3D.ACMagneticwithDC: (self.__assign_matrix_ac_magnetic, MatrixACMagnetic),
             SolutionsMaxwell3D.ACMagneticAPhi: (
                 self.__assign_matrix_ac_magnetic_aphi,
                 MatrixACMagneticAPhi,
@@ -529,7 +560,7 @@ class Maxwell(CreateBoundaryMixin, PyAedtBase):
 
     @pyaedt_function_handler()
     def __assign_matrix_ac_magnetic(self, args: MatrixACMagnetic) -> MaxwellParameters:
-        """Assign a matrix to the source selection for ``AC Magnetic``.
+        """Assign a matrix to the source selection for ``AC Magnetic`` and ``AC Magnetic with DC``.
 
         Parameters
         ----------
