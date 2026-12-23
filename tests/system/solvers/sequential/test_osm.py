@@ -25,7 +25,6 @@
 """Test OpenStreetMap (OSM) module functionality with real pyvista and osmnx."""
 
 import json
-import os
 from pathlib import Path
 
 import numpy as np
@@ -37,14 +36,6 @@ from ansys.aedt.core.modeler.advanced_cad.osm import BuildingsPrep
 from ansys.aedt.core.modeler.advanced_cad.osm import RoadPrep
 from ansys.aedt.core.modeler.advanced_cad.osm import TerrainPrep
 
-osm_xfail = pytest.mark.xfail(
-    condition=os.environ.get("PYAEDT_OSM_XFAIL") == "1",
-    reason="Intermittent OpenStreetMap network failure or AEDT import timeout",
-)
-
-# Apply the OpenStreetMap xfail marker to all tests in this module.
-pytestmark = osm_xfail
-
 
 @pytest.fixture
 def temp_cad_path(tmp_path):
@@ -55,6 +46,7 @@ def temp_cad_path(tmp_path):
 
 
 @pytest.mark.skipif(is_linux, reason="Failing VTK in Linux runners")
+@pytest.mark.skip(reason="Unstable OSM external dependency/timeouts in CI; test planned for removal")
 def test_import_from_open_street_map(add_app, test_tmp_dir):
     hfss = add_app(application=Hfss, solution_type="SBR+")
 
