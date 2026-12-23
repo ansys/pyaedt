@@ -2369,20 +2369,23 @@ class Desktop(PyAedtBase):
         return self.__release_and_close_desktop(close_projects=True, close_aedt_app=True)
 
     def enable_autosave(self, interval: int | None = None) -> bool:
-        """Enable autosave; `interval`: save every N edits, unchanged when None.
+        """Enable autosave.
+
+        Parameters
+        ----------
+        interval : int, optional
+            Number of edits between autosaves. The default is ``None``, in which case the current interval is unchanged.
 
         Examples
         --------
-        >>> import ansys.aedt.core
-        >>> desktop = ansys.aedt.core.Desktop("2026.1")
-        PyAEDT INFO: pyaedt v...
-        PyAEDT INFO: Python version ...
+        >>> from ansys.aedt.core import Desktop
+        >>> desktop = Desktop()
         >>> desktop.enable_autosave(interval=10)
 
         """
         if interval is not None:
             if interval < 1:
-                raise ValueError("interval must be 1 or more")
+                raise ValueError("Interval must be 1 or more.")
             self.odesktop.SetRegistryInt("Desktop/Settings/ProjectOptions/AutoSaveInterval", interval)
         self.odesktop.EnableAutoSave(True)
         return True
@@ -2392,10 +2395,8 @@ class Desktop(PyAedtBase):
 
         Examples
         --------
-        >>> import ansys.aedt.core
-        >>> desktop = ansys.aedt.core.Desktop("2026.1")
-        PyAEDT INFO: pyaedt v...
-        PyAEDT INFO: Python version ...
+        >>> from ansys.aedt.core import Desktop
+        >>> desktop = Desktop()
         >>> desktop.disable_autosave()
 
         """
