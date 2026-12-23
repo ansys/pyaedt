@@ -297,11 +297,7 @@ class InteractionInstance:
 
     @min_aedt_version("2027.2")
     @pyaedt_function_handler()
-    def plot_power_at_port(
-        self,
-        power_type: PowerType,
-        component_connection: ComponentConnection
-    ) -> Figure:
+    def plot_power_at_port(self, power_type: PowerType, component_connection: ComponentConnection) -> Figure:
         """Plots the power trace data output at a given rx side port using matplotlib.
 
         Parameters

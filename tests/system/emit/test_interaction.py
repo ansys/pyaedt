@@ -29,7 +29,9 @@ import tempfile
 import pytest
 
 from ansys.aedt.core import Emit
-from ansys.aedt.core.emit_core.emit_constants import EmiType, PowerType, ResultType
+from ansys.aedt.core.emit_core.emit_constants import EmiType
+from ansys.aedt.core.emit_core.emit_constants import PowerType
+from ansys.aedt.core.emit_core.emit_constants import ResultType
 from ansys.aedt.core.emit_core.nodes.generated.couplings_node import CouplingsNode
 from ansys.aedt.core.emit_core.results.interaction import Interaction
 from ansys.aedt.core.emit_core.results.interaction_domain import InteractionDomain
@@ -406,7 +408,7 @@ def test_non_numeric_results(non_numeric_results):
     with pytest.raises(ValueError) as e:
         interaction.get_instance(inst_domain)
     assert "The interaction domain must be fully defined" in str(e.value)
-    
+
     # Bad receiver band name
     inst_domain.set_interferer("Self Interaction - Self Interaction", "Band", 96000000, "Hz")
     inst_domain.set_receiver("Low Susc Rx - Low Susc Rx", "Bad Band", 102000000, "Hz")
@@ -452,7 +454,7 @@ def test_non_numeric_results(non_numeric_results):
     with pytest.raises(ValueError) as e:
         instance.get_value(ResultType.SENSITIVITY)
     assert "Less than -300 dB" in str(e.value)
-    
+
     # Amp Sat -> High Susc Rx: amplifier saturated
     inst_domain.set_interferer("Amp Sat - Amp Sat", "Band", 110000000, "Hz")
     instance = interaction.get_instance(inst_domain)

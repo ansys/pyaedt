@@ -345,7 +345,7 @@ def test_get_traceback(cell_phone):
     assert traceback[1].to_port == "Port 1"
 
 
- # N to 1 case with intermod and multiple paths
+# N to 1 case with intermod and multiple paths
 @pytest.mark.skipif(DESKTOP_VERSION < "2027.2", reason="Skipped on versions earlier than 2027.2")
 def test_get_n_to_1_and_multipath_details(cell_phone):
     domain = InteractionDomain(cell_phone)
@@ -366,7 +366,10 @@ def test_get_n_to_1_and_multipath_details(cell_phone):
     # N to 1 contributor list
     contributor_list = worst_instance.get_contributor_labels(EmiType.POINT)
     assert len(contributor_list) == 4
-    assert contributor_list[1] == "3f<sub>1</sub>-7f<sub>2</sub><br>f<sub>1</sub>: WiFi - 802.11-2012 [2.427 GHz] Fundamental<br>f<sub>2</sub>: GSM Mobile Station [0.8294 GHz] Fundamental<br>NB Power = -109.037883 dBm"
+    assert (
+        contributor_list[1]
+        == "3f<sub>1</sub>-7f<sub>2</sub><br>f<sub>1</sub>: WiFi - 802.11-2012 [2.427 GHz] Fundamental<br>f<sub>2</sub>: GSM Mobile Station [0.8294 GHz] Fundamental<br>NB Power = -109.037883 dBm"
+    )
 
     # N to 1 traceback with intermod and power flowing back to the tx
     traceback = worst_instance.get_traceback(EmiType.POINT)
@@ -392,7 +395,7 @@ def test_get_n_to_1_and_multipath_details(cell_phone):
     connection.set_components("Amplifier", "TR Switch")
     data3 = worst_instance.export_power_at_port_to_csv(PowerType.NARROWBAND, connection, "")
     assert len(data) == len(data3), "Power plot for forward connection should be the same when ports are skipped"
-    
+
     # power at port for backward flowing power (compare all connection formats)
     connection = ComponentConnection(cell_phone, 0)
     connection.set_from_component("TR Switch", "2")
@@ -408,4 +411,3 @@ def test_get_n_to_1_and_multipath_details(cell_phone):
     connection.set_components("TR Switch", "Amplifier")
     data3 = worst_instance.export_power_at_port_to_csv(PowerType.NARROWBAND, connection, "")
     assert len(data) == len(data3), "Power plot for backward connection should be the same when ports are skipped"
-
