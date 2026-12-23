@@ -59,7 +59,6 @@ REPO_ROOT = TESTS_PATH.parent
 UNIT_TEST_PREFIX = "tests/unit"
 UNIT_EXTENSIONS_TEST_PREFIX = "tests/unit/extensions"
 DOWNLOADS_TEST_PREFIX = "tests/unit/test_downloads.py"
-OSM_SOLVERS_TEST_PATH = Path("tests/system/solvers/sequential/test_osm.py")
 INTEGRATION_TEST_PREFIX = "tests/integration"
 SYSTEM_TEST_PREFIX = "tests/system"
 SYSTEM_SOLVERS_TEST_PREFIX = "tests/system/solvers"
@@ -142,12 +141,6 @@ edb_ignore_udsfullpath_warn = pytest.mark.filterwarnings("ignore:'uds_fullpath' 
 solver_xfail = pytest.mark.xfail(
     condition=os.environ.get("PYAEDT_SOLVER_XFAIL") == "1",
     reason="Solver tests are unstable",
-)
-
-# Mark OpenStreetMap tests as xfail when PYAEDT_OSM_XFAIL=1
-osm_xfail = pytest.mark.xfail(
-    condition=os.environ.get("PYAEDT_OSM_XFAIL") == "1",
-    reason="OpenStreetMap tests are unstable or planned for removal",
 )
 
 # ================================
@@ -233,14 +226,6 @@ def _is_transient_osm_error(exc: BaseException) -> bool:
     return bool(re.match(r"^'[^']+' responded: (429|502|503|504)\b", str(exc)))
 
 
-def _is_osm_timeout_error(item: pytest.Item, exc: BaseException) -> bool:
-    """Identify pytest-timeout failures for OSM solver tests."""
-    if item.path != REPO_ROOT / OSM_SOLVERS_TEST_PATH:
-        return False
-
-    return bool(re.match(r"^Timeout \(>.+s\) from pytest-timeout\.$", str(exc)))
-
-
 def _is_github_example_data_rate_limit_error(exc: BaseException) -> bool:
     """Identify GitHub API rate-limit responses for the example-data repository."""
     if not isinstance(exc, HTTPError) or exc.response is None or exc.response.status_code != 403:
@@ -283,9 +268,6 @@ def pytest_runtest_makereport(item, call):
     elif _env_is_truthy("PYAEDT_OSM_XFAIL") and _is_transient_osm_error(exc):
         report.outcome = "skipped"
         report.wasxfail = f"Transient OpenStreetMap API server response failure: {exc}"
-    elif _env_is_truthy("PYAEDT_OSM_XFAIL") and _is_osm_timeout_error(item, exc):
-        report.outcome = "skipped"
-        report.wasxfail = f"OpenStreetMap import timed out: {exc}"
     elif item.path == REPO_ROOT / DOWNLOADS_TEST_PREFIX and _is_github_example_data_rate_limit_error(exc):
         report.outcome = "skipped"
         report.wasxfail = "GitHub API rate limit exceeded while downloading example data"

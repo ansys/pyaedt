@@ -35,10 +35,6 @@ from ansys.aedt.core.generic.settings import is_linux
 from ansys.aedt.core.modeler.advanced_cad.osm import BuildingsPrep
 from ansys.aedt.core.modeler.advanced_cad.osm import RoadPrep
 from ansys.aedt.core.modeler.advanced_cad.osm import TerrainPrep
-from tests.conftest import osm_xfail
-
-# Apply the OpenStreetMap xfail marker to all tests in this module.
-pytestmark = osm_xfail
 
 
 @pytest.fixture
@@ -50,6 +46,7 @@ def temp_cad_path(tmp_path):
 
 
 @pytest.mark.skipif(is_linux, reason="Failing VTK in Linux runners")
+@pytest.mark.skip(reason="Unstable OSM external dependency/timeouts in CI; test planned for removal")
 def test_import_from_open_street_map(add_app, test_tmp_dir):
     hfss = add_app(application=Hfss, solution_type="SBR+")
 
