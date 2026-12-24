@@ -160,28 +160,28 @@ class InteractionInstance:
         if DESKTOP_VERSION >= "2027.2":
             with _catch_aedt_errors(self.emit_project, "Failed to get result value."):
                 value = self.emit_project._emit_com_module.GetResultValue(
-                self.revision.results_index,
-                self.domain.receiver_name,
-                self.domain.receiver_band_name,
-                self.domain.receiver_channel_frequency,
-                self.domain.interferer_names,
-                self.domain.interferer_band_names,
-                self.domain.interferer_channel_frequencies,
-                result_type,
-                emi_type,
-            )
+                    self.revision.results_index,
+                    self.domain.receiver_name,
+                    self.domain.receiver_band_name,
+                    self.domain.receiver_channel_frequency,
+                    self.domain.interferer_names,
+                    self.domain.interferer_band_names,
+                    self.domain.interferer_channel_frequencies,
+                    result_type,
+                    emi_type,
+                )
         else:
             with _catch_aedt_errors(self.emit_project, "Failed to get result value."):
                 value = self.emit_project._emit_com_module.GetResultValue(
-                self.revision.results_index,
-                self.domain.receiver_name,
-                self.domain.receiver_band_name,
-                self.domain.receiver_channel_frequency,
-                self.domain.interferer_names,
-                self.domain.interferer_band_names,
-                self.domain.interferer_channel_frequencies,
-                result_type,
-            )
+                    self.revision.results_index,
+                    self.domain.receiver_name,
+                    self.domain.receiver_band_name,
+                    self.domain.receiver_channel_frequency,
+                    self.domain.interferer_names,
+                    self.domain.interferer_band_names,
+                    self.domain.interferer_channel_frequencies,
+                    result_type,
+                )
         if float(value) < -30000 or float(value) > 30000:
             warning = self.get_result_warning()
             raise ValueError(f"Value not valid: {warning}")
