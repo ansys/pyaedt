@@ -38,6 +38,7 @@ from ansys.aedt.core.emit_core.results.interaction_domain import InteractionDoma
 from ansys.aedt.core.emit_core.results.traceback import Traceback
 from ansys.aedt.core.generic.general_methods import pyaedt_function_handler
 from ansys.aedt.core.internal.checks import min_aedt_version
+from tests.conftest import DESKTOP_VERSION
 
 if TYPE_CHECKING:
     from matplotlib.figure import Figure
@@ -156,8 +157,9 @@ class InteractionInstance:
         elif result_type in (ResultType.DESENSE, ResultType.SENSITIVITY) and self._encoded_desense == 30201:
             raise ValueError("Desense and sensitivity values not available.")
 
-        with _catch_aedt_errors(self.emit_project, "Failed to get result value."):
-            value = self.emit_project._emit_com_module.GetResultValue(
+        if DESKTOP_VERSION >= "2027.2":
+            with _catch_aedt_errors(self.emit_project, "Failed to get result value."):
+                value = self.emit_project._emit_com_module.GetResultValue(
                 self.revision.results_index,
                 self.domain.receiver_name,
                 self.domain.receiver_band_name,
@@ -167,6 +169,18 @@ class InteractionInstance:
                 self.domain.interferer_channel_frequencies,
                 result_type,
                 emi_type,
+            )
+        else:
+            with _catch_aedt_errors(self.emit_project, "Failed to get result value."):
+                value = self.emit_project._emit_com_module.GetResultValue(
+                self.revision.results_index,
+                self.domain.receiver_name,
+                self.domain.receiver_band_name,
+                self.domain.receiver_channel_frequency,
+                self.domain.interferer_names,
+                self.domain.interferer_band_names,
+                self.domain.interferer_channel_frequencies,
+                result_type,
             )
         if float(value) < -30000 or float(value) > 30000:
             warning = self.get_result_warning()
