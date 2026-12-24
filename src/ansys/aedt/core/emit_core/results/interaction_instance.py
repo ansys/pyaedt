@@ -28,12 +28,17 @@ from typing import TYPE_CHECKING
 
 from ansys.aedt.core.emit_core.emit_constants import EMI_CATEGORY_TO_INTERFERER_TYPE
 from ansys.aedt.core.emit_core.emit_constants import EMIInterfererType
+from ansys.aedt.core.emit_core.emit_constants import EmiType
 from ansys.aedt.core.emit_core.emit_constants import PowerType
 from ansys.aedt.core.emit_core.emit_constants import ResultType
+from ansys.aedt.core.emit_core.emit_utils import _catch_aedt_errors
 from ansys.aedt.core.emit_core.nodes.emit_node import EmitNode
+from ansys.aedt.core.emit_core.results.component_connection import ComponentConnection
 from ansys.aedt.core.emit_core.results.interaction_domain import InteractionDomain
+from ansys.aedt.core.emit_core.results.traceback import Traceback
 from ansys.aedt.core.generic.general_methods import pyaedt_function_handler
 from ansys.aedt.core.internal.checks import min_aedt_version
+from tests.conftest import DESKTOP_VERSION
 
 if TYPE_CHECKING:
     from matplotlib.figure import Figure
@@ -68,15 +73,16 @@ class InteractionInstance:
         if error:
             raise ValueError(f"Interaction instance is not valid: {error}")
 
-        warning = self.emit_project._emit_com_module.GetResultWarning(
-            self.revision.results_index,
-            self.domain.receiver_name,
-            self.domain.receiver_band_name,
-            self.domain.receiver_channel_frequency,
-            self.domain.interferer_names,
-            self.domain.interferer_band_names,
-            self.domain.interferer_channel_frequencies,
-        )
+        with _catch_aedt_errors(self.emit_project, "Failed to get result warning."):
+            warning = self.emit_project._emit_com_module.GetResultWarning(
+                self.revision.results_index,
+                self.domain.receiver_name,
+                self.domain.receiver_band_name,
+                self.domain.receiver_channel_frequency,
+                self.domain.interferer_names,
+                self.domain.interferer_band_names,
+                self.domain.interferer_channel_frequencies,
+            )
         return str(warning) if warning else ""
 
     @min_aedt_version("2027.1")
@@ -97,20 +103,21 @@ class InteractionInstance:
         if error:
             raise ValueError(f"Interaction instance is not valid: {error}")
 
-        valid_values = self.emit_project._emit_com_module.HasValidResultValues(
-            self.revision.results_index,
-            self.domain.receiver_name,
-            self.domain.receiver_band_name,
-            self.domain.receiver_channel_frequency,
-            self.domain.interferer_names,
-            self.domain.interferer_band_names,
-            self.domain.interferer_channel_frequencies,
-        )
+        with _catch_aedt_errors(self.emit_project, "Failed to fetch result value validity."):
+            valid_values = self.emit_project._emit_com_module.HasValidResultValues(
+                self.revision.results_index,
+                self.domain.receiver_name,
+                self.domain.receiver_band_name,
+                self.domain.receiver_channel_frequency,
+                self.domain.interferer_names,
+                self.domain.interferer_band_names,
+                self.domain.interferer_channel_frequencies,
+            )
         return bool(valid_values)
 
     @min_aedt_version("2027.1")
     @pyaedt_function_handler()
-    def get_value(self, result_type: ResultType) -> float:
+    def get_value(self, result_type: ResultType, emi_type: EmiType = EmiType.HIGHEST) -> float:
         """
         Get the value of this interaction.
 
@@ -118,6 +125,8 @@ class InteractionInstance:
         ----------
         result_type : ResultType
             The type of result to get (EMI, DESENSE, SENSITIVITY, or POWER_AT_RX).
+        emi_type : EmiType, optional
+            The EMI type to get (POINT, NOISE, PEAK, HIGHEST).
 
         Returns
         -------
@@ -138,6 +147,8 @@ class InteractionInstance:
             raise ValueError(
                 f"Invalid result type: {result_type}. Must be one of: EMI, DESENSE, SENSITIVITY, POWER_AT_RX."
             )
+        if emi_type not in (EmiType.POINT, EmiType.NOISE, EmiType.PEAK, EmiType.HIGHEST):
+            raise ValueError(f"Invalid result type: {emi_type}. Must be one of: POINT, NOISE, PEAK, HIGHEST.")
 
         # For worst-case instances, check if the requested result type is available locally
         # (a worst-case EMI instance has _encoded_desense=30201 meaning "not available")
@@ -146,16 +157,31 @@ class InteractionInstance:
         elif result_type in (ResultType.DESENSE, ResultType.SENSITIVITY) and self._encoded_desense == 30201:
             raise ValueError("Desense and sensitivity values not available.")
 
-        value = self.emit_project._emit_com_module.GetResultValue(
-            self.revision.results_index,
-            self.domain.receiver_name,
-            self.domain.receiver_band_name,
-            self.domain.receiver_channel_frequency,
-            self.domain.interferer_names,
-            self.domain.interferer_band_names,
-            self.domain.interferer_channel_frequencies,
-            result_type,
-        )
+        if DESKTOP_VERSION >= "2027.2":
+            with _catch_aedt_errors(self.emit_project, "Failed to get result value."):
+                value = self.emit_project._emit_com_module.GetResultValue(
+                    self.revision.results_index,
+                    self.domain.receiver_name,
+                    self.domain.receiver_band_name,
+                    self.domain.receiver_channel_frequency,
+                    self.domain.interferer_names,
+                    self.domain.interferer_band_names,
+                    self.domain.interferer_channel_frequencies,
+                    result_type,
+                    emi_type,
+                )
+        else:
+            with _catch_aedt_errors(self.emit_project, "Failed to get result value."):
+                value = self.emit_project._emit_com_module.GetResultValue(
+                    self.revision.results_index,
+                    self.domain.receiver_name,
+                    self.domain.receiver_band_name,
+                    self.domain.receiver_channel_frequency,
+                    self.domain.interferer_names,
+                    self.domain.interferer_band_names,
+                    self.domain.interferer_channel_frequencies,
+                    result_type,
+                )
         if float(value) < -30000 or float(value) > 30000:
             warning = self.get_result_warning()
             raise ValueError(f"Value not valid: {warning}")
@@ -188,15 +214,16 @@ class InteractionInstance:
         if not self.has_valid_values():
             raise ValueError("An EMI value is not available so the largest EMI problem type is undefined.")
 
-        category = self.emit_project._emit_com_module.GetLargestEmiProblemType(
-            self.revision.results_index,
-            self.domain.receiver_name,
-            self.domain.receiver_band_name,
-            self.domain.receiver_channel_frequency,
-            self.domain.interferer_names,
-            self.domain.interferer_band_names,
-            self.domain.interferer_channel_frequencies,
-        )
+        with _catch_aedt_errors(self.emit_project, "Failed to get largest EMI problem type."):
+            category = self.emit_project._emit_com_module.GetLargestEmiProblemType(
+                self.revision.results_index,
+                self.domain.receiver_name,
+                self.domain.receiver_band_name,
+                self.domain.receiver_channel_frequency,
+                self.domain.interferer_names,
+                self.domain.interferer_band_names,
+                self.domain.interferer_channel_frequencies,
+            )
 
         # Map the category to the enum
         result = EMI_CATEGORY_TO_INTERFERER_TYPE.get(int(category))
@@ -246,9 +273,7 @@ class InteractionInstance:
     def export_power_at_port_to_csv(
         self,
         power_type: PowerType,
-        component: str | EmitNode,
-        port_name: str,
-        toward_tx: bool = False,
+        component_connection: ComponentConnection,
         file_name: str = "",
     ) -> str | None:
         """Exports the power trace data output at a given rx side port to a CSV file.
@@ -257,12 +282,8 @@ class InteractionInstance:
         ----------
         power_type: PowerType
             The type of power to export (NARROWBAND or BROADBAND).
-        component: str | EmitNode
-            The component node or name to export the power trace from.
-        port_name: str
-            The rx side port name to export the power trace from.
-        toward_tx: bool, optional, default False
-            If True, export the trace for power going toward the tx radio.
+        component_connection: ComponentConnection
+            The connection defining the from and to ports power is flowing through
         file_name: str, optional
             full path to the file to export to.
 
@@ -276,39 +297,29 @@ class InteractionInstance:
         vals = ["true"]
         keys.append("EmiType")
         vals.append("NBPowerTrace" if power_type == PowerType.NARROWBAND else "BBPowerTrace")
-        full_port_name = ""
-        if isinstance(component, EmitNode):
-            full_port_name = f"{component._full_node_name}:{port_name}"
-        else:
-            comp_node = self.revision.get_component_node(component)
-            if not isinstance(comp_node, EmitNode):
-                raise ValueError(f"{component} does not exist.")
-            full_port_name = f"{comp_node._full_node_name()}:{port_name}"
-        keys.append("RxSidePortSelection") if toward_tx else keys.append("TxSidePortSelection")
-        vals.append(full_port_name)
-        keys.append("Direction")
-        vals.append("Toward" if toward_tx else "Away")
+        keys.append("FromComponentSelection")
+        vals.append(component_connection.from_component)
+        keys.append("FromPortSelection")
+        vals.append(component_connection.from_port)
+        keys.append("ToComponentSelection")
+        vals.append(component_connection.to_component)
+        keys.append("ToPortSelection")
+        vals.append(component_connection.to_port)
         self.domain._populate_result_trace_properties(keys, vals)
         sim_node: EmitNode = self.revision.get_simulation_node()
         return sim_node._export_to_csv(file_name, "|".join(keys), "|".join(vals))
 
     @min_aedt_version("2027.2")
     @pyaedt_function_handler()
-    def plot_power_at_port(
-        self, power_type: PowerType, component: str | EmitNode, port_name: str, toward_tx: bool = False
-    ) -> Figure:
+    def plot_power_at_port(self, power_type: PowerType, component_connection: ComponentConnection) -> Figure:
         """Plots the power trace data output at a given rx side port using matplotlib.
 
         Parameters
         ----------
         power_type: PowerType
             The type of power to export (NARROWBAND or BROADBAND).
-        component: str | EmitNode
-            The component node or name to export the power trace from.
-        port_name: str
-            The rx side port name to export the power trace from.
-        toward_tx: bool, optional, default False
-            If True, export the trace for power going toward the tx radio.
+        component_connection: ComponentConnection
+            The connection defining the from and to ports power is flowing through
 
         Returns
         -------
@@ -320,18 +331,14 @@ class InteractionInstance:
         vals = ["true"]
         keys.append("EmiType")
         vals.append("NBPowerTrace" if power_type == PowerType.NARROWBAND else "BBPowerTrace")
-        full_port_name = ""
-        if isinstance(component, EmitNode):
-            full_port_name = f"{component._full_node_name}:{port_name}"
-        else:
-            comp_node = self.revision.get_component_node(component)
-            if not isinstance(comp_node, EmitNode):
-                raise ValueError(f"{component} does not exist.")
-            full_port_name = f"{comp_node._full_node_name()}:{port_name}"
-        keys.append("RxSidePortSelection") if toward_tx else keys.append("TxSidePortSelection")
-        vals.append(full_port_name)
-        keys.append("Direction")
-        vals.append("Toward" if toward_tx else "Away")
+        keys.append("FromComponentSelection")
+        vals.append(component_connection.from_component)
+        keys.append("FromPortSelection")
+        vals.append(component_connection.from_port)
+        keys.append("ToComponentSelection")
+        vals.append(component_connection.to_component)
+        keys.append("ToPortSelection")
+        vals.append(component_connection.to_port)
 
         self.domain._populate_result_trace_properties(keys, vals)
         sim_node: EmitNode = self.revision.get_simulation_node()
@@ -443,3 +450,111 @@ class InteractionInstance:
         if not self.domain.is_single_instance():
             return "Instance domain is not single instance"
         return ""
+
+    @min_aedt_version("2027.2")
+    @pyaedt_function_handler()
+    def get_point_emi_max_list(self) -> list[tuple[float, float]]:
+        """Get the point EMI frequency/power list sorted by highest power first
+
+        Returns
+        -------
+        list
+            List of point EMI values.
+        """
+        with _catch_aedt_errors(self.emit_project, "Failed to get EMI point list."):
+            emi_values_csv = self.emit_project._emit_com_module.GetSortedEmiPointList(
+                self.revision.results_index,
+                self.domain.receiver_name,
+                self.domain.receiver_band_name,
+                self.domain.receiver_channel_frequency,
+                self.domain.interferer_names,
+                self.domain.interferer_band_names,
+                self.domain.interferer_channel_frequencies,
+            )
+        emi_str_values_list = emi_values_csv.split(",")
+        emi_float_values_list = [float(x) for x in emi_str_values_list]
+        pairs = list(zip(emi_float_values_list[::2], emi_float_values_list[1::2]))
+        pairs.reverse()
+        return pairs
+
+    @min_aedt_version("2027.2")
+    @pyaedt_function_handler()
+    def get_contributor_labels(self, emi_type: EmiType, frequency: float = 0) -> list[str]:
+        """Get the contributor labels for the given result type and optional frequency
+        sorted in order of greatest contribution
+
+        Parameters
+        ----------
+        emi_type: EmiType
+            The type of EMI (POINT or NOISE).
+        frequency: float
+            Optional frequency for POINT EMI (defaults to frequency of highest EMI).
+
+        Returns
+        -------
+        list
+            List of contributor labels.
+        """
+        # Check if the requested result type is valid
+        if emi_type not in (EmiType.POINT, EmiType.NOISE):
+            raise ValueError(f"Invalid emi type: {emi_type}. Must be one of: POINT, NOISE.")
+        with _catch_aedt_errors(self.emit_project, "Failed to get contributor labels."):
+            contributor_list = self.emit_project._emit_com_module.GetContributorLabels(
+                self.revision.results_index,
+                self.domain.receiver_name,
+                self.domain.receiver_band_name,
+                self.domain.receiver_channel_frequency,
+                self.domain.interferer_names,
+                self.domain.interferer_band_names,
+                self.domain.interferer_channel_frequencies,
+                emi_type,
+                frequency,
+            )
+        return contributor_list
+
+    @min_aedt_version("2027.2")
+    @pyaedt_function_handler()
+    def get_traceback(self, emi_type: EmiType, frequency: float = -1, contributor_index: int = 0) -> Traceback:
+        """Get the traceback for the given emi type and optional frequency and contributor index
+
+        Parameters
+        ----------
+        emi_type: EmiType
+            The type of EMI (POINT or NOISE).
+        frequency: float
+            Optional frequency for POINT EMI (defaults to frequency of highest EMI).
+        contributor_index: int
+            Optional index of the contributor (defaults to 0, aka the largest).
+
+        Returns
+        -------
+        Traceback
+            Traceback object containing all the connections power is flowing through
+        """
+        # Check if the requested result type is valid
+        if emi_type not in (EmiType.POINT, EmiType.NOISE):
+            raise ValueError(f"Invalid emi type: {emi_type}. Must be one of: POINT, NOISE.")
+        with _catch_aedt_errors(self.emit_project, "Failed to get traceback."):
+            traceback_list = self.emit_project._emit_com_module.GetTraceback(
+                self.revision.results_index,
+                self.domain.receiver_name,
+                self.domain.receiver_band_name,
+                self.domain.receiver_channel_frequency,
+                self.domain.interferer_names,
+                self.domain.interferer_band_names,
+                self.domain.interferer_channel_frequencies,
+                emi_type,
+                frequency,
+                contributor_index,
+            )
+            traceback = Traceback()
+            for item in traceback_list:
+                connection = ComponentConnection(self.emit_project._emit_com_module, self.revision.results_index)
+                connection.set_components(
+                    item.split("->")[0].split(":")[0],
+                    item.split("->")[1].split(":")[0],
+                    item.split("->")[0].split(":")[1],
+                    item.split("->")[1].split(":")[1],
+                )
+                traceback.append(connection)
+            return traceback

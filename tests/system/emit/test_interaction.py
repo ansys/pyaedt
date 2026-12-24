@@ -29,6 +29,8 @@ import tempfile
 import pytest
 
 from ansys.aedt.core import Emit
+from ansys.aedt.core.emit_core.emit_constants import EmiType
+from ansys.aedt.core.emit_core.emit_constants import PowerType
 from ansys.aedt.core.emit_core.emit_constants import ResultType
 from ansys.aedt.core.emit_core.nodes.generated.couplings_node import CouplingsNode
 from ansys.aedt.core.emit_core.results.interaction import Interaction
@@ -468,6 +470,20 @@ def test_non_numeric_results(non_numeric_results):
     with pytest.raises(ValueError) as e:
         instance.get_value(ResultType.SENSITIVITY)
     assert "An amplifier was saturated" in str(e.value)
+
+    # Getting contributors, traceback, and power at port should still work with amplifier saturation
+    contributor_list = instance.get_contributor_labels(EmiType.POINT)
+    assert len(contributor_list) == 10
+    assert contributor_list[0] == "Amp Sat - Amp Sat [0.11 GHz] Fundamental [0.11 GHz]<br>In-Channel Noise = 40.0 dBm"
+    traceback = instance.get_traceback(EmiType.POINT)
+    assert len(traceback) == 1
+    assert traceback[0].from_component == "Amp Sat - Amp Sat"
+    assert traceback[0].from_port == "Port 1"
+    assert traceback[0].to_component == "Amplifier"
+    assert traceback[0].to_port == "1"
+    data = instance.export_power_at_port_to_csv(PowerType.BROADBAND, traceback[0], "")
+    assert data is not None
+    assert len(data) > 0, "Broadband power CSV export should return non-empty data."
 
     inst_domain.set_receiver("Amp Sat - Amp Sat", "Band", 110000000, "Hz")
     with pytest.raises(ValueError) as e:

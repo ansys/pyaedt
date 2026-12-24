@@ -27,7 +27,10 @@ from pathlib import Path
 import pytest
 
 from ansys.aedt.core import Emit
+from ansys.aedt.core.emit_core.emit_constants import EmiType
+from ansys.aedt.core.emit_core.emit_constants import PowerType
 from ansys.aedt.core.emit_core.emit_constants import ResultType
+from ansys.aedt.core.emit_core.results.component_connection import ComponentConnection
 from ansys.aedt.core.emit_core.results.interaction_domain import InteractionDomain
 from ansys.aedt.core.emit_core.results.interaction_instance import InteractionInstance
 from tests import TESTS_EMIT_PATH
@@ -81,11 +84,16 @@ def test_instance_get_value(cell_phone):
     sensitivity = instance.get_value(ResultType.SENSITIVITY)
     desense = instance.get_value(ResultType.DESENSE)
     emi = instance.get_value(ResultType.EMI)
+    point_emi = instance.get_value(ResultType.EMI, EmiType.POINT)
+    noise_emi = instance.get_value(ResultType.EMI, EmiType.NOISE)
 
     assert round(power_at_rx, 4) == -18.4894
     assert sensitivity == -125
     assert desense == -4.86
     assert emi == -4.86
+    assert round(point_emi, 2) == -28.49
+    assert round(noise_emi, 2) == -4.86
+    # TODO: test peak emi
 
 
 @pytest.mark.skipif(DESKTOP_VERSION < "2027.1", reason="Skipped on versions earlier than 2027.1")
@@ -222,3 +230,185 @@ def test_instance_get_worst_instance(cell_phone):
     with pytest.raises(ValueError) as e:
         interaction.get_worst_instance(ResultType.POWER_AT_RX)
     assert "Worst case instances are not available for Power At Rx." in str(e.value)
+
+
+@pytest.mark.skipif(DESKTOP_VERSION < "2027.2", reason="Skipped on versions earlier than 2027.2")
+def test_get_point_emi_max_list(cell_phone):
+    rev = cell_phone.results.analyze()
+    sim = rev.get_simulation()
+    domain = InteractionDomain(cell_phone)
+    domain.set_receiver(radio="GPS Receiver", band="L2")
+    domain.set_interferers(radios=["WiFi - 802.11-2012"], bands=["Tx OFDM - 54 Mbps"])
+
+    interaction = sim.run(domain)
+
+    worst_instance = interaction.get_worst_instance(ResultType.EMI)
+    sim.purge(domain)  # should no longer need
+    list = worst_instance.get_point_emi_max_list()
+
+    assert len(list) == 86
+    assert list[0] == (2421000000, pytest.approx(-28.489357587546912))
+
+
+@pytest.mark.skipif(DESKTOP_VERSION < "2027.2", reason="Skipped on versions earlier than 2027.2")
+def test_get_contributor_labels(cell_phone):
+    rev = cell_phone.results.analyze()
+    sim = rev.get_simulation()
+    domain = InteractionDomain(cell_phone)
+    domain.set_receiver(radio="GPS Receiver", band="L2")
+    domain.set_interferers(radios=["WiFi - 802.11-2012"], bands=["Tx OFDM - 54 Mbps"])
+
+    interaction = sim.run(domain)
+
+    worst_instance = interaction.get_worst_instance(ResultType.EMI)
+    sim.purge(domain)  # should no longer need
+
+    # default EMI
+    contributor_list = worst_instance.get_contributor_labels(EmiType.POINT)
+    assert len(contributor_list) == 1
+    assert contributor_list[0] == "WiFi - 802.11-2012 [2.412 GHz] Fundamental<br>NB Power = -18.489358 dBm"
+
+    # specific frequency EMI
+    point_list = worst_instance.get_point_emi_max_list()
+    assert point_list[0][0] == 2421000000
+    assert point_list[0][1] == -28.489357587546912
+    assert point_list[1][0] == 2420000000
+    assert point_list[1][1] == -28.566075581764693
+    contributor_list = worst_instance.get_contributor_labels(EmiType.POINT, point_list[1][0])
+    assert len(contributor_list) == 1
+    assert contributor_list[0] == "WiFi - 802.11-2012 [2.412 GHz] Fundamental<br>NB Power = -18.566076 dBm"
+
+    # noise
+    contributor_list = worst_instance.get_contributor_labels(EmiType.NOISE)
+    assert len(contributor_list) == 2
+    assert contributor_list[0] == "Antenna (GPS) Noise<br>In-Channel Noise = -97.855832 dBm"
+    assert contributor_list[1] == "WiFi - 802.11-2012 [2.412 GHz] Noise<br>In-Channel Noise = -160.208882 dBm"
+
+
+@pytest.mark.skipif(DESKTOP_VERSION < "2027.2", reason="Skipped on versions earlier than 2027.2")
+def test_get_traceback(cell_phone):
+    rev = cell_phone.results.analyze()
+    sim = rev.get_simulation()
+    domain = InteractionDomain(cell_phone)
+    domain.set_receiver(radio="GPS Receiver", band="L2")
+    domain.set_interferers(radios=["WiFi - 802.11-2012"], bands=["Tx OFDM - 54 Mbps"])
+
+    interaction = sim.run(domain)
+
+    worst_instance = interaction.get_worst_instance(ResultType.EMI)
+    sim.purge(domain)  # should no longer need
+
+    # default EMI
+    traceback = worst_instance.get_traceback(EmiType.POINT)
+    assert len(traceback) == 2
+    assert not traceback.is_multipath()
+    assert traceback[0].from_component == "WiFi - 802.11-2012"
+    assert traceback[0].from_port == "Port 1"
+    assert traceback[0].to_component == "WiFi"
+    assert traceback[0].to_port == "in"
+    assert traceback[1].from_component == "GPS"
+    assert traceback[1].from_port == "in"
+    assert traceback[1].to_component == "GPS Receiver"
+    assert traceback[1].to_port == "Port 1"
+
+    # specific frequency EMI
+    point_list = worst_instance.get_point_emi_max_list()
+    traceback = worst_instance.get_traceback(EmiType.POINT, point_list[0][0])
+    assert len(traceback) == 2
+    assert traceback[0].from_component == "WiFi - 802.11-2012"
+    assert traceback[0].from_port == "Port 1"
+    assert traceback[0].to_component == "WiFi"
+    assert traceback[0].to_port == "in"
+    assert traceback[1].from_component == "GPS"
+    assert traceback[1].from_port == "in"
+    assert traceback[1].to_component == "GPS Receiver"
+    assert traceback[1].to_port == "Port 1"
+
+    # noise
+    traceback = worst_instance.get_traceback(EmiType.NOISE, contributor_index=0)
+    assert len(traceback) == 1
+    assert traceback[0].from_component == "GPS"
+    assert traceback[0].from_port == "in"
+    assert traceback[0].to_component == "GPS Receiver"
+    assert traceback[0].to_port == "Port 1"
+
+    # noise, second contributor
+    traceback = worst_instance.get_traceback(EmiType.NOISE, contributor_index=1)
+    assert len(traceback) == 2
+    assert traceback[0].from_component == "WiFi - 802.11-2012"
+    assert traceback[0].from_port == "Port 1"
+    assert traceback[0].to_component == "WiFi"
+    assert traceback[0].to_port == "in"
+    assert traceback[1].from_component == "GPS"
+    assert traceback[1].from_port == "in"
+    assert traceback[1].to_component == "GPS Receiver"
+    assert traceback[1].to_port == "Port 1"
+
+
+# N to 1 case with intermod and multiple paths
+@pytest.mark.skipif(DESKTOP_VERSION < "2027.2", reason="Skipped on versions earlier than 2027.2")
+def test_get_n_to_1_and_multipath_details(cell_phone):
+    domain = InteractionDomain(cell_phone)
+    domain.set_receiver(radio="GPS Receiver")
+    rev = cell_phone.results.analyze()
+    sim = rev.get_simulation()
+    sim.n_to_1_limit = -1
+    interaction = sim.run(domain)
+    worst_instance = interaction.get_worst_instance(ResultType.EMI)
+    assert worst_instance.get_value(ResultType.EMI) == 19.24
+    sim.purge(domain)  # should no longer need results
+
+    # N to 1 emi point list
+    point_list = worst_instance.get_point_emi_max_list()
+    assert point_list[0][0] == 1570000000
+    assert round(point_list[0][1], 2) == 19.15
+
+    # N to 1 contributor list
+    contributor_list = worst_instance.get_contributor_labels(EmiType.POINT)
+    assert len(contributor_list) == 4
+    assert (
+        contributor_list[1] == """3f<sub>1</sub>-7f<sub>2</sub><br>f<sub>1</sub>: WiFi - 802.11-2012"""
+        """ [2.427 GHz] Fundamental<br>f<sub>2</sub>: GSM Mobile Station [0.8294 GHz] Fundamental"""
+        """<br>NB Power = -109.037883 dBm"""
+    )
+
+    # N to 1 traceback with intermod and power flowing back to the tx
+    traceback = worst_instance.get_traceback(EmiType.POINT)
+    assert len(traceback) == 8
+    assert traceback[1].to_component == "Amplifier"
+    assert traceback[1].to_port == "1"
+    assert traceback[4].to_component == "Amplifier"
+    assert traceback[4].to_port == "2"
+    assert traceback[5].from_component == "Amplifier"
+    assert traceback[5].from_port == "2"
+
+    # power at port (compare all connection formats)
+    connection = ComponentConnection(cell_phone, 0)
+    connection.set_from_component("Amplifier", "2")
+    data = worst_instance.export_power_at_port_to_csv(PowerType.NARROWBAND, connection, "")
+    assert data is not None
+    assert len(data) > 0, "Narrowband power CSV export should return non-empty data."
+    connection = ComponentConnection(cell_phone, 0)
+    connection.set_to_component("TR Switch", "2")
+    data2 = worst_instance.export_power_at_port_to_csv(PowerType.NARROWBAND, connection, "")
+    assert len(data) == len(data2), "Power plot for forward connection should be the same regardless of reference port"
+    connection = ComponentConnection(cell_phone, 0)
+    connection.set_components("Amplifier", "TR Switch")
+    data3 = worst_instance.export_power_at_port_to_csv(PowerType.NARROWBAND, connection, "")
+    assert len(data) == len(data3), "Power plot for forward connection should be the same when ports are skipped"
+
+    # power at port for backward flowing power (compare all connection formats)
+    connection = ComponentConnection(cell_phone, 0)
+    connection.set_from_component("TR Switch", "2")
+    data = worst_instance.export_power_at_port_to_csv(PowerType.NARROWBAND, connection, "")
+    assert data is not None
+    assert len(data) > 0, "Narrowband power CSV export should return non-empty data."
+    assert data != data2, "Power plot should be different for forward vs backward flow"
+    connection = ComponentConnection(cell_phone, 0)
+    connection.set_to_component("Amplifier", "2")
+    data2 = worst_instance.export_power_at_port_to_csv(PowerType.NARROWBAND, connection, "")
+    assert data == data2, "Power plot for backward connection should be the same regardless of reference port"
+    connection = ComponentConnection(cell_phone, 0)
+    connection.set_components("TR Switch", "Amplifier")
+    data3 = worst_instance.export_power_at_port_to_csv(PowerType.NARROWBAND, connection, "")
+    assert len(data) == len(data3), "Power plot for backward connection should be the same when ports are skipped"
