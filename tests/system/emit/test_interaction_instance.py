@@ -367,10 +367,9 @@ def test_get_n_to_1_and_multipath_details(cell_phone):
     contributor_list = worst_instance.get_contributor_labels(EmiType.POINT)
     assert len(contributor_list) == 4
     assert (
-        contributor_list[1]
-        == """3f<sub>1</sub>-7f<sub>2</sub><br>f<sub>1</sub>: WiFi - 802.11-2012"""
-         """ [2.427 GHz] Fundamental<br>f<sub>2</sub>: GSM Mobile Station [0.8294 GHz] Fundamental"""
-         """<br>NB Power = -109.037883 dBm"""
+        contributor_list[1] == """3f<sub>1</sub>-7f<sub>2</sub><br>f<sub>1</sub>: WiFi - 802.11-2012"""
+        """ [2.427 GHz] Fundamental<br>f<sub>2</sub>: GSM Mobile Station [0.8294 GHz] Fundamental"""
+        """<br>NB Power = -109.037883 dBm"""
     )
 
     # N to 1 traceback with intermod and power flowing back to the tx
