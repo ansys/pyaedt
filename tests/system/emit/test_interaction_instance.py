@@ -260,7 +260,7 @@ def test_get_contributor_labels(cell_phone):
 
     interaction = sim.run(domain)
 
-    worst_instance = interaction.get_worst_instance(EmiType.POINT)
+    worst_instance = interaction.get_worst_instance(ResultType.EMI)
     sim.purge(domain)  # should no longer need
 
     # default EMI
