@@ -1762,7 +1762,7 @@ class Analysis(Design, PyAedtBase):
     def analyze(
         self,
         setup: str = None,
-        cores: int = None,
+        core_count: int = None,
         tasks: int = None,
         gpus: int = None,
         acf_file: str = None,
@@ -1780,7 +1780,7 @@ class Analysis(Design, PyAedtBase):
         setup : str, optional
             Setup to analyze. The default is ``None``, in which case all
             setups are solved.
-        cores : int, optional
+        core_count : int, optional
             Number of simulation cores. Default is ``None``. If ``None``, the default HPC settings of AEDT are used.
         tasks : int, optional
             Number of simulation tasks. The default is ``None``. If ``None``, the default HPC settings of AEDT are used.
@@ -1829,7 +1829,7 @@ class Analysis(Design, PyAedtBase):
                 file_name=None,
                 machine=machine,
                 run_in_thread=run_in_thread,
-                cores=cores,
+                cores=core_count,
                 tasks=tasks,
                 revert_to_initial_mesh=revert_to_initial_mesh,
                 blocking=blocking,
@@ -1837,7 +1837,7 @@ class Analysis(Design, PyAedtBase):
         else:
             return self.analyze_setup(
                 setup,
-                cores,
+                core_count,
                 tasks,
                 gpus,
                 acf_file,
