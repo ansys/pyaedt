@@ -1,0 +1,6 @@
+autosave\_interval
+==================
+
+.. currentmodule:: ansys.aedt.core.desktop
+
+.. autoproperty:: Desktop.autosave_interval
