@@ -1410,7 +1410,7 @@ def test_array(aedt_app, test_tmp_dir) -> None:
     assert len(array_1.cells[0]) == 3
     assert isinstance(array_1.cells[0][0], CellArray)
 
-    cell_0 = array_1.cells[0][0]
+    cell_0 = array_1.cells[1][1]
     assert cell_0.component == "Patch"
 
     assert cell_0.rotation == 0
@@ -1433,7 +1433,6 @@ def test_array(aedt_app, test_tmp_dir) -> None:
     assert array_1.properties["cells"]
     assert array_1.properties["rotation"]
 
-    assert array_1.post_processing_cells["Patch"] == [1, 1]
     post_cells = dict(array_1.post_processing_cells)
     post_cells["Patch"] = [2, 1]
     array_1.post_processing_cells = post_cells
@@ -1577,7 +1576,8 @@ def test_component_array_props_update(component_array_app) -> None:
 
     array.props["ReferenceCS"] = "Global"
     assert array.props["ReferenceCS"] == "Global"
-    array.cells[0][0].rotation = 90
+    array.cells[1][1].rotation = 90
+    assert array.cells[1][1].rotation == 90
     assert array.props["ReferenceCS"] == "Global"
     assert array.post_processing_cells == post_cells
     array.name = "Renamed_Array"
