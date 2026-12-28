@@ -265,10 +265,7 @@ def test_create_wave_port_from_sheets_modal(aedt_app):
     assert port.props["NumModes"] == 2
     assert port.props["DoDeembed"]
     assert port.props["DeembedDist"] == "5mm"
-    if DESKTOP_VERSION >= "2027.1":
-        assert port.props["Modes"]["Mode1"]["RefImp"] == "40ohm"
-    else:
-        assert port.props["Modes"]["Mode1"]["RenormImp"] == "40ohm"
+    assert port.props["Modes"]["Mode1"]["RenormImp"] == "40ohm"
 
     aedt_app.modeler.create_box([20, 20, 20], [10, 10, 2], name="My_Box", material="Copper")
     aedt_app.modeler.create_box([20, 25, 30], [10, 2, 2], material="Copper")
@@ -287,16 +284,12 @@ def test_create_wave_port_from_sheets_modal(aedt_app):
     assert port3.props["DoDeembed"]
     assert port3.props["DeembedDist"] == "5mm"
     if DESKTOP_VERSION >= "2027.1":
-        assert port3.props["Modes"]["Mode1"]["RefImp"] == "0ohm"
+        assert port3.props["Modes"]["Mode1"]["RenormImp"] == "0ohm"
     else:
         assert "RenormImp" not in port3.props["Modes"]["Mode1"]
 
-    if DESKTOP_VERSION >= "2027.1":
-        port3.props["Modes"]["Mode1"]["RefImp"] = "10ohm"
-        assert port3.props["Modes"]["Mode1"]["RefImp"] == "10ohm"
-    else:
-        port3.props["Modes"]["Mode1"]["RenormImp"] = "10ohm"
-        assert port3.props["Modes"]["Mode1"]["RenormImp"] == "10ohm"
+    port3.props["Modes"]["Mode1"]["RenormImp"] = "10ohm"
+    assert port3.props["Modes"]["Mode1"]["RenormImp"] == "10ohm"
 
 
 def test_validate_setup(aedt_app) -> None:
