@@ -1331,6 +1331,14 @@ class ModelPlotter(CommonPlotter):
 
     @pyaedt_function_handler()
     def _add_buttons(self) -> None:
+        def _get_button_widgets(plotter):
+            widget_component = getattr(plotter, "widgets", None)
+            if widget_component is not None:
+                button_widgets = getattr(widget_component, "button_widgets", None)
+                if button_widgets is not None:
+                    return button_widgets
+            return getattr(plotter, "button_widgets", None)
+
         size = int(self.pv.window_size[1] / 40)
         color = self.pv.background_color
         axes_color = [0 if i >= 0.5 else 255 for i in color]
@@ -1363,8 +1371,10 @@ class ModelPlotter(CommonPlotter):
                 self.text = []
 
             def __call__(self, state):
-                while len(self.plot.widgets.button_widgets) > 1:
-                    self.plot.widgets.button_widgets.pop(-1)
+                button_widgets = _get_button_widgets(self.plot)
+                if button_widgets is not None:
+                    while len(button_widgets) > 1:
+                        button_widgets.pop(-1)
                 self.id += 1
                 k = 0
                 startpos = self.startpos
@@ -1421,12 +1431,12 @@ class ModelPlotter(CommonPlotter):
                 color_off=axes_color,
             )
             self.pv.add_text("Next", position=(50.0, self.pv.window_size[1]), font_size=size // 3, color="grey")
-            self.pv.widgets.button_widgets.insert(
-                0,
-                self.pv.widgets.button_widgets.pop(
-                    self.pv.widgets.button_widgets.index(self.pv.widgets.button_widgets[-1])
-                ),
-            )
+            button_widgets = _get_button_widgets(self.pv)
+            if button_widgets is not None and button_widgets:
+                button_widgets.insert(
+                    0,
+                    button_widgets.pop(button_widgets.index(button_widgets[-1])),
+                )
 
     @pyaedt_function_handler()
     def populate_pyvista_object(self) -> None:

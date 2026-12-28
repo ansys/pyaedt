@@ -6168,10 +6168,6 @@ class GeometryModeler(Modeler, PyAedtBase):
         if assignment_to_remove is None:
             assignment_to_remove = []
 
-        sub_regions = []
-        if self._app.settings.aedt_version > "2023.2":
-            sub_regions = [o for o in self.non_model_objects if self[o].history().command == "CreateSubRegion"]
-
         if not assignment_to_export:
             allObjects = self.object_names
             if assignment_to_remove:
@@ -6180,8 +6176,12 @@ class GeometryModeler(Modeler, PyAedtBase):
             else:
                 if "Region" in allObjects:
                     allObjects.remove("Region")
-            for o in sub_regions:
-                allObjects.remove(o)
+            # Scanning the history of every non-model object is slow, so only
+            # do it when the sub-regions actually have to be excluded.
+            if self._app.settings.aedt_version > "2023.2":
+                sub_regions = [o for o in self.non_model_objects if self[o].history().command == "CreateSubRegion"]
+                for o in sub_regions:
+                    allObjects.remove(o)
         else:
             allObjects = assignment_to_export[:]
 

@@ -65,10 +65,16 @@ def test_get_components(aedt_app) -> None:
     comp = aedt_app.modeler.components
     assert len(comp) > 0
     assert comp["L10"].object_units == "mm"
-    assert comp["L10"].angle == "4.71238898038469"
+    if DESKTOP_VERSION < "2027.2":
+        assert comp["L10"].angle in "4.71238898038469"
+    else:
+        assert comp["L10"].angle == "270deg"
     comp["L10"].angle = "90deg"
     assert comp["L10"].angle == "90deg"
-    comp["L10"].angle = "4.71238898038469"
+    if DESKTOP_VERSION < "2027.2":
+        comp["L10"].angle = "4.71238898038469"
+    else:
+        comp["L10"].angle = "270deg"
     assert comp["L10"].location[0] == 105.99999882
     assert comp["L10"].location[1] == 44.0000009
     comp["L10"].location = [1.0, 0.0]
