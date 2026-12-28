@@ -179,12 +179,13 @@ def run_remote_hfss_workflow(port_client, port_aedt, secure):
     reason="Not working in versions without grpc patch",
 )
 def test_remote_hfss_workflow_with_mtls(rpc_server, rpc_settings, tmp_path, monkeypatch):
-    # Set up ports, generate certificates, settings and configure environment variables for mTLS
+    # Start manager first so any runtime port fallback is resolved before selecting client/AEDT ports.
+    rpc_server()
+    # Set up ports, generate certificates, settings and configure environment variables for mTLS.
     port_client, port_aedt = find_client_and_aedt_ports()
     generate_certs([SERVER_HOST], tmp_path)
     monkeypatch.setenv("ANSYS_GRPC_CERTIFICATES", str(tmp_path))
     monkeypatch.setenv("AnsysEM_GRPC_Connection_Timeout", f"{GRPC_CONNECTION_TIMEOUT}")
-    rpc_server()
     run_remote_hfss_workflow(port_client, port_aedt, secure=True)
 
 
@@ -193,8 +194,9 @@ def test_remote_hfss_workflow_with_mtls(rpc_server, rpc_settings, tmp_path, monk
     reason="Not working in versions without grpc patch",
 )
 def test_remote_hfss_workflow_with_insecure(rpc_server, rpc_settings):
-    # Set up ports and settings for insecure gRPC connection
+    # Start manager first so any runtime port fallback is resolved before selecting client/AEDT ports.
+    rpc_server()
+    # Set up ports and settings for insecure gRPC connection.
     port_client, port_aedt = find_client_and_aedt_ports()
     settings.grpc_secure_mode = False
-    rpc_server()
     run_remote_hfss_workflow(port_client, port_aedt, secure=False)
