@@ -362,6 +362,34 @@ def test_assign_initial_mesh(m3d_app) -> None:
     assert m3d_app.mesh.assign_initial_mesh(surface_deviation="2mm")
 
 
+@pytest.mark.skipif(is_linux, reason="EDB object is not loaded")
+@edb_ignore_logger_warn
+@pytest.mark.parametrize("solution_type", [SolutionsMaxwell3D.TransientAPhi, SolutionsMaxwell3D.ACMagneticAPhi])
+def test_assign_initial_mesh_phi_plus(m3d_app, test_tmp_dir, solution_type) -> None:
+    m3d_app.solution_type = solution_type
+    layout_file = shutil.copy2(
+        TESTS_GENERAL_PATH / "example_models" / "T08" / "Layoutcomponent_231.aedbcomp",
+        test_tmp_dir / "Layoutcomponent_231.aedbcomp",
+    )
+    assert m3d_app.modeler.insert_layout_component(str(layout_file))
+    assert m3d_app.mesh.assign_initial_mesh(method="Phi Plus")
+    m3d_app.save_project()
+    assert m3d_app.design_properties["MeshSetup"]["MeshSettings"]["MeshMethod"] == "AnsoftTAU"
+
+
+@pytest.mark.parametrize(
+    ("solution_type", "error"),
+    [
+        (SolutionsMaxwell3D.TransientAPhi, "requires at least one layout component"),
+        (SolutionsMaxwell3D.Magnetostatic, "only available for Maxwell 3D"),
+    ],
+)
+def test_assign_initial_mesh_phi_plus_invalid(m3d_app, solution_type, error) -> None:
+    m3d_app.solution_type = solution_type
+    with pytest.raises(ValueError, match=error):
+        m3d_app.mesh.assign_initial_mesh(method="Phi Plus")
+
+
 @pytest.mark.skipif(is_linux, reason="Crashing on Linux")
 def test_create_udp(m3d_app) -> None:
     my_udp = [

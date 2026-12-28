@@ -28,6 +28,7 @@ import os
 import shutil
 
 from ansys.aedt.core.base import PyAedtBase
+from ansys.aedt.core.generic.constants import SolutionsMaxwell3D
 from ansys.aedt.core.generic.data_handlers import _dict2arg
 from ansys.aedt.core.generic.file_utils import generate_unique_name
 from ansys.aedt.core.generic.general_methods import pyaedt_function_handler
@@ -988,7 +989,9 @@ class Mesh(PyAedtBase):
         Parameters
         ----------
         method : str, optional
-            Meshing method. Options are ``"Auto"``, ``"AnsoftTAU"``, and ``"AnsoftClassic"``
+            Meshing method. Options are ``"Auto"``, ``"AnsoftTAU"``, ``"AnsoftClassic"``, and ``"Phi Plus"``.
+            ``"Phi Plus"`` is only available for Maxwell 3D ``"Transient APhi"`` and ``"AC Magnetic APhi"``
+            designs that contain at least one layout component.
             The default is ``"Auto"``.
         surface_deviation : float or str, optional
              Surface deviation.
@@ -1030,7 +1033,30 @@ class Mesh(PyAedtBase):
         >>> obj = Mesh()
         >>> obj.assign_initial_mesh(method=1, surface_deviation=1.0)
 
+        Assign the Phi Plus mesher to a Maxwell 3D Transient APhi design with a layout component.
+
+        >>> from ansys.aedt.core import Maxwell3d
+        >>> m3d = Maxwell3d(solution_type="Transient APhi")
+        >>> m3d.modeler.insert_layout_component("path/to/layout_component.aedbcomp")
+        >>> m3d.mesh.assign_initial_mesh(method="Phi Plus")
+
         """
+        if method == "Phi Plus":
+            phi_plus_solutions = (
+                SolutionsMaxwell3D.TransientAPhi,
+                SolutionsMaxwell3D.TransientAPhiFormulation,
+                SolutionsMaxwell3D.ACMagneticAPhi,
+            )
+            if self._app.design_type != "Maxwell 3D" or self._app.solution_type not in phi_plus_solutions:
+                raise ValueError(
+                    "Mesh method 'Phi Plus' is only available for Maxwell 3D 'Transient APhi' "
+                    "and 'AC Magnetic APhi' solution types."
+                )
+            if not self._modeler.layout_component_names:
+                raise ValueError("Mesh method 'Phi Plus' requires at least one layout component in the design.")
+            # AEDT exposes Phi Plus in the GUI, but stores it as the TAU mesh method.
+            method = "AnsoftTAU"
+
         if self._app.design_type in ["2D Extractor", "Maxwell 2D"]:
             mesh_methods = ["Auto", "AnsoftClassic"]
         else:
