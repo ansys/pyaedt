@@ -2613,8 +2613,9 @@ class Hfss(FieldAnalysis3D, ScatteringMethods, CreateBoundaryMixin, PyAedtBase):
         target_cs : str, optional
             Target coordinate system. The default is ``"Global"``.
         setup : str, optional
-            Name of the setup. The default is ``None``, in which
-            case a name is automatically assigned.
+            Name of the source setup. The default is ``None``, in which
+            case ``assignment.nominal_adaptive`` is used. Specify a setup
+            explicitly if the source has no nominal adaptive solution.
         field_type : str, optional
             Field type. The options are ``"nearfield"`` and ``"farfield"``.
             The default is ``"nearfield"``.
@@ -2670,6 +2671,11 @@ class Hfss(FieldAnalysis3D, ScatteringMethods, CreateBoundaryMixin, PyAedtBase):
         design_name = assignment.design_name
         if not setup:
             setup = assignment.nominal_adaptive
+        if not setup or not setup.strip():
+            raise AEDTRuntimeError(
+                f"No source setup was resolved for design '{design_name}'. "
+                "Specify a non-empty setup or configure a nominal adaptive solution."
+            )
         params = {}
         pars = assignment.available_variations.nominal_variation(dependent_params=False)
 
