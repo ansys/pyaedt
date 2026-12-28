@@ -826,7 +826,14 @@ class ParametricSetup(OptimetricsSetup):
         props = self.props.to_dict()
 
         sweepdefinition = {"Variable": sweep_variable, "Data": sweep_range, "OffsetF1": False, "Synchronize": 0}
-        if "SweepDefinition" not in props["Sweeps"] or props["Sweeps"]["SweepDefinition"] is None:
+        if props.get("Sweeps") is None:
+            props["Sweeps"] = {}
+        existing_sweep = props["Sweeps"].get("SweepDefinition")
+        if existing_sweep is None or (
+            isinstance(existing_sweep, dict)
+            and existing_sweep.get("Variable") == ""
+            and existing_sweep.get("Data") == ""
+        ):
             props["Sweeps"]["SweepDefinition"] = sweepdefinition
         elif type(props["Sweeps"]["SweepDefinition"]) is not list:
             props["Sweeps"]["SweepDefinition"] = [props["Sweeps"]["SweepDefinition"]]
@@ -838,6 +845,8 @@ class ParametricSetup(OptimetricsSetup):
                     sweep_def_copy["Data"] += " " + sweepdefinition["Data"]
                     props["Sweeps"]["SweepDefinition"][count] = sweep_def_copy
                     break
+            else:
+                props["Sweeps"]["SweepDefinition"].append(sweepdefinition)
         return self.update(props)
 
     @pyaedt_function_handler()
@@ -1059,24 +1068,28 @@ class OptimizationSetup(OptimetricsSetup):
         elif self.setup_type in ["optiSLang", "OptiDesignExplorer"]:
             self._app.variable_manager.variables[variable_name].optimization_max_value = max_value_wuints
             self._app.variable_manager.variables[variable_name].optimization_min_value = min_value_wuints
-            input_variables = props["Sweeps"]["SweepDefinition"]
-            cont = 0
-            variable_included = False
+            if props.get("Sweeps") is None:
+                props["Sweeps"] = {}
+            input_variables = props["Sweeps"].get("SweepDefinition")
+            if input_variables is None:
+                input_variables = []
+            elif isinstance(input_variables, dict):
+                if input_variables.get("Variable") == "" and input_variables.get("Data") == "":
+                    input_variables = []
+                else:
+                    input_variables = [input_variables]
+            props["Sweeps"]["SweepDefinition"] = input_variables
             for var in input_variables:
                 if var["Variable"] == variable_name:
-                    props["Sweeps"]["SweepDefinition"][cont]["Data"] = self._app.variable_manager.variables[
-                        variable_name
-                    ].evaluated_value
-                    variable_included = True
+                    var["Data"] = self._app.variable_manager.variables[variable_name].evaluated_value
                     break
-                cont += 1
-            if not variable_included:
+            else:
                 sweepdefinition = {}
                 sweepdefinition["Variable"] = variable_name
                 sweepdefinition["Data"] = self._app.variable_manager.variables[variable_name].evaluated_value
                 sweepdefinition["OffsetF1"] = False
                 sweepdefinition["Synchronize"] = 0
-                props["Sweeps"]["SweepDefinition"].append(sweepdefinition)
+                input_variables.append(sweepdefinition)
         elif self.setup_type == "OptiParametric":
             self._app.activate_variable_tuning(variable_name)
         elif self.setup_type == "OptiSensitivity":
