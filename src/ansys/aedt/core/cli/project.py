@@ -152,7 +152,7 @@ def open_project(
 
 @project_app.command(name="save")
 def save_project(
-    path: str = typer.Option(None, "--path", help="Save-as path ending with .aedt (omit to save in place)"),
+    path: str | None = typer.Option(None, "--path", help="Save-as path ending with .aedt (omit to save in place)"),
     port: int = typer.Option(..., "--port", help="gRPC port of the AEDT instance"),
 ) -> None:
     """Save the active AEDT project. Use --path for Save As.
@@ -194,9 +194,9 @@ def save_project(
 @project_app.command(name="create")
 def create_project(
     port: int = typer.Option(..., "--port", help="gRPC port of the AEDT instance"),
-    project: str = typer.Option(None, "--project", help="Project name to create/use"),
-    design: str = typer.Option(None, "--design", "-d", help="Design name to create"),
-    design_type: AEDTAppType = typer.Option(None, "--type", "-t", help="Design type (required with --design)"),
+    project: str | None = typer.Option(None, "--project", help="Project name to create/use"),
+    design: str | None = typer.Option(None, "--design", "-d", help="Design name to create"),
+    design_type: AEDTAppType | None = typer.Option(None, "--type", "-t", help="Design type (required with --design)"),
 ) -> None:
     """Create a project, or create a design in a specified project.
 
@@ -213,7 +213,7 @@ def create_project(
         if design_type and not design:
             raise typer.BadParameter("--design is required when --type is specified.")
 
-        if design:
+        if design and design_type is not None:
             import ansys.aedt.core as aedt
 
             aedt.settings.enable_logger = False
@@ -277,7 +277,7 @@ def create_project(
 @project_app.command(name="close")
 def close_project(
     port: int = typer.Option(..., "--port", help="gRPC port of the AEDT instance"),
-    project: str = typer.Option(None, "--project", help="Project name to close (closes active if omitted)"),
+    project: str | None = typer.Option(None, "--project", help="Project name to close (closes active if omitted)"),
 ) -> None:
     """Close an AEDT project.
 
