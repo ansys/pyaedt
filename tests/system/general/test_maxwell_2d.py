@@ -122,6 +122,11 @@ def test_assign_initial_mesh_from_slider(aedt_app) -> None:
         aedt_app.mesh.assign_initial_mesh(method="dummy")
 
 
+def test_assign_initial_mesh_phi_plus_invalid(aedt_app) -> None:
+    with pytest.raises(ValueError, match="only available for HFSS, Q3D Extractor, and Maxwell 3D"):
+        aedt_app.mesh.assign_initial_mesh(method="Phi Plus")
+
+
 def test_assign_winding(aedt_app) -> None:
     bounds = aedt_app.assign_winding(assignment=["Coil"], current=20e-3)
     assert bounds

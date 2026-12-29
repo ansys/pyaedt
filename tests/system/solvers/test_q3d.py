@@ -22,6 +22,8 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
+import shutil
+
 import pytest
 
 from ansys.aedt.core import Q3d
@@ -29,7 +31,11 @@ from ansys.aedt.core.generic.constants import Axis
 from ansys.aedt.core.generic.constants import MatrixOperationsQ3D
 from ansys.aedt.core.generic.constants import Plane
 from ansys.aedt.core.generic.constants import PlotCategoriesQ3D
+from ansys.aedt.core.generic.settings import is_linux
 from ansys.aedt.core.internal.errors import AEDTRuntimeError
+from tests import TESTS_GENERAL_PATH
+from tests.conftest import DESKTOP_VERSION
+from tests.conftest import edb_ignore_logger_warn
 
 TEST_SUBFOLDER = "T31"
 
@@ -282,6 +288,36 @@ def test_set_material_thresholds(aedt_app) -> None:
     perfect_conductor_threshold = 200
     magnetic_threshold = 3
     assert not aedt_app.set_material_thresholds(insulator_threshold, perfect_conductor_threshold, magnetic_threshold)
+
+
+@pytest.mark.skipif(DESKTOP_VERSION < "2027.1", reason="Phi Plus in Q3D Extractor requires AEDT 2027.1 or later.")
+@pytest.mark.skipif(is_linux, reason="EDB object is not loaded")
+@edb_ignore_logger_warn
+def test_assign_initial_mesh_phi_plus(aedt_app, test_tmp_dir) -> None:
+    with pytest.raises(ValueError, match="requires at least one layout component"):
+        aedt_app.mesh.assign_initial_mesh(method="Phi Plus")
+    layout_file = shutil.copy2(
+        TESTS_GENERAL_PATH / "example_models" / "T08" / "Layoutcomponent_231.aedbcomp",
+        test_tmp_dir / "Layoutcomponent_231.aedbcomp",
+    )
+    assert aedt_app.modeler.insert_layout_component(str(layout_file))
+    assert aedt_app.mesh.assign_initial_mesh(method="Phi Plus")
+    aedt_app.save_project()
+    assert aedt_app.design_properties["MeshSetup"]["MeshSettings"]["MeshMethod"] == "AnsoftTAU"
+
+
+@pytest.mark.skipif(DESKTOP_VERSION >= "2027.1", reason="Q3D Extractor supports Phi Plus from AEDT 2027.1.")
+@pytest.mark.parametrize(
+    "method_call",
+    [
+        lambda app: app.mesh.assign_initial_mesh(method="Phi Plus"),
+        lambda app: app.modeler.insert_layout_component("layout_component.aedbcomp"),
+    ],
+    ids=["assign_initial_mesh", "insert_layout_component"],
+)
+def test_phi_plus_unsupported_version(aedt_app, method_call) -> None:
+    with pytest.raises(AEDTRuntimeError, match="2027.1"):
+        method_call(aedt_app)
 
 
 def test_matrix_reduction(q3d_solved) -> None:
