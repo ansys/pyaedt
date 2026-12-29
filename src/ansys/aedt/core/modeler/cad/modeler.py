@@ -712,8 +712,12 @@ class CoordinateSystem(BaseCoordinateSystem, PyAedtBase):
         return self.name or ""
 
     def __getitem__(self, key: str) -> Any:
-        """Return a sweep property by key."""
+        """Return a coordinate system property by key."""
         return self.props[key]
+
+    def __setitem__(self, key: str, value: Any) -> None:
+        """Set a coordinate system property by key."""
+        self.props[key] = value
 
     @property
     def mode(self) -> str:
