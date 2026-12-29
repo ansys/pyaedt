@@ -4595,12 +4595,12 @@ class Design(AedtObjects, PyAedtBase):
         return read_configuration_file(design_file)
 
     @pyaedt_function_handler()
-    def save_project(self, file_name: str | Path = None, overwrite: bool = True, refresh_ids: bool = False) -> bool:
+    def save_project(self, project_path: str | Path = None, overwrite: bool = True, refresh_ids: bool = False) -> bool:
         """Save the project and add a message.
 
         Parameters
         ----------
-        file_name : str or pathlib.Path, optional
+        project_path : str or pathlib.Path, optional
             Full path and project name. The default is ````None``.
         overwrite : bool, optional
             Whether to overwrite the existing project. The default is ``True``.
@@ -4625,15 +4625,15 @@ class Design(AedtObjects, PyAedtBase):
         >>> app.save_project(r"C:\\temp\\project_copy.aedt")
 
         """
-        if file_name:
-            file_parent_dir = Path(file_name).parent.resolve()
+        if project_path:
+            file_parent_dir = Path(project_path).parent.resolve()
             if settings.remote_rpc_session and not settings.remote_rpc_session.filemanager.pathexists(
                 str(file_parent_dir)
             ):
                 settings.remote_rpc_session.filemanager.makedirs(str(file_parent_dir))
             elif not settings.remote_rpc_session and not file_parent_dir.is_dir():
                 file_parent_dir.mkdir(parents=True, exist_ok=True)
-            self.oproject.SaveAs(str(file_name), overwrite)
+            self.oproject.SaveAs(str(project_path), overwrite)
             self._add_handler()
         else:
             self.oproject.Save()
