@@ -390,6 +390,11 @@ def test_assign_initial_mesh_phi_plus_invalid(m3d_app, solution_type, error) -> 
         m3d_app.mesh.assign_initial_mesh(method="Phi Plus")
 
 
+def test_insert_layout_component_invalid_solution_type(m3d_app) -> None:
+    m3d_app.solution_type = SolutionsMaxwell3D.Magnetostatic
+    assert not m3d_app.modeler.insert_layout_component("layout_component.aedbcomp")
+
+
 @pytest.mark.skipif(is_linux, reason="Crashing on Linux")
 def test_create_udp(m3d_app) -> None:
     my_udp = [

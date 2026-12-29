@@ -2234,9 +2234,6 @@ def test_insert_layout_component(aedt_app, test_tmp_dir) -> None:
     file_original2 = TESTS_GENERAL_PATH / "example_models" / TEST_SUBFOLDER / LAYOUT_COMP_SI_VERSE_SFP
     input_file2 = shutil.copy2(file_original2, test_tmp_dir / LAYOUT_COMP_SI_VERSE_SFP)
 
-    aedt_app.solution_type = "Modal"
-
-    assert not aedt_app.modeler.insert_layout_component(str(input_file), name=None, parameter_mapping=False)
     aedt_app.solution_type = "Terminal"
     comp = aedt_app.modeler.insert_layout_component(str(input_file), name=None, parameter_mapping=False)
     assert comp.layout_component.edb_object

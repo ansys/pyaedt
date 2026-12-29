@@ -48,6 +48,7 @@ from ansys.aedt.core.generic.file_utils import normalize_path
 from ansys.aedt.core.generic.file_utils import open_file
 from ansys.aedt.core.generic.general_methods import pyaedt_function_handler
 from ansys.aedt.core.internal import load_aedt_file
+from ansys.aedt.core.internal.checks import min_aedt_version
 from ansys.aedt.core.internal.desktop_sessions import _edb_sessions
 from ansys.aedt.core.modeler.advanced_cad.actors import Bird
 from ansys.aedt.core.modeler.advanced_cad.actors import Person
@@ -2100,6 +2101,10 @@ class Primitives3D(GeometryModeler, PyAedtBase):
     ) -> UserDefinedComponent | bool:
         """Insert a new layout component.
 
+        Layout components are supported in HFSS designs, Maxwell 3D ``"Transient APhi"`` and
+        ``"AC Magnetic APhi"`` designs, and Q3D Extractor designs from AEDT 2027.1.
+        Layout components in Q3D Extractor are a beta feature.
+
         Parameters
         ----------
         input_file : str
@@ -2135,9 +2140,16 @@ class Primitives3D(GeometryModeler, PyAedtBase):
         if layout_coordinate_systems is None:
             layout_coordinate_systems = []
 
-        if (self._app.solution_type != "Terminal" and
-                self._app.solution_type not in ("Transient APhi", "TransientAPhiFormulation", "AC Magnetic APhi")):
-            self.logger.warning("Solution type must be terminal in HFSS or APhi in Maxwell")
+        design_type = self._app.design_type
+        if design_type == "Q3D Extractor":
+            self._validate_q3d_layout_component_version()
+        elif design_type != "HFSS" and not (
+                design_type == "Maxwell 3D"
+                and self._app.solution_type in ("Transient APhi", "TransientAPhiFormulation", "AC Magnetic APhi")
+        ):
+            self.logger.warning(
+                "Layout components are only supported in HFSS, Q3D Extractor, and Maxwell 3D APhi designs."
+            )
             return False
 
         component_name = Path(input_file).stem
@@ -2284,6 +2296,10 @@ class Primitives3D(GeometryModeler, PyAedtBase):
         except Exception:  # pragma: no cover
             udm_obj = False
         return udm_obj
+
+    @min_aedt_version("2027.1")
+    def _validate_q3d_layout_component_version(self) -> None:
+        """Check that the AEDT version supports layout components in Q3D Extractor."""
 
     @pyaedt_function_handler()
     def get_3d_component_object_list(self, name: str) -> list:

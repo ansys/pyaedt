@@ -34,6 +34,7 @@ from ansys.aedt.core.generic.file_utils import generate_unique_name
 from ansys.aedt.core.generic.general_methods import pyaedt_function_handler
 from ansys.aedt.core.generic.general_methods import settings
 from ansys.aedt.core.generic.numbers_utils import _units_assignment
+from ansys.aedt.core.internal.checks import min_aedt_version
 from ansys.aedt.core.internal.errors import MethodNotSupportedError
 from ansys.aedt.core.internal.load_aedt_file import load_keyword_in_aedt_file
 from ansys.aedt.core.modeler.cad.elements_3d import BinaryTreeNode
@@ -494,6 +495,38 @@ class Mesh(PyAedtBase):
     @property
     def _modeler(self):
         return self._app.modeler
+
+    @property
+    def _desktop(self):
+        """Desktop."""
+        return self._app.odesktop
+
+    def _validate_phi_plus(self) -> None:
+        """Check that the design supports the Phi Plus mesh method."""
+        design_type = self._app.design_type
+        if design_type == "Maxwell 3D":
+            phi_plus_solutions = (
+                SolutionsMaxwell3D.TransientAPhi,
+                SolutionsMaxwell3D.TransientAPhiFormulation,
+                SolutionsMaxwell3D.ACMagneticAPhi,
+            )
+            if self._app.solution_type not in phi_plus_solutions:
+                raise ValueError(
+                    "Mesh method 'Phi Plus' is only available for Maxwell 3D 'Transient APhi' "
+                    "and 'AC Magnetic APhi' solution types."
+                )
+        elif design_type == "Q3D Extractor":
+            self._validate_q3d_phi_plus_version()
+        elif design_type != "HFSS":
+            raise ValueError(
+                "Mesh method 'Phi Plus' is only available for HFSS, Q3D Extractor, and Maxwell 3D designs."
+            )
+        if not self._modeler.layout_component_names:
+            raise ValueError("Mesh method 'Phi Plus' requires at least one layout component in the design.")
+
+    @min_aedt_version("2027.1")
+    def _validate_q3d_phi_plus_version(self) -> None:
+        """Check that the AEDT version supports the Phi Plus mesh method in Q3D Extractor."""
 
     @pyaedt_function_handler()
     def __getitem__(self, part_id):
@@ -990,8 +1023,13 @@ class Mesh(PyAedtBase):
         ----------
         method : str, optional
             Meshing method. Options are ``"Auto"``, ``"AnsoftTAU"``, ``"AnsoftClassic"``, and ``"Phi Plus"``.
-            ``"Phi Plus"`` is only available for Maxwell 3D ``"Transient APhi"`` and ``"AC Magnetic APhi"``
-            designs that contain at least one layout component.
+            ``"Phi Plus"`` requires at least one layout component in the design and is available for:
+
+            - HFSS designs. Layout components marked for mesh fusion are not meshed with Phi Plus.
+            - Maxwell 3D ``"Transient APhi"`` and ``"AC Magnetic APhi"`` designs.
+            - Q3D Extractor designs from AEDT 2027.1. Phi Plus applies only to the DC RL volume mesh,
+              and layout components in Q3D Extractor are a beta feature.
+
             The default is ``"Auto"``.
         surface_deviation : float or str, optional
              Surface deviation.
@@ -1040,20 +1078,16 @@ class Mesh(PyAedtBase):
         >>> m3d.modeler.insert_layout_component("path/to/layout_component.aedbcomp")
         >>> m3d.mesh.assign_initial_mesh(method="Phi Plus")
 
+        Assign the Phi Plus mesher to an HFSS design with a layout component.
+
+        >>> from ansys.aedt.core import Hfss
+        >>> hfss = Hfss(solution_type="Modal")
+        >>> hfss.modeler.insert_layout_component("path/to/layout_component.aedbcomp")
+        >>> hfss.mesh.assign_initial_mesh(method="Phi Plus")
+
         """
         if method == "Phi Plus":
-            phi_plus_solutions = (
-                SolutionsMaxwell3D.TransientAPhi,
-                SolutionsMaxwell3D.TransientAPhiFormulation,
-                SolutionsMaxwell3D.ACMagneticAPhi,
-            )
-            if self._app.design_type != "Maxwell 3D" or self._app.solution_type not in phi_plus_solutions:
-                raise ValueError(
-                    "Mesh method 'Phi Plus' is only available for Maxwell 3D 'Transient APhi' "
-                    "and 'AC Magnetic APhi' solution types."
-                )
-            if not self._modeler.layout_component_names:
-                raise ValueError("Mesh method 'Phi Plus' requires at least one layout component in the design.")
+            self._validate_phi_plus()
             # AEDT exposes Phi Plus in the GUI, but stores it as the TAU mesh method.
             method = "AnsoftTAU"
 

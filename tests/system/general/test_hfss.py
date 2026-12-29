@@ -32,7 +32,9 @@ import pytest
 from ansys.aedt.core.generic.constants import Axis
 from ansys.aedt.core.generic.constants import IncidentWaveType
 from ansys.aedt.core.generic.constants import Plane
+from ansys.aedt.core.generic.constants import SolutionsHfss
 from ansys.aedt.core.generic.file_utils import get_dxf_layers
+from ansys.aedt.core.generic.settings import is_linux
 from ansys.aedt.core.hfss import Hfss
 from ansys.aedt.core.internal.errors import AEDTRuntimeError
 from ansys.aedt.core.visualization.advanced.misc import convert_farfield_data
@@ -41,6 +43,7 @@ from tests import TESTS_GENERAL_PATH
 from tests import TESTS_SOLVERS_PATH
 from tests.conftest import DESKTOP_VERSION
 from tests.conftest import NON_GRAPHICAL
+from tests.conftest import edb_ignore_logger_warn
 
 SMALL_NUMBER = 1e-10  # Used for checking equivalence.
 
@@ -1108,6 +1111,29 @@ def test_assign_initial_mesh_from_slider(aedt_app) -> None:
 def test_assign_initial_mesh(aedt_app) -> None:
     assert aedt_app.mesh.assign_initial_mesh()
     assert aedt_app.mesh.assign_initial_mesh(normal_deviation="25deg", surface_deviation=0.2, aspect_ratio=20)
+
+
+@pytest.mark.skipif(is_linux, reason="EDB object is not loaded")
+@edb_ignore_logger_warn
+@pytest.mark.parametrize(
+    "solution_type",
+    [SolutionsHfss.DrivenTerminal, SolutionsHfss.DrivenModal, SolutionsHfss.EigenMode, SolutionsHfss.SBR],
+)
+def test_assign_initial_mesh_phi_plus(aedt_app, test_tmp_dir, solution_type) -> None:
+    aedt_app.solution_type = solution_type
+    layout_file = shutil.copy2(
+        TESTS_GENERAL_PATH / "example_models" / "T08" / "Layoutcomponent_231.aedbcomp",
+        test_tmp_dir / "Layoutcomponent_231.aedbcomp",
+    )
+    assert aedt_app.modeler.insert_layout_component(str(layout_file))
+    assert aedt_app.mesh.assign_initial_mesh(method="Phi Plus")
+    aedt_app.save_project()
+    assert aedt_app.design_properties["MeshSetup"]["MeshSettings"]["MeshMethod"] == "AnsoftTAU"
+
+
+def test_assign_initial_mesh_phi_plus_no_layout_component(aedt_app) -> None:
+    with pytest.raises(ValueError, match="requires at least one layout component"):
+        aedt_app.mesh.assign_initial_mesh(method="Phi Plus")
 
 
 def test_add_mesh_link(aedt_app) -> None:
