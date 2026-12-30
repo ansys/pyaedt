@@ -1234,6 +1234,26 @@ class GeometryModeler(Modeler, PyAedtBase):
         return self.__components
 
     @property
+    @deprecated_doc(version="2.0.0")
+    @deprecated("Use `components` instead.")
+    def user_defined_components(self) -> SetupDict:
+        """Map component instance.
+
+        Returns
+        -------
+        SetupDict
+            Component instances.
+
+        Examples
+        --------
+        >>> from ansys.aedt.core import Hfss
+        >>> hfss = Hfss()
+        >>> hfss.modeler.user_defined_components
+
+        """
+        return self.components
+
+    @property
     def native_components(self) -> SetupDict:
         """Map native component instances.
 

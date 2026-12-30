@@ -24,6 +24,12 @@
 
 from __future__ import annotations
 
+import sys
+
+if sys.version_info >= (3, 13):
+    from warnings import deprecated
+else:
+    from typing_extensions import deprecated
 from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import Any
@@ -37,6 +43,7 @@ from ansys.aedt.core.generic.general_methods import SetupDict
 from ansys.aedt.core.generic.general_methods import pyaedt_function_handler
 from ansys.aedt.core.generic.props import Props as MeshProps
 from ansys.aedt.core.generic.settings import settings
+from ansys.aedt.core.internal.checks import deprecated_doc
 from ansys.aedt.core.internal.errors import AEDTRuntimeError
 from ansys.aedt.core.modeler.cad.elements_3d import BinaryTreeNode
 from ansys.aedt.core.modules.mesh import MeshOperation
@@ -846,6 +853,20 @@ class IcepakMesh(PyAedtBase):
         if not self.__global_mesh_region:
             self.__global_mesh_region = GlobalMeshRegion(self._app)
         return self.__global_mesh_region
+
+    @property
+    @deprecated_doc(version="2.0.0")
+    @deprecated("Use `global_region` instead.")
+    def global_mesh_region(self) -> GlobalMeshRegion | None:
+        """Map component instance.
+
+        Returns
+        -------
+        SetupDict
+            Component instances.
+
+        """
+        return self.global_region
 
     @property
     def region_names(self) -> list[str]:
