@@ -105,7 +105,7 @@ def generate_private_key(key_size: int = 4096) -> rsa.RSAPrivateKey:
     )
 
 
-def save_private_key(key: rsa.RSAPrivateKey, filename: str) -> None:
+def save_private_key(key: rsa.RSAPrivateKey, filename: str | Path) -> None:
     """
     Save a private key to a PEM file.
 
@@ -126,7 +126,7 @@ def save_private_key(key: rsa.RSAPrivateKey, filename: str) -> None:
         )
 
 
-def save_certificate(cert: x509.Certificate, filename: str) -> None:
+def save_certificate(cert: x509.Certificate, filename: str | Path) -> None:
     """
     Save a certificate to a PEM file.
 
@@ -388,7 +388,7 @@ def parse_server_spec(server_spec: str) -> tuple[str, list]:
 
 
 def generate_server_certificates(
-    ca_cert: x509.Certificate, ca_key: rsa.RSAPrivateKey, server_specs: list, validity_days: int
+    ca_cert: x509.Certificate, ca_key: rsa.RSAPrivateKey, server_specs: list, validity_days: int, output_dir: Path
 ) -> list:
     """
     Generate server certificates.
@@ -431,8 +431,8 @@ def generate_server_certificates(
         )
 
         # Save with primary hostname as filename
-        key_filename = f"{filename}.key"
-        cert_filename = f"{filename}.crt"
+        key_filename = output_dir / f"{filename}.key"
+        cert_filename = output_dir / f"{filename}.crt"
 
         save_private_key(server_key, key_filename)
         save_certificate(server_cert, cert_filename)
@@ -448,7 +448,6 @@ settings.enable_debug_logger = True
 
 def generate_certs(server_specs: list[str], output_dir: Path) -> None:
     output_dir.mkdir(exist_ok=True)
-    os.chdir(output_dir)
 
     generated_files = []
 
@@ -457,13 +456,13 @@ def generate_certs(server_specs: list[str], output_dir: Path) -> None:
     ca_key = generate_private_key()
     ca_cert = create_ca_certificate(ca_key, 1)
 
-    save_private_key(ca_key, "ca.key")
-    save_certificate(ca_cert, "ca.crt")
+    save_private_key(ca_key, output_dir / "ca.key")
+    save_certificate(ca_cert, output_dir / "ca.crt")
     generated_files.extend(["ca.key", "ca.crt"])
 
     # Generate server certificates
     print("Generating server certificate(s)...")
-    server_files = generate_server_certificates(ca_cert, ca_key, server_specs, 1)
+    server_files = generate_server_certificates(ca_cert, ca_key, server_specs, 1, output_dir)
     generated_files.extend(server_files)
 
     print("Generating client certificate (CN: Test Client)...")
@@ -471,8 +470,8 @@ def generate_certs(server_specs: list[str], output_dir: Path) -> None:
     client_key = generate_private_key()
     client_cert = create_client_certificate(client_key, ca_cert, ca_key, "Test Client", 1)
 
-    save_private_key(client_key, "client.key")
-    save_certificate(client_cert, "client.crt")
+    save_private_key(client_key, output_dir / "client.key")
+    save_certificate(client_cert, output_dir / "client.crt")
     generated_files.extend(["client.key", "client.crt"])
 
 

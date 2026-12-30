@@ -140,12 +140,12 @@ class Amplifier(EmitNode):
     @property
     @min_aedt_version("2025.2")
     def table_data(self) -> list[tuple]:
-        """Harmonic Intercept Points, Ref. Input Table.
-        Table consists of 2 columns.
-        Harmonic:
-            Value should be between 2 and 20.
-        Intercept Point:
-            Value should be between -1000 and 1000.
+        """Harmonic intercept points reference-input table.
+
+        The table consists of two columns:
+
+        - ``Harmonic``: value should be between 2 and 20.
+        - ``Intercept Point``: value should be between -1000 and 1000.
 
         Examples
         --------
