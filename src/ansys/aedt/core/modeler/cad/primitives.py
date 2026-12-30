@@ -5475,7 +5475,7 @@ class GeometryModeler(Modeler, PyAedtBase):
         return self.create_region(pad_percent=[x_pos, x_neg, y_pos, y_neg, z_pos, z_neg], is_percentage=is_percentage)
 
     @pyaedt_function_handler()
-    def edit_region_dimensions(self, values: list) -> bool:
+    def edit_region_dimensions(self, values: list, padding_types: list | None = None, name: str = "Region") -> bool:
         """Modify the dimensions of the region.
 
         Parameters
@@ -5483,6 +5483,12 @@ class GeometryModeler(Modeler, PyAedtBase):
         values : list
             List of the padding percentages along all six directions in
             the form ``[+X, -X, +Y, -Y, +Z, -Z]``.
+        padding_types : list, optional
+            Padding types along all six directions. Available options are ``"Percentage Offset"``,
+            ``"Transverse Percentage Offset"``, ``"Absolute Offset"`` and ``"Absolute Position"``.
+            The default is ``None``, in which case the existing padding types are not modified.
+        name : str, optional
+            Name of the region. The default is ``"Region"``.
 
         Returns
         -------
@@ -5497,11 +5503,11 @@ class GeometryModeler(Modeler, PyAedtBase):
         --------
         >>> from ansys.aedt.core import Hfss
         >>> app = Hfss()
-        >>> app.modeler.edit_region_dimensions(values=["Box1"])
+        >>> app.modeler.edit_region_dimensions(values=[20, 30, 40, 50, 60, 70])
 
         """
         arg = ["NAME:AllTabs"]
-        arg2 = ["NAME:Geometry3DCmdTab", ["NAME:PropServers", "Region:CreateRegion:1"]]
+        arg2 = ["NAME:Geometry3DCmdTab", ["NAME:PropServers", f"{name}:CreateRegion:1"]]
         arg3 = ["NAME:ChangedProps"]
         p = ["+X", "-X", "+Y", "-Y", "+Z", "-Z"]
         for label, value in zip(p, values):
@@ -5510,6 +5516,70 @@ class GeometryModeler(Modeler, PyAedtBase):
             padding.append("Value:=")
             padding.append(str(value))
             arg3.append(padding)
+        if padding_types:
+            for label, value in zip(p, padding_types):
+                padding = []
+                padding.append("NAME:" + label + " Padding Type")
+                padding.append("Value:=")
+                padding.append(str(value))
+                arg3.append(padding)
+        arg2.append(arg3)
+        arg.append(arg2)
+        self.oeditor.ChangeProperty(arg)
+        return True
+
+    @pyaedt_function_handler()
+    def edit_subregion_dimensions(self, name: str, values: list, padding_types: list | None = None) -> bool:
+        """Modify the dimensions of the subregion.
+
+        Parameters
+        ----------
+        name : str
+            Name of the subregion.
+        values : list
+            List of the padding percentages along all six directions in
+            the form ``[+X, -X, +Y, -Y, +Z, -Z]``.
+        padding_types : list, optional
+            Padding types along all six directions. Available options are ``"Percentage Offset"``,
+            ``"Transverse Percentage Offset"``, ``"Absolute Offset"`` and ``"Absolute Position"``.
+            The default is ``None``, in which case the existing padding types are not modified.
+
+        Returns
+        -------
+        bool
+            ``True`` when successful, ``False`` when failed.
+
+        References
+        ----------
+        >>> oEditor.ChangeProperty
+
+        Examples
+        --------
+        >>> from ansys.aedt.core import Hfss
+        >>> app = Hfss()
+        >>> padding_types = 6 * ["Percentage Offset"]
+        >>> app.modeler.edit_subregion_dimensions(
+        ...     values=[20, 30, 40, 50, 60, 70], padding_types=padding_types, name="Subregion1"
+        ... )
+
+        """
+        arg = ["NAME:AllTabs"]
+        arg2 = ["NAME:Geometry3DCmdTab", ["NAME:PropServers", f"{name}:CreateSubRegion:1"]]
+        arg3 = ["NAME:ChangedProps"]
+        p = ["+X", "-X", "+Y", "-Y", "+Z", "-Z"]
+        for label, value in zip(p, values):
+            padding = []
+            padding.append("NAME:" + label + " Padding Data")
+            padding.append("Value:=")
+            padding.append(str(value))
+            arg3.append(padding)
+        if padding_types:
+            for label, value in zip(p, padding_types):
+                padding = []
+                padding.append("NAME:" + label + " Padding Type")
+                padding.append("Value:=")
+                padding.append(str(value))
+                arg3.append(padding)
         arg2.append(arg3)
         arg.append(arg2)
         self.oeditor.ChangeProperty(arg)
