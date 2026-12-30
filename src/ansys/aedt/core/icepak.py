@@ -2877,7 +2877,7 @@ class Icepak(FieldAnalysisIcepak, CreateBoundaryMixin, PyAedtBase):
     @pyaedt_function_handler()
     def assign_stationary_wall(
         self,
-        geometry: str | int,
+        geometry: str | int | list,
         boundary_condition: str,
         name: str | None = None,
         heat_flux: str | float | dict | BoundaryDictionary | None = "0irrad_W_per_m2",
@@ -2907,7 +2907,7 @@ class Icepak(FieldAnalysisIcepak, CreateBoundaryMixin, PyAedtBase):
 
         Parameters
         ----------
-        geometry : str or int
+        geometry : str | int | list
             Name of the surface object or ID of the face.
         boundary_condition : str
             Type of the boundary condition. Options are ``"Temperature"``, ``"Heat Flux"``,
@@ -3125,7 +3125,7 @@ class Icepak(FieldAnalysisIcepak, CreateBoundaryMixin, PyAedtBase):
     @pyaedt_function_handler()
     def assign_stationary_wall_with_heat_flux(
         self,
-        geometry: str | int,
+        geometry: str | int | list,
         name: str | None = None,
         heat_flux: str | float | dict | BoundaryDictionary | None = "0irrad_W_per_m2",
         thickness: str | float | None = "0mm",
@@ -3138,17 +3138,17 @@ class Icepak(FieldAnalysisIcepak, CreateBoundaryMixin, PyAedtBase):
 
         Parameters
         ----------
-        geometry : str or int
+        geometry : str | int | list
             Name of the surface object or ID of the face.
         name : str, optional
             Name of the boundary condition. The default is ``None``.
-        heat_flux : str or float or dict or BoundaryDictionary, optional
+        heat_flux : str | float | dict | BoundaryDictionary, optional
             Heat flux to assign to the wall. This parameter is relevant if
             ``ext_condition="Temperature"``. If a float value is specified,
             the unit is ``irrad_W_per_m2``. Assign a transient condition using the
             result of a function with the ``create_*_transient_assignment`` pattern.
             The default is ``"0irrad_W_per_m2"``.
-        thickness : str or float, optional
+        thickness : str | float, optional
             Thickness of the wall. If a float value is specified, the unit is the
             current unit system set in Icepak. The default is ``"0mm"``.
         material : str, optional
@@ -3196,7 +3196,7 @@ class Icepak(FieldAnalysisIcepak, CreateBoundaryMixin, PyAedtBase):
     @pyaedt_function_handler()
     def assign_stationary_wall_with_temperature(
         self,
-        geometry: str | int,
+        geometry: str | int | list,
         name: str | None = None,
         temperature: str | float | dict | BoundaryDictionary | None = "0cel",
         thickness: str | float | None = "0mm",
@@ -3209,17 +3209,17 @@ class Icepak(FieldAnalysisIcepak, CreateBoundaryMixin, PyAedtBase):
 
         Parameters
         ----------
-        geometry : str or int
+        geometry : str | int | list
             Name of the surface object or ID of the face.
         name : str, optional
             Name of the boundary condition. The default is ``None``.
-        temperature : str or float or dict or BoundaryDictionary, optional
+        temperature : str | float | dict | BoundaryDictionary, optional
             Temperature to assign to the wall. This parameter is relevant if
             ``ext_condition="Temperature"``. If a float value is specified, the
             unit is degrees Celsius. Assign a transient condition using the
             result of a function with the ``create_*_transient_assignment`` pattern.
             The default is ``"0cel"``.
-        thickness : str or float, optional
+        thickness : str | float, optional
             Thickness of the wall. If a float value is specified used, the unit is the
             current unit system set in Icepak. The default is ``"0mm"``.
         material : str, optional
@@ -3267,7 +3267,7 @@ class Icepak(FieldAnalysisIcepak, CreateBoundaryMixin, PyAedtBase):
     @pyaedt_function_handler()
     def assign_stationary_wall_with_htc(
         self,
-        geometry: str | int,
+        geometry: str | int | list,
         name: str | None = None,
         thickness: str | float | None = "0mm",
         material: str | None = "Al-Extruded",
@@ -3294,11 +3294,11 @@ class Icepak(FieldAnalysisIcepak, CreateBoundaryMixin, PyAedtBase):
 
         Parameters
         ----------
-        geometry : str or int
+        geometry : str | int | list
             Name of the surface object or id of the face.
         name : str, optional
             Name of the boundary condition. The default is ``None``.
-        htc : str or float or dict or BoundaryDictionary, optional
+        htc : str | float | dict | BoundaryDictionary, optional
             Heat transfer coefficient to assign to the wall. This parameter
             is relevant if ``ext_condition="Heat Transfer Coefficient"``. If a
             float value is specified, the unit is ``w_per_m2kel``.
@@ -3307,10 +3307,10 @@ class Icepak(FieldAnalysisIcepak, CreateBoundaryMixin, PyAedtBase):
             Assign a temperature-dependent condition using the result of a
             function with the pattern ``create_temp_dep_assignment``.
             The default is ``"0w_per_m2kel"``.
-        thickness : str or float, optional
+        thickness : str | float, optional
             Thickness of the wall. If a float value is specified, the unit is the
             current unit system set in Icepak. The default is ``"0mm"``.
-        ref_temperature : str or float, optional
+        ref_temperature : str | float, optional
             Reference temperature for the definition of the heat transfer
             coefficient. This parameter is relevant if
             ``ext_condition="Heat Transfer Coefficient"``. The default is ``"AmbientTemp"``.

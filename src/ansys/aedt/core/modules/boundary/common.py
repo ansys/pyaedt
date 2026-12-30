@@ -762,7 +762,7 @@ class BoundaryObject(BoundaryCommon, BinaryTreeNode, PyAedtBase):
             self._app.oboundary.EditGrilleBoundary(self.name, aedt_props)
         elif bound_type == "Opening":
             self._app.oboundary.EditOpeningBoundary(self.name, aedt_props)
-        elif bound_type == "EMLoss":
+        elif bound_type in ["EMLoss", "EM Loss"]:
             self._app.oboundary.EditEMLoss(self.name, aedt_props)  # pragma: no cover
         elif bound_type == "Block":
             self._app.oboundary.EditBlockBoundary(self.name, aedt_props)
