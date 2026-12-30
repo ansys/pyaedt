@@ -1736,12 +1736,12 @@ class Icepak(FieldAnalysisIcepak, CreateBoundaryMixin, PyAedtBase):
         return low_side_radiation, high_side_radiation
 
     @pyaedt_function_handler()
-    def get_link_data(self, links_data: list, **kwargs) -> list:
+    def get_link_data(self, links_data: list) -> list:
         """Get a list of linked data.
 
         Parameters
         ----------
-        linkData : list
+        links_data : list
             List of the data to retrieve for links. Options are:
 
             * Project name, if ``None`` use the active project
@@ -1759,12 +1759,8 @@ class Icepak(FieldAnalysisIcepak, CreateBoundaryMixin, PyAedtBase):
         --------
         >>> from ansys.aedt.core import Icepak
         >>> ipk = Icepak()
-
-        Build the link to the last adaptive solution of an HFSS design in the active project.
-
         >>> link = ipk.get_link_data([None, "HFSSDesign1", "Setup1 : LastAdaptive", True, True])
         >>> link[2]
-        'This Project*'
 
         """
         if links_data[0] is None:
@@ -1903,7 +1899,7 @@ class Icepak(FieldAnalysisIcepak, CreateBoundaryMixin, PyAedtBase):
         self,
         setup_link: list,
         name: str | None = None,
-        frequency: str | float | None = None,
+        frequency: str | float | int | None = None,
         resolution: int = 2,
         coordinate_system: str | None = "Global",
         radiating_faces: str | None = "Nothing",
@@ -1923,7 +1919,7 @@ class Icepak(FieldAnalysisIcepak, CreateBoundaryMixin, PyAedtBase):
             ``[Project name, design name, solution name, force simulation (bool), preserve results (bool)]``.
         name : str
             Name of the new PCB component.
-        frequency : str | float, optional
+        frequency : str | float | int, optional
             Frequency of the solution if cosimulation is requested.
         resolution : int, optional
             Resolution of the mapping.
@@ -2086,8 +2082,7 @@ class Icepak(FieldAnalysisIcepak, CreateBoundaryMixin, PyAedtBase):
         close_linked_project_after_import: bool | None = True,
         custom_x_resolution: int | None = None,
         custom_y_resolution: int | None = None,
-        power_in: float | None = 0,
-        rad: str | None = "Nothing",
+        power_in: float | int | None = 0,
     ) -> bool:
         """Create a PCB component in Icepak that is linked to an HFSS 3DLayout object linking only to the geometry file.
 
@@ -2115,17 +2110,8 @@ class Icepak(FieldAnalysisIcepak, CreateBoundaryMixin, PyAedtBase):
             The default is ``None``.
         custom_y_resolution : int, optional
             The default is ``None``.
-        power_in : float, optional
+        power_in : float | int, optional
             Power in Watt.
-        rad : str, optional
-            Radiating faces. Options are:
-
-            * ``"Nothing"``
-            * ``"Low"``
-            * ``"High"``
-            * ``"Both"``
-
-            The default is ``"Nothing"``.
 
         Returns
         -------
@@ -2146,22 +2132,22 @@ class Icepak(FieldAnalysisIcepak, CreateBoundaryMixin, PyAedtBase):
         ...     design_name="LayoutDesign1",
         ...     resolution=2,
         ... )
-        True
 
         """
         if project_name == self.project_name:
             project_name = "This Project*"
         link_data = [project_name, design_name, "<--EDB Layout Data-->", False, False]
+
         status = self.create_ipk_3dcomponent_pcb(
-            component_name,
-            link_data,
-            "",
-            resolution,
+            name=component_name,
+            setup_link=link_data,
+            resolution=resolution,
             extent_type=extent_type,
             outline_polygon=outline_polygon,
             custom_x_resolution=custom_x_resolution,
             custom_y_resolution=custom_y_resolution,
-            powerin=self.value_with_units(power_in, "W"),
+            power=self.value_with_units(power_in, "W"),
+            frequency="",
         )
 
         if close_linked_project_after_import and ".aedt" in project_name:
