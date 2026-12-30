@@ -161,10 +161,9 @@ class PostProcessor3DLayout(PostProcessor3D, PyAedtBase):
                     "operations": operations,
                     "report": ["Data Table", "Rectangular Plot"],
                 }
-                if self._app.post.fields_calculator.is_expression_defined(my_expression["name"]):
-                    self._app.post.fields_calculator.delete_expression(my_expression["name"])
-
                 try:
+                    if self._app.post.fields_calculator.is_expression_defined(my_expression["name"]):
+                        self._app.post.fields_calculator.delete_expression(my_expression["name"])
                     self._app.post.fields_calculator.add_expression(my_expression, "")
                     loss = self._app.post.fields_calculator.evaluate(my_expression["name"], solution, intrinsics={})
                 except Exception as e:  # pragma: no cover
