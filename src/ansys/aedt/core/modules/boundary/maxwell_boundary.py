@@ -602,7 +602,11 @@ class MaxwellMatrix(MaxwellParameters):
         >>> obj.reduced_matrices
 
         """
-        if self._app.solution_type in [SolutionsMaxwell3D.EddyCurrent, SolutionsMaxwell3D.ACMagnetic]:
+        if self._app.solution_type in [
+            SolutionsMaxwell3D.EddyCurrent,
+            SolutionsMaxwell3D.ACMagnetic,
+            SolutionsMaxwell3D.ACMagneticwithDC,
+        ]:
             self.__reduced_matrices = []
             parent_object = self._app.get_oo_object(self._app.get_oo_object(self._app.odesign, "Parameters"), self.name)
             child_names = self._app.get_oo_name(parent_object)
@@ -680,8 +684,14 @@ class MaxwellMatrix(MaxwellParameters):
     def _create_matrix_reduction(
         self, red_type: str, sources: list, matrix_name: str = None, join_name: str = None
     ) -> MaxwellReducedMatrix:
-        if self._app.solution_type not in [SolutionsMaxwell3D.EddyCurrent, SolutionsMaxwell3D.ACMagnetic]:
-            raise AEDTRuntimeError(r"Matrix reduction is available only in Eddy Current\AC Magnetic solver.")
+        if self._app.solution_type not in [
+            SolutionsMaxwell3D.EddyCurrent,
+            SolutionsMaxwell3D.ACMagnetic,
+            SolutionsMaxwell3D.ACMagneticwithDC,
+        ]:
+            raise AEDTRuntimeError(
+                r"Matrix reduction is available only in Eddy Current\AC Magnetic\AC Magnetic with DC solver."
+            )
         if not matrix_name:
             matrix_name = generate_unique_name("ReducedMatrix", n=3)
         if not join_name:

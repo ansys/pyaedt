@@ -1074,9 +1074,7 @@ class Modeler3D(Primitives3D, PyAedtBase):
         """
         from ansys.aedt.core.syslib.nastran_import import nastran_to_stl
 
-        autosave = (
-            True if self._app.odesktop.GetRegistryInt("Desktop/Settings/ProjectOptions/DoAutoSave") == 1 else False
-        )
+        autosave = self._app.desktop_class.autosave_enabled
         self._app.odesktop.EnableAutoSave(False)
         objs_before = [i for i in self.object_names]
 

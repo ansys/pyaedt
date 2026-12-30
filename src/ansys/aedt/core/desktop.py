@@ -2368,33 +2368,78 @@ class Desktop(PyAedtBase):
         """
         return self.__release_and_close_desktop(close_projects=True, close_aedt_app=True)
 
-    def enable_autosave(self) -> None:
-        """Enable the autosave option.
+    def enable_autosave(self, interval: int | None = None) -> bool:
+        """Enable autosave.
+
+        Parameters
+        ----------
+        interval : int, optional
+            Number of edits between autosaves. The default is ``None``, in which case the current interval is unchanged.
 
         Examples
         --------
-        >>> import ansys.aedt.core
-        >>> desktop = ansys.aedt.core.Desktop("2026.1")
-        PyAEDT INFO: pyaedt v...
-        PyAEDT INFO: Python version ...
-        >>> desktop.enable_autosave()
+        >>> from ansys.aedt.core import Desktop
+        >>> desktop = Desktop()
+        >>> desktop.enable_autosave(interval=10)
 
         """
+        if interval is not None:
+            if interval < 1:
+                raise ValueError("Interval must be 1 or more.")
+            self.odesktop.SetRegistryInt("Desktop/Settings/ProjectOptions/AutoSaveInterval", interval)
         self.odesktop.EnableAutoSave(True)
+        return True
 
     def disable_autosave(self) -> None:
         """Disable the autosave option.
 
         Examples
         --------
-        >>> import ansys.aedt.core
-        >>> desktop = ansys.aedt.core.Desktop("2026.1")
-        PyAEDT INFO: pyaedt v...
-        PyAEDT INFO: Python version ...
+        >>> from ansys.aedt.core import Desktop
+        >>> desktop = Desktop()
         >>> desktop.disable_autosave()
 
         """
         self.odesktop.EnableAutoSave(False)
+
+    @property
+    def autosave_enabled(self) -> bool:
+        """Whether autosave is enabled.
+
+        Returns
+        -------
+        bool
+            ``True`` when autosave is enabled, ``False`` otherwise.
+
+        Examples
+        --------
+        >>> import ansys.aedt.core
+        >>> desktop = ansys.aedt.core.Desktop("2026.1")
+        PyAEDT INFO: pyaedt v...
+        PyAEDT INFO: Python version ...
+        >>> desktop.autosave_enabled  # doctest: +SKIP
+
+        """
+        return self.odesktop.GetRegistryInt("Desktop/Settings/ProjectOptions/DoAutoSave") == 1
+
+    @property
+    def autosave_interval(self) -> int:
+        """Number of edits between autosaves.
+
+        Returns
+        -------
+        int
+
+        Examples
+        --------
+        >>> import ansys.aedt.core
+        >>> desktop = ansys.aedt.core.Desktop("2026.1")
+        PyAEDT INFO: pyaedt v...
+        PyAEDT INFO: Python version ...
+        >>> desktop.autosave_interval  # doctest: +SKIP
+
+        """
+        return self.odesktop.GetRegistryInt("Desktop/Settings/ProjectOptions/AutoSaveInterval")
 
     def change_license_type(self, license_type: str | None = "Pool") -> bool:  # pragma: no cover
         """Change the license type.
