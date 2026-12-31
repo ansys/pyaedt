@@ -964,10 +964,11 @@ def test_create_lumpedrlc_on_sheets(aedt_app) -> None:
 
     aedt_app.modeler.create_rectangle(Plane.XY, [0, 0, 10], [10, 2], name="rlcBound2", material="Copper")
     imp = aedt_app.assign_lumped_rlc_to_sheet(
-        rect.name, aedt_app.axis_directions.XPos, rlc_type="Serial", resistance=50, inductance=1e-9
+        rect.name, aedt_app.axis_directions.XPos, rlc_type="Serial", resistance=50, inductance=1e-9, capacitance=2e-15
     )
     aedt_app.modeler.get_boundaries_name()
     assert imp.name in aedt_app.modeler.get_boundaries_name()
+    assert imp.props["Capacitance"] == "2e-15farad"
     assert aedt_app.assign_lumped_rlc_to_sheet(
         rect.name, [rect.bottom_edge_x.midpoint, rect.bottom_edge_y.midpoint], inductance=1e-9
     )
