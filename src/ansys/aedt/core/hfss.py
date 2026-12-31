@@ -4181,7 +4181,7 @@ class Hfss(FieldAnalysis3D, ScatteringMethods, CreateBoundaryMixin, PyAedtBase):
             props["Inductance"] = str(inductance) + "H"
         if capacitance:
             props["UseCap"] = True
-            props["Capacitance"] = str(capacitance) + "F"
+            props["Capacitance"] = str(capacitance) + "farad"
         return self._create_boundary(name, props, "Lumped RLC")
 
     @pyaedt_function_handler()
