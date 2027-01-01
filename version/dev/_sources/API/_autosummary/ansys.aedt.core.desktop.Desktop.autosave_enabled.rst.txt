@@ -1,0 +1,6 @@
+autosave\_enabled
+=================
+
+.. currentmodule:: ansys.aedt.core.desktop
+
+.. autoproperty:: Desktop.autosave_enabled

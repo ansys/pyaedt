@@ -1,0 +1,6 @@
+error\_rate
+===========
+
+.. currentmodule:: ansys.aedt.core.visualization.report.eye
+
+.. autoproperty:: AMIConturEyeDiagram.error_rate

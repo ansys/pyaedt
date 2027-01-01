@@ -1,0 +1,27 @@
+[
+  {
+    "name": "dev",
+    "version": "dev",
+    "url": "https://aedt.docs.pyansys.com/version/dev/"
+  },
+  {
+    "name": "1.12 (stable)",
+    "version": "1.12",
+    "url": "https://aedt.docs.pyansys.com/version/stable/"
+  },
+  {
+    "name": "1.11",
+    "version": "1.11",
+    "url": "https://aedt.docs.pyansys.com/version/1.11/"
+  },
+  {
+    "name": "1.10",
+    "version": "1.10",
+    "url": "https://aedt.docs.pyansys.com/version/1.10/"
+  },
+  {
+    "name": "Older version",
+    "version": "N/A",
+    "url": "https://aedt.docs.pyansys.com/version/"
+  }
+]
