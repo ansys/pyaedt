@@ -1633,7 +1633,14 @@ class Design(AedtObjects, PyAedtBase):
                             oTool.ImportEDB(proj_name)
                         else:
                             oTool.ImportEDB(str(Path(proj_name) / "edb.def"))
-                        self._oproject = self.desktop_class.active_project()
+                        # ImportEDB is asynchronous: wait until the imported project is active.
+                        for _ in range(20):
+                            self._oproject = self.desktop_class.active_project()
+                            if self._oproject:
+                                break
+                            time.sleep(0.5)
+                        if not self._oproject:
+                            raise Exception(f"EDB folder {proj_name} has not been imported to a project.")
                         self._oproject.Save()
                         self._add_handler()
                         self.logger.info(
